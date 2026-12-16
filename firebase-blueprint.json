@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile containing complete workout progress, assessment status, biometrics, tracking logs, and subscription tier",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 20, "description": "Unique lowercase public handle without @ prefix" },
+        "usernameNormalized": { "type": "string", "minLength": 3, "maxLength": 20, "description": "Normalized lowercase username matching document ID in /usernames" },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "isGuest": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "enum": ["id", "en"] },
+        "themePreference": { "type": "string", "enum": ["light", "dark"] },
+        "textSizePreference": { "type": "string", "enum": ["small", "medium", "large"] },
+        "membershipTier": { "type": "string", "enum": ["free", "premium"] },
+        "subscriptionStatus": { "type": "string" },
+        "subscriptionBillingCycle": { "type": "string", "enum": ["monthly", "quarterly", "annual"] },
+        "subscriptionPriceIdr": { "type": "number" },
+        "subscriptionVerifiedAt": { "type": "string" },
+        "selectedPlanAt": { "type": "string" },
+        "premiumStartedAt": { "type": "string", "description": "Permanent ISO activation timestamp for current or latest 30-day Premium period" },
+        "premiumExpiresAt": { "type": "string", "description": "Permanent ISO expiration timestamp (premiumStartedAt + 30 days, extended additively on active renewal)" },
+        "premiumExpiredAt": { "type": "string", "description": "ISO timestamp recorded when Premium automatically expired and reverted to Regular/Free" },
+        "premiumAccessEnabled": { "type": "boolean", "description": "User-controlled ON/OFF toggle for active 30-day Premium feature access without altering premiumExpiresAt" },
+        "premiumAccessUpdatedAt": { "type": "string", "description": "ISO timestamp of last premiumAccessEnabled toggle change for deterministic cross-device sync" },
+        "assessment": { "type": "object", "description": "Structured assessment including equipment, goal, level, and physical complaints" },
+        "hasCompletedAssessment": { "type": "boolean" },
+        "activeProgramId": { "type": "string" },
+        "previousProgramIds": { "type": "array", "description": "History of enrolled programs" },
+        "onboardingAccessState": { "type": "string", "enum": ["assessment_required", "assessment_in_progress", "assessment_completed", "program_ready"] },
+        "lastGeneratedProgramId": { "type": "string" },
+        "lastAssessmentRecordId": { "type": "string" },
+        "completedWorkouts": { "type": "object", "description": "Map of completed workouts keyed by date or session identifier" },
+        "weeklyEvaluations": { "type": "array", "description": "Historical weekly evaluation records and difficulty ratings" },
+        "latestWeeklyEvaluation": { "type": "object", "description": "Latest submitted weekly evaluation" },
+        "currentProgramWeek": { "type": "number" },
+        "draftWeeklyRating": { "type": "number" },
+        "exercisePerformanceLogs": { "type": "object", "description": "Exercise performance logs containing sets, reps, and load" },
+        "initialBaselineAssessment": { "type": "object", "description": "Immutable Day 1 initial baseline fitness assessment snapshot preserved across updates" },
+        "latestFitnessAssessment": { "type": "object", "description": "Current fitness assessment and capability registry state" },
+        "fitnessAssessmentHistory": { "type": "array", "description": "History of all fitness assessment sessions" },
+        "capabilitySyncUpdatedAt": { "type": "string" },
+        "capabilityDismissedAt": { "type": "object", "description": "Timestamps when specific capability records were explicitly cleared from Registry" },
+        "capabilityChangeHistory": { "type": "array", "description": "Bounded historical log of Day 1 baseline and manual Exercise Capability Registry updates, kept strictly separate from exercisePerformanceLogs" },
+        "deletedPerformanceLogIds": { "type": "object", "description": "Map of deleted performance log IDs to deletion timestamps to prevent stale cache resurrection" },
+        "latestBodyComposition": { "type": "object", "description": "Latest anthropometric and body composition analysis" },
+        "bodyCompositionHistory": { "type": "array", "description": "Body composition tracking history" },
+        "waterIntakeTodayMl": { "type": "number" },
+        "lastWaterDate": { "type": "string" },
+        "hydrationLogs": { "type": "object", "description": "Daily hydration intake history in milliliters keyed by YYYY-MM-DD" },
+        "streakDays": { "type": "number" },
+        "lastActiveDate": { "type": "string" },
+        "mealLogs": { "type": "object", "description": "Daily food items and macro-nutrient tracking records" },
+        "programStartDate": { "type": "string", "description": "Original start date of the user training journey preserved across equipment edits" },
+        "equipmentInventory": { "type": "object", "description": "Detailed equipment inventory including dumbbells, barbell, resistance bands, pull-up bar, bench, and kettlebells" },
+        "equipmentUpdatedAt": { "type": "string", "description": "ISO timestamp of the latest equipment inventory change" },
+        "programAdaptationHistory": { "type": "array", "description": "Archived snapshots of previous workout schedules preserved before applying equipment adaptations" },
+        "appliedProgramEquipmentOverride": { "type": "object", "description": "Snapshot of equipment currently applied to the active workout schedule when adaptation confirmation is pending" },
+        "pendingEquipmentAdaptation": { "type": "object", "description": "Proposed adaptive workout changes awaiting explicit user confirmation" },
+        "activePhysicalGoal": { "type": "string", "enum": ["bulking", "lean_gain", "cutting", "body_recomposition"], "description": "User-selected active Physical Goal separated from AI recommendation" },
+        "physicalGoalUpdatedAt": { "type": "string", "description": "ISO timestamp of last explicit user Physical Goal update" },
+        "physicalGoalSource": { "type": "string", "enum": ["user", "ai_accepted"] },
+        "physicalGoalHistory": { "type": "array", "description": "Chronological history of Physical Goal selections and macro snapshots" },
+        "aiRecommendedGoal": { "type": "object", "description": "Latest AI-evaluated Physical Goal recommendation and rationale" },
+        "aiRecommendedProgram": { "type": "object", "description": "Latest AI-evaluated Workout Program recommendation and split breakdown" },
+        "customWorkoutSchedule": { "type": "object", "description": "User-customized weekly frequency, session duration, split, and training/rest day assignments" },
+        "pendingGoalProgramAdjustment": { "type": "object", "description": "Proposed AI workout program adjustment after a Physical Goal change awaiting explicit user confirmation" }
+      },
+      "required": ["id", "email", "name"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Global atomic uniqueness lock keyed by usernameNormalized mapping to owning Firebase UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID that owns this username" },
+        "createdAt": { "type": "string", "description": "ISO timestamp when this username reservation was created" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "ExerciseIllustrationAsset": {
+      "title": "ExerciseIllustrationAsset",
+      "description": "User-managed custom exercise illustration stored in Firebase Storage and indexed strictly by canonical exercise ID",
+      "type": "object",
+      "properties": {
+        "exerciseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "exerciseName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "hidden"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https://.*$"
+        },
+        "storagePath": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "fileSizeBytes": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["exerciseId", "exerciseName", "status", "updatedAt", "updatedByUid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User accounts and synced workout profiles"
+    },
+    "/users/{userId}/exerciseIllustrations/{exerciseId}": {
+      "schema": "ExerciseIllustrationAsset",
+      "description": "Per-user custom exercise illustrations stored in Firebase Storage and indexed by canonical exercise ID"
+    },
+    "/usernames/{usernameNormalized}": {
+      "schema": "UsernameReservation",
+      "description": "Globally unique normalized username reservations mapped to Firebase UIDs"
+    }
+  }
+}

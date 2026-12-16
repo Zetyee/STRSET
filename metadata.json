@@ -1,0 +1,10 @@
+{
+  "name": "Remix Start Set Update Firebase",
+  "description": "Platform personal fitness coaching modern dan terstruktur untuk pemula hingga menengah karya Ghazy. Dapatkan program latihan sesuai kondisi tubuh, tujuan, dan peralatan Anda.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

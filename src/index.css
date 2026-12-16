@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Responsive Root Typography & Text Size Adaptation */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* User Text Size Modes */
+html[data-text-size="small"] {
+  font-size: 15px;
+}
+@media (min-width: 1024px) {
+  html[data-text-size="small"] {
+    font-size: 15.5px;
+  }
+}
+
+html[data-text-size="medium"] {
+  font-size: 16px;
+}
+
+html[data-text-size="large"] {
+  font-size: 17.5px;
+}
+@media (min-width: 1024px) {
+  html[data-text-size="large"] {
+    font-size: 18px;
+  }
+}
+
+/* App viewport height and root scrolling isolation */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #202938;
+    background-color: #F5F7FA;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark body {
+    color: #F8FAFC;
+    background-color: #060C18;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  /* StartSehat Clean Number Inputs: Remove default browser spin buttons */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* StartSehat Athletic Extra Bold Italic Typography (Racing & Gym Sports Aesthetic) */
+.font-sport,
+.font-athletic,
+.font-athletic-heading {
+  font-family: 'Barlow Condensed', 'Teko', 'Impact', sans-serif !important;
+  font-weight: 900 !important;
+  font-style: italic !important;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+
+.font-athletic-title {
+  font-family: 'Barlow Condensed', 'Teko', 'Impact', sans-serif !important;
+  font-weight: 900 !important;
+  font-style: italic !important;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.font-sport-tight {
+  font-family: 'Barlow Condensed', 'Teko', 'Impact', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.font-sport-title {
+  font-family: 'Barlow Condensed', 'Teko', 'Impact', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* Minimalist scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F7FA;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #060C18;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5DCE6;
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #223457;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B6C2D3;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #334E80;
+}
