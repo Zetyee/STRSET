@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# 1. Proxy all /api/* requests to the separate Express backend.
+#    Replace https://YOUR_BACKEND_DOMAIN.example.com with your deployed backend URL.
+#    This rule MUST remain above the SPA fallback redirect.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR_BACKEND_DOMAIN.example.com/api/:splat"
+  status = 200
+  force = true
+
+# 2. SPA fallback for client-side routes.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

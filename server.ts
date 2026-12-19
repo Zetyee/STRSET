@@ -49,6 +49,131 @@ function resolvePort(): number {
 }
 
 const PORT = resolvePort();
+const IS_API_ONLY = process.env.API_ONLY === 'true';
+
+// Trust the first reverse proxy (Netlify Proxy / Cloud Run / Render / Railway) so req.ip reflects the caller
+app.set('trust proxy', 1);
+
+function parseAllowedOrigins(raw?: string): Set<string> {
+  const allowed = new Set<string>();
+  if (!raw) return allowed;
+  for (const entry of raw.split(',')) {
+    const trimmed = entry.trim().replace(/\/+$/, '');
+    if (!trimmed || trimmed === '*') continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        allowed.add(parsed.origin);
+      }
+    } catch {
+      // Ignore malformed origin entries
+    }
+  }
+  return allowed;
+}
+
+const ALLOWED_ORIGINS = parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
+
+// Strict CORS whitelist (no wildcard '*' in production) + OPTIONS preflight handler
+app.use((req, res, next) => {
+  const rawOrigin = req.headers.origin;
+  if (typeof rawOrigin !== 'string' || !rawOrigin.trim()) {
+    return next();
+  }
+
+  let normalizedOrigin = '';
+  try {
+    normalizedOrigin = new URL(rawOrigin.trim()).origin;
+  } catch {
+    return res.status(403).json({ error: 'Origin not allowed' });
+  }
+
+  res.setHeader('Vary', 'Origin');
+
+  if (!ALLOWED_ORIGINS.has(normalizedOrigin)) {
+    if (req.method === 'OPTIONS') {
+      return res.status(403).json({ error: 'Origin not allowed' });
+    }
+    return next();
+  }
+
+  res.setHeader('Access-Control-Allow-Origin', normalizedOrigin);
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Access-Control-Max-Age', '86400');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+
+  return next();
+});
+
+// Bounded in-memory sliding-window rate limiter to protect Gemini quota on public nutrition endpoints
+interface RateLimitBucket {
+  timestamps: number[];
+}
+
+function createRateLimiter(options: {
+  windowMs: number;
+  maxRequests: number;
+  messageId: string;
+  messageEn: string;
+}) {
+  const buckets = new Map<string, RateLimitBucket>();
+  const MAX_BUCKETS = 10000;
+
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const now = Date.now();
+    const cutoff = now - options.windowMs;
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+
+    if (buckets.size >= MAX_BUCKETS && !buckets.has(key)) {
+      for (const [bucketKey, bucket] of buckets) {
+        const recent = bucket.timestamps.filter((ts) => ts > cutoff);
+        if (recent.length === 0) buckets.delete(bucketKey);
+        else bucket.timestamps = recent;
+      }
+      if (buckets.size >= MAX_BUCKETS) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey !== undefined) buckets.delete(oldestKey);
+      }
+    }
+
+    const existing = buckets.get(key);
+    const activeTimestamps = existing ? existing.timestamps.filter((ts) => ts > cutoff) : [];
+
+    if (activeTimestamps.length >= options.maxRequests) {
+      const oldestInWindow = activeTimestamps[0];
+      const retryAfterSec = Math.max(1, Math.ceil((oldestInWindow + options.windowMs - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      const isEn = req.body?.language === 'en';
+      return res.status(429).json({
+        success: false,
+        code: 'RATE_LIMITED',
+        error: isEn ? options.messageEn : options.messageId,
+      });
+    }
+
+    activeTimestamps.push(now);
+    buckets.set(key, { timestamps: activeTimestamps });
+    return next();
+  };
+}
+
+const identifyFoodRateLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 30,
+  messageId: 'Terlalu banyak permintaan pencarian makanan. Coba lagi sebentar lagi.',
+  messageEn: 'Too many food search requests. Please try again shortly.',
+});
+
+const analyzePhotoRateLimiter = createRateLimiter({
+  windowMs: 60_000,
+  maxRequests: 10,
+  messageId: 'Terlalu banyak permintaan analisis foto. Coba lagi dalam satu menit.',
+  messageEn: 'Too many photo analysis requests. Please try again in a minute.',
+});
 
 const defaultJsonParser = express.json();
 app.use((req, res, next) => {
@@ -504,6 +629,15 @@ CRITICAL ACCURACY & IDENTITY PRESERVATION RULES:
   return normalizedResult;
 }
 
+app.get('/health', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.status(200).json({
+    status: 'ok',
+    mode: IS_API_ONLY ? 'api_only' : 'fullstack',
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get('/api/server-time', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   const nowMs = Date.now();
@@ -518,7 +652,7 @@ app.get('/api/server-time', (_req, res) => {
  * 5-Stage Smart Nutrition Search:
  * Stage 1: Exact Match -> Stage 2: Semantic Search -> Stage 3: External DB (Open Food Facts) -> Stage 4: AI Estimation -> Stage 5: Clarification
  */
-app.post('/api/nutrition/identify-food', async (req, res) => {
+app.post('/api/nutrition/identify-food', identifyFoodRateLimiter, async (req, res) => {
   try {
     const {
       query,
@@ -752,7 +886,7 @@ function classifyVisionUpstreamError(err: any): {
  * - Zero disk writes, zero Firebase/cloud image storage, zero in-memory caching of photos.
  * - Image buffer/base64 is dereferenced immediately once the AI text response returns.
  */
-app.post('/api/nutrition/analyze-photo', express.json({ limit: '6mb' }), async (req, res) => {
+app.post('/api/nutrition/analyze-photo', express.json({ limit: '6mb' }), analyzePhotoRateLimiter, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   let cleanBase64 = '';
 
@@ -1209,8 +1343,19 @@ CRITICAL ACCURACY & MULTI-COMPONENT RULES:
   }
 });
 
-// Setup Vite middleware in dev or static files in production
+// Setup API-only mode, static dist files in full-stack production, or Vite middleware in dev
 async function startServer() {
+  if (IS_API_ONLY) {
+    app.use((_req, res) => {
+      res.status(404).json({ error: 'Not found' });
+    });
+
+    httpServer.listen(PORT, '0.0.0.0', () => {
+      console.log(`STARTSET API-Only Server running on http://0.0.0.0:${PORT}`);
+    });
+    return;
+  }
+
   const distDir = path.resolve(__dirname, 'dist');
   const distIndexHtml = path.resolve(distDir, 'index.html');
   const useStaticDist = process.env.NODE_ENV === 'production' && fs.existsSync(distIndexHtml);
