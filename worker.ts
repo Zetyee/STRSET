@@ -3,7 +3,7 @@ interface Env {
     fetch: (request: Request) => Promise<Response>;
   };
 }
-
+// Trigger Cloudflare preview rebuild
 const BACKEND = "https://strset-production-ffb6f65a.up.railway.app";
 
 export default {
