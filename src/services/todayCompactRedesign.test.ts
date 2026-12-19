@@ -117,12 +117,12 @@ describe('Today Page Redesign & Compact Layout', () => {
 
   it('uses bundled theme-aware 3D fitness product visuals across Workout, Hydration, and Nutrition cards', () => {
     const assetSrc = read('src/components/TodayVisualAsset.tsx');
-    assert.ok(assetSrc.includes('workout_dumbbell_light_1797655531471_transparent.png'));
-    assert.ok(assetSrc.includes('workout_dumbbell_dark_1797655531361_transparent.png'));
-    assert.ok(assetSrc.includes('hydration_droplet_light_1797655532582_transparent.png'));
-    assert.ok(assetSrc.includes('hydration_droplet_dark_1797655532947_transparent.png'));
-    assert.ok(assetSrc.includes('nutrition_shaker_light_1797655531735_transparent.png'));
-    assert.ok(assetSrc.includes('nutrition_shaker_dark_1797655532714_transparent.png'));
+    assert.ok(assetSrc.includes('workout_dumbbell_light_transparent.png'));
+    assert.ok(assetSrc.includes('workout_dumbbell_dark_transparent.png'));
+    assert.ok(assetSrc.includes('hydration_droplet_light_transparent.png'));
+    assert.ok(assetSrc.includes('hydration_droplet_dark_transparent.png'));
+    assert.ok(assetSrc.includes('nutrition_shaker_light_transparent.png'));
+    assert.ok(assetSrc.includes('nutrition_shaker_dark_transparent.png'));
     assert.ok(!assetSrc.includes('http://') && !assetSrc.includes('https://'), 'Must not rely on external image URLs');
 
     const dashboard = read('src/components/Dashboard.tsx');

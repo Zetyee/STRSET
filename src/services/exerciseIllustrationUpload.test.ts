@@ -450,8 +450,9 @@ async function runTests() {
   assert.ok(
     illustrationUiSource.includes('object-contain') &&
       !illustrationUiSource.includes('object-cover') &&
-      illustrationUiSource.includes('resolveEffectiveExerciseImageReference'),
-    'ExerciseVisualMedia uses object-contain (uncropped) and resolves custom illustrations reactively'
+      illustrationUiSource.includes('getExerciseImageFromRegistry') &&
+      !illustrationUiSource.includes('exerciseIllustrationService'),
+    'ExerciseVisualMedia uses object-contain (uncropped) and resolves illustrations from centralized exerciseImageRegistry'
   );
 
   const profileViewSource = fs.readFileSync(
@@ -459,12 +460,13 @@ async function runTests() {
     'utf-8'
   );
   assert.ok(
-    profileViewSource.includes('Tambahkan Gambar') &&
-      profileViewSource.includes('Ganti Gambar') &&
-      profileViewSource.includes('Hapus Gambar') &&
-      profileViewSource.includes('IllustrationPreviewModal') &&
-      profileViewSource.includes('IllustrationDeleteConfirmModal'),
-    'ProfileCapabilitiesView exposes Tambah, Ganti, Hapus, Preview, and Confirmation controls'
+    profileViewSource.includes('<ExerciseVisualMedia') &&
+      !profileViewSource.includes('Tambahkan Gambar') &&
+      !profileViewSource.includes('Ganti Gambar') &&
+      !profileViewSource.includes('Hapus Gambar') &&
+      !profileViewSource.includes('IllustrationPreviewModal') &&
+      !profileViewSource.includes('IllustrationDeleteConfirmModal'),
+    'ProfileCapabilitiesView renders centralized ExerciseVisualMedia without legacy upload controls'
   );
 
   const appSource = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf-8');
