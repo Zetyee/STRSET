@@ -38,7 +38,7 @@ export default {
         statusText: response.statusText,
         headers: responseHeaders,
       });
-    }
+    } 
 
     return env.ASSETS.fetch(request);
   },
