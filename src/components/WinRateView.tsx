@@ -133,7 +133,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
   return (
     <div className="space-y-6 pb-8">
       {/* Page Header & Period Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] px-5 py-4 sm:px-6 sm:py-5 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06),0_10px_24px_-16px_rgba(2,6,23,0.7)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           {onBackToWorkout && (
             <button
@@ -145,13 +145,11 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
               <span>{isEn ? 'Back to Workout Program' : 'Kembali ke Program Latihan'}</span>
             </button>
           )}
-          <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
+          <h1 className="text-xl sm:text-3xl font-extrabold italic uppercase font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
             Win Rate
           </h1>
           <p className="text-sm text-[#64748B] dark:text-[#8FA2BE]">
-            {isEn
-              ? 'Average daily achievement across Workout, Nutrition, and Hydration.'
-              : 'Rata-rata persentase pencapaian harian pada Workout, Nutrition, dan Hydration.'}
+            {isEn ? 'Workout, Nutrition & Hydration score' : 'Skor harian Workout, Gizi & Hidrasi'}
           </p>
         </div>
 
@@ -159,7 +157,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
         <div
           role="tablist"
           aria-label={isEn ? 'Monitoring period' : 'Periode pemantauan'}
-          className="inline-flex items-center p-1 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] self-start sm:self-auto"
+          className="inline-flex items-center p-1 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] self-start sm:self-auto"
         >
           {periodOptions.map((opt) => {
             const isActive = period === opt.id;
@@ -186,7 +184,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
       {/* Top Focal Section: Overall Win Rate */}
       <section
         aria-label="Overall Win Rate"
-        className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] p-6 sm:p-8 flex flex-col items-center text-center space-y-4"
+        className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] p-6 sm:p-8 flex flex-col items-center text-center space-y-4 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06)]"
       >
         <WinRateCircularRing
           percent={summary.overallScore}
@@ -206,51 +204,35 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
         />
 
         {summary.hasEnoughData ? (
-          <div className="space-y-1.5 max-w-md">
+          <div className="space-y-1 max-w-md">
             <p className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC]">
               {isEn
-                ? `Average of ${summary.evaluatedDaysCount} evaluated day${summary.evaluatedDaysCount > 1 ? 's' : ''}.`
-                : `Rata-rata dari ${summary.evaluatedDaysCount} hari yang dievaluasi.`}
+                ? `${summary.evaluatedDaysCount} evaluated day${summary.evaluatedDaysCount > 1 ? 's' : ''}`
+                : `${summary.evaluatedDaysCount} hari dievaluasi`}
             </p>
             <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
               {summary.hasMixedPlanHistory
                 ? isEn
-                  ? `Calculated per day according to active plan (${summary.evaluatedFreeDaysCount} Free day${summary.evaluatedFreeDaysCount > 1 ? 's' : ''}, ${summary.evaluatedPremiumDaysCount} Premium day${summary.evaluatedPremiumDaysCount > 1 ? 's' : ''}).`
-                  : `Menyesuaikan paket pada masing-masing hari (${summary.evaluatedFreeDaysCount} hari Free · ${summary.evaluatedPremiumDaysCount} hari Premium).`
+                  ? `${summary.evaluatedFreeDaysCount} Free · ${summary.evaluatedPremiumDaysCount} Premium days`
+                  : `${summary.evaluatedFreeDaysCount} hari Free · ${summary.evaluatedPremiumDaysCount} hari Premium`
                 : summary.currentPlanTier === 'free'
                 ? isEn
-                  ? 'Calculated equally per day from Workout and Hydration (Free plan).'
-                  : 'Dihitung setara per hari dari Workout dan Hydration (paket Free).'
+                  ? 'Workout + Hydration (Free plan)'
+                  : 'Workout + Hidrasi (paket Free)'
                 : isEn
-                ? 'Calculated equally per evaluated day across Workout, Nutrition, and Hydration.'
-                : 'Dihitung setara per hari dari Workout, Nutrition, dan Hydration.'}
+                ? 'Workout + Nutrition + Hydration'
+                : 'Workout + Gizi + Hidrasi'}
             </p>
-            {summary.unfinishedTodayExcluded && (
-              <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
-                {isEn
-                  ? "Today's incomplete categories are excluded until logged or today concludes."
-                  : 'Kategori hari ini yang belum lengkap belum dihitung sebagai hari gagal.'}
-              </p>
-            )}
           </div>
         ) : (
-          <div className="space-y-1.5 max-w-md">
+          <div className="space-y-1 max-w-md">
             <p className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC]">
               {isEn ? 'Not enough data' : 'Belum cukup data'}
             </p>
-            <p className="text-xs text-[#64748B] dark:text-[#8FA2BE] leading-relaxed">
+            <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
               {isEn
-                ? 'Not enough data to calculate Overall Win Rate.'
-                : 'Belum cukup data untuk menghitung Overall Win Rate.'}
-            </p>
-            <p className="text-xs text-[#64748B] dark:text-[#8FA2BE] leading-relaxed">
-              {summary.unfinishedTodayExcluded
-                ? isEn
-                  ? "Today's activity is still in progress. Log Workout, Nutrition, and Hydration to evaluate today immediately, or wait for daily evaluation."
-                  : 'Aktivitas hari ini masih berlangsung. Lengkapi catatan Workout, Nutrition, dan Hydration untuk mengevaluasi hari ini, atau tunggu evaluasi harian selesai.'
-                : isEn
-                ? 'Complete a scheduled workout session, log a meal, or record daily water intake to calculate your real Win Rate.'
-                : 'Selesaikan sesi latihan terjadwal, catat asupan makan, atau catat konsumsi air harian untuk menghitung Win Rate aktual Anda.'}
+                ? 'Log a workout, meal, or water intake to calculate Win Rate.'
+                : 'Catat latihan, makan, atau air minum untuk melihat Win Rate.'}
             </p>
           </div>
         )}
@@ -262,7 +244,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
         className="grid grid-cols-1 md:grid-cols-3 gap-4"
       >
         {/* 1. Workout Performance */}
-        <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] p-5 flex flex-col items-center text-center justify-between gap-4">
+        <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] p-5 flex flex-col items-center text-center justify-between gap-4">
           <div className="flex flex-col items-center gap-3">
             <WinRateCircularRing
               percent={summary.workout.score}
@@ -311,7 +293,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
           className={`rounded-2xl bg-white dark:bg-[#111D35] border p-5 flex flex-col items-center text-center justify-between gap-4 transition cursor-pointer ${
             isNutritionBreakdownOpen
               ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#2563EB]/15 dark:ring-[#3B82F6]/20'
-              : 'border-[#E4E8EF] dark:border-[#223457] hover:border-[#2563EB]/50 dark:hover:border-[#3B82F6]/60'
+              : 'border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#2563EB]/50 dark:hover:border-[#3B82F6]/60'
           }`}
         >
           <div className="flex flex-col items-center gap-3">
@@ -374,7 +356,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
         </button>
 
         {/* 3. Hydration Performance */}
-        <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] p-5 flex flex-col items-center text-center justify-between gap-4">
+        <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] p-5 flex flex-col items-center text-center justify-between gap-4">
           <div className="flex flex-col items-center gap-3">
             <WinRateCircularRing
               percent={summary.hydration.score}
@@ -424,17 +406,15 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
       {isNutritionBreakdownOpen && (
         <section
           aria-label={isEn ? 'Nutrition Performance Breakdown' : 'Rincian Nutrition Performance'}
-          className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] p-6 sm:p-7 space-y-6 animate-in fade-in duration-200"
+          className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] p-6 sm:p-7 space-y-6 animate-in fade-in duration-200"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
-            <div className="space-y-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#C8D3E2] dark:border-[#243B61]">
+            <div className="space-y-0.5">
               <h3 className="text-base sm:text-lg font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
-                {isEn ? 'Nutrition Performance Breakdown' : 'Rincian Nutrition Performance'}
+                {isEn ? '5-Indicator Breakdown' : 'Rincian 5 Indikator'}
               </h3>
               <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
-                {isEn
-                  ? 'Average of 5 personal nutrition indicators. Calories, carbs, and fat reward target proximity (max 100%).'
-                  : 'Rata-rata dari 5 indikator nutrisi personal. Kalori, karbohidrat, dan lemak menilai kedekatan terhadap target (maks. 100%).'}
+                {isEn ? 'Target proximity score (max 100%)' : 'Skor kedekatan target (maks. 100%)'}
               </p>
             </div>
 
@@ -457,16 +437,14 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
           </div>
 
           {!summary.nutrition.isAvailableInCurrentPlan && !summary.nutrition.hasData ? (
-            <div className="py-4 text-center space-y-1.5">
+            <div className="py-4 text-center space-y-1">
               <p className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC]">
-                {isEn
-                  ? 'Nutrition Monitoring is a StartSehat Premium Feature'
-                  : 'Pemantauan Gizi Tersedia di StartSehat Premium'}
+                {isEn ? 'StartSehat Premium Feature' : 'Fitur StartSehat Premium'}
               </p>
-              <p className="text-xs text-[#64748B] dark:text-[#8FA2BE] max-w-lg mx-auto leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
                 {isEn
-                  ? 'On the Free plan, Overall Win Rate evaluates Workout and Hydration equally ((W + H) / 2). Nutrition is excluded and never penalized as 0%.'
-                  : 'Pada paket Free, Overall Win Rate dihitung setara dari Workout dan Hydration ((W + H) / 2). Kategori Nutrition tidak dimasukkan dan tidak dihitung sebagai 0%.'}
+                  ? 'Nutrition is excluded on the Free plan without penalty.'
+                  : 'Kategori Gizi tidak dihitung sebagai penalti di paket Free.'}
               </p>
             </div>
           ) : !summary.nutrition.hasData ? (
@@ -506,7 +484,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
               </div>
 
               {/* Further Details Toggle: Actual Consumption vs Personal Target */}
-              <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+              <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-4">
                 <button
                   type="button"
                   onClick={() => setIsNutritionTargetsExpanded((prev) => !prev)}
@@ -530,7 +508,7 @@ export const WinRateView: React.FC<WinRateViewProps> = ({
                 </button>
 
                 {isNutritionTargetsExpanded && (
-                  <div className="divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] rounded-xl border border-[#E4E8EF] dark:border-[#223457] bg-[#F8FAFC] dark:bg-[#0B1426]">
+                  <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F8FAFC] dark:bg-[#0B1426]">
                     {summary.nutrition.indicators.map((ind) => (
                       <div
                         key={ind.key}

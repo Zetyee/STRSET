@@ -26,8 +26,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#F5F7FA] dark:bg-[#060C18] text-[#202938] dark:text-[#F8FAFC] p-6">
-          <div className="max-w-md w-full bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 text-center shadow-lg">
-            <h1 className="text-lg font-bold mb-2">StartSehat</h1>
+          <div className="max-w-md w-full bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 text-center shadow-lg">
+            <h1 className="text-lg font-extrabold italic uppercase font-display mb-2">StartSehat</h1>
             <p className="text-sm text-[#687386] dark:text-[#B0C0D8] mb-5">
               Terjadi gangguan sementara saat memuat tampilan aplikasi. Silakan muat ulang halaman.
             </p>

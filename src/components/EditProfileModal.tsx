@@ -186,7 +186,7 @@ function ProfileDropdown<T extends string>({
         className={`w-full px-3 py-2 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition cursor-pointer ${
           isOpen
             ? 'border-[#315B96] dark:border-[#3B82F6] ring-2 ring-[#315B96]/15 dark:ring-[#3B82F6]/25'
-            : 'border-[#E4E8EF] dark:border-[#223457] hover:border-[#C5D0E0] dark:hover:border-[#334E80]'
+            : 'border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#C5D0E0] dark:hover:border-[#334E80]'
         } bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]`}
       >
         <span className="truncate">{selectedOption ? selectedOption.label : ''}</span>
@@ -213,7 +213,7 @@ function ProfileDropdown<T extends string>({
               maxHeight: `${menuPos.maxHeight}px`,
               zIndex: 80,
             }}
-            className="overflow-y-auto rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#111D35] shadow-xl dark:shadow-[0_16px_40px_-8px_rgba(2,6,23,0.9)] p-1.5 space-y-0.5"
+            className="overflow-y-auto rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#111D35] shadow-xl dark:shadow-[0_16px_40px_-8px_rgba(2,6,23,0.9)] p-1.5 space-y-0.5"
           >
             {options.map((opt) => {
               const isSelected = opt.value === value;
@@ -825,9 +825,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/70 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E8EF] dark:border-[#1E2F50] bg-[#F5F7FA] dark:bg-[#0B1426]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#C8D3E2] dark:border-[#243B61] bg-[#F5F7FA] dark:bg-[#0B1426]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center">
               <User className="w-4 h-4" />
@@ -837,7 +837,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 {t('editProfile.title', 'Edit Profile & Fitness Preferences')}
               </h2>
               <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                {t('editProfile.subtitle', 'Update your physical parameters, workout frequency, and equipment availability.')}
+                {isId ? 'Profil fisik, jadwal, dan peralatan.' : 'Body metrics, schedule, and equipment.'}
               </p>
             </div>
           </div>
@@ -871,7 +871,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 disabled={isSaving}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
                 placeholder={t('editProfile.namePlaceholder', 'Your Name')}
               />
             </div>
@@ -881,7 +881,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 {isId ? 'Username Unik' : 'Unique Username'}
               </label>
               {isGuestOrDemo ? (
-                <div className="px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-[#F5F7FA] dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE]">
+                <div className="px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F5F7FA] dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE]">
                   {isId
                     ? 'Masuk dengan akun permanen untuk mengatur @username.'
                     : 'Sign in with a permanent account to set @username.'}
@@ -905,7 +905,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                           ? 'border-rose-400 dark:border-rose-600 focus:border-rose-500'
                           : availabilityStatus === 'available' || availabilityStatus === 'owned_by_self'
                           ? 'border-emerald-500/80 dark:border-emerald-500/80 focus:border-emerald-600'
-                          : 'border-[#E4E8EF] dark:border-[#223457] focus:border-[#315B96] dark:focus:border-[#3B82F6]'
+                          : 'border-[#C8D3E2] dark:border-[#2B436B] focus:border-[#315B96] dark:focus:border-[#3B82F6]'
                       }`}
                       placeholder={isId ? 'rizky_fit' : 'alex_fit'}
                     />
@@ -957,7 +957,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     setHeightCm(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                  className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                   placeholder={t('common.heightPlaceholder', 'Tinggi badan (cm)')}
                   aria-required="true"
                 />
@@ -975,7 +975,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     setWeightKg(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                  className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                   placeholder={t('common.weightPlaceholder', 'Berat badan (kg)')}
                   aria-required="true"
                 />
@@ -990,7 +990,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   step="any"
                   value={targetWeightKg}
                   onChange={(e) => setTargetWeightKg(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                  className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                   placeholder={t('common.targetWeightPlaceholder', 'Target berat badan (kg)')}
                 />
               </div>
@@ -1003,7 +1003,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   type="number"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                  className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                   placeholder={t('common.agePlaceholder', 'Masukkan umur')}
                 />
               </div>
@@ -1044,7 +1044,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Country of Origin & Dietary Preferences (Section 1B) */}
-          <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] uppercase tracking-wider flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5" />
@@ -1056,8 +1056,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               </span>
             </div>
 
-            <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-              Your country of origin helps StartSehat recommend foods that match your local cuisine and dietary habits.
+            <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+              {isId ? 'Menyesuaikan rekomendasi makanan dengan kuliner lokal.' : 'Matches food picks to your local cuisine.'}
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3 text-xs">
@@ -1117,7 +1117,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   value={dislikedFoodsInput}
                   onChange={(e) => setDislikedFoodsInput(e.target.value)}
                   placeholder={isId ? 'Contoh: ikan, brokoli, alpukat' : 'e.g. fish, broccoli, avocado'}
-                  className="w-full px-3 py-2 bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                  className="w-full px-3 py-2 bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                 />
               </div>
             </div>
@@ -1155,7 +1155,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition cursor-pointer ${
                         active
                           ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
-                          : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#24385E] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50'
+                          : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2E4873] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50'
                       }`}
                     >
                       {active ? '✓ ' : ''}
@@ -1175,14 +1175,14 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               />
               <span>
                 {isId
-                  ? 'Prioritaskan makanan halal (menghindari babi & turunannya, alkohol/mirin, serta menampilkan peringatan verifikasi untuk produk/saus olahan).'
-                  : 'Prioritize halal foods (excludes pork & alcohol/mirin, and shows source-verification notes on processed sauces/meats).'}
+                  ? 'Prioritas halal (bebas babi & alkohol).'
+                  : 'Prioritize halal foods (no pork or alcohol).'}
               </span>
             </label>
           </div>
 
           {/* Physical Goal & Rekomendasi AI (Section 1.5) */}
-          <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] uppercase tracking-wider flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" />
@@ -1219,7 +1219,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
                       isSelected
                         ? 'bg-[#315B96] dark:bg-[#2563EB] text-white border-[#315B96] dark:border-[#3B82F6] shadow-xs'
-                        : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#223457] hover:border-[#315B96]/50'
+                        : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#315B96]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 text-xs font-semibold mb-0.5">
@@ -1242,7 +1242,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               })}
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] text-xs space-y-1.5">
+            <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] text-xs space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
@@ -1378,8 +1378,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   />
                   <span>
                     {isId
-                      ? `Sekaligus terapkan program AI disarankan (${goalChangePreview.suggestedProgram.programTitle}). Jika tidak dicentang, program latihan aktif Anda tetap aman & Anda dapat meninjau penyesuaiannya nanti.`
-                      : `Also switch to the AI-recommended program (${goalChangePreview.suggestedProgram.programTitle}). Leave unchecked to keep your current workout program untouched.`}
+                      ? `Terapkan juga program AI (${goalChangePreview.suggestedProgram.programTitle}).`
+                      : `Also switch to AI program (${goalChangePreview.suggestedProgram.programTitle}).`}
                   </span>
                 </label>
 
@@ -1395,8 +1395,8 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   />
                   <span>
                     {isId
-                      ? 'Konfirmasi: Saya menyetujui perubahan Physical Goal & pembaruan target kalori/makro tanpa menghapus riwayat latihan atau catatan makan.'
-                      : 'Confirm: Apply this Physical Goal & nutrition update while preserving all workout, meal, and progress logs.'}
+                      ? 'Terapkan Physical Goal & target makro baru (riwayat tetap tersimpan).'
+                      : 'Confirm goal & macro update (history preserved).'}
                   </span>
                 </label>
               </div>
@@ -1404,7 +1404,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Pengalaman & Tingkat Latihan */}
-          <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] block uppercase tracking-wider">
               {t('editProfile.sectionTrainingExperience', '2. Training Experience & Level')}
             </span>
@@ -1461,7 +1461,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Jadwal, Split & Kustomisasi Program Latihan */}
-          <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] uppercase tracking-wider flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" />
@@ -1481,7 +1481,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               )}
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] text-xs space-y-1">
+            <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] text-xs space-y-1">
               <div className="font-semibold text-[#202938] dark:text-[#F8FAFC]">
                 {isId ? 'Rekomendasi Program AI:' : 'AI Program Pick:'}{' '}
                 <span className="text-[#315B96] dark:text-[#60A5FA]">{aiProgramRec.programTitle}</span>
@@ -1503,7 +1503,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       className={`flex-1 py-1.5 rounded-lg border text-xs font-semibold transition tabular-nums cursor-pointer ${
                         daysPerWeek === d
                           ? 'bg-[#315B96] dark:bg-[#2563EB] text-white border-[#315B96] dark:border-[#3B82F6]'
-                          : 'bg-[#F5F7FA] dark:bg-[#152340] border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC]'
+                          : 'bg-[#F5F7FA] dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC]'
                       }`}
                     >
                       {d} {isId ? 'Hr' : 'D'}
@@ -1568,7 +1568,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                       className={`py-2 px-1 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                         isTrain
                           ? 'bg-[#315B96] dark:bg-[#2563EB] text-white border-[#315B96] dark:border-[#3B82F6]'
-                          : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE] border-dashed border-[#CBD5E1] dark:border-[#24385E]'
+                          : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE] border-dashed border-[#CBD5E1] dark:border-[#2E4873]'
                       }`}
                     >
                       <span className="block tabular-nums">H{dayIdx}</span>
@@ -1583,7 +1583,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Pilihan Peralatan */}
-          <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] block uppercase tracking-wider">
               {t('editProfile.sectionEquipment', '4. Available Workout Equipment')}
             </span>
@@ -1619,7 +1619,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               />
 
               <div className="pt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasDumbbells}
@@ -1631,7 +1631,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   </span>
                 </label>
 
-                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasPullUpBarAccess}
@@ -1643,7 +1643,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   </span>
                 </label>
 
-                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasBench}
@@ -1655,7 +1655,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   </span>
                 </label>
 
-                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F5F7FA] dark:bg-[#0B1426] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={hasBarbell}
@@ -1689,12 +1689,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Keluhan Sendi & Cedera */}
-          <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] block uppercase tracking-wider">
               {t('editProfile.sectionComplaints', '5. Joint Sensitivities, Complaints, or Areas to Protect')}
             </span>
             <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-              {t('editProfile.complaintsHelp', 'The workout generator will automatically avoid risky movements or substitute joint-safe variations.')}
+              {isId ? 'Gerakan berisiko diganti otomatis ke variasi aman.' : 'Risky movements are automatically swapped.'}
             </p>
 
             <div className="space-y-2 text-xs">
@@ -1714,7 +1714,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               </label>
 
               {!hasNoComplaints && (
-                <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2">
+                <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2">
                   <span className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block">
                     {t('editProfile.selectJointsPrompt', 'Select sensitive / painful joints to protect:')}
                   </span>
@@ -1734,7 +1734,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                         className={`p-2 rounded-lg border text-left text-xs font-medium transition ${
                           complaintLocations.includes(item.id as BodyComplaintLocation)
                             ? 'bg-[#315B96] dark:bg-[#2563EB] text-white border-[#315B96] dark:border-[#3B82F6]'
-                            : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC]'
+                            : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC]'
                         }`}
                       >
                         {item.label}
@@ -1747,7 +1747,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                     value={injuryNotes}
                     onChange={(e) => setInjuryNotes(e.target.value)}
                     placeholder={t('editProfile.injuryNotesPlaceholder', 'Additional injury notes (e.g., pain during overhead pressing)')}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-xs text-[#202938] dark:text-[#F8FAFC]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-xs text-[#202938] dark:text-[#F8FAFC]"
                   />
                 </div>
               )}
@@ -1755,7 +1755,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           </div>
 
           {/* Action buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <button
               type="button"
               onClick={() => {
@@ -1771,7 +1771,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
+                className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
               >
                 {t('common.cancel', 'Cancel')}
               </button>

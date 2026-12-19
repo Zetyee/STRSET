@@ -221,10 +221,10 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-sm sm:max-w-md bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-3xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden flex flex-col text-[#202938] dark:text-[#F8FAFC] transition-colors"
+        className="relative w-full max-w-sm sm:max-w-md bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-3xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden flex flex-col text-[#202938] dark:text-[#F8FAFC] transition-colors"
       >
         {/* Header Bar */}
-        <div className="p-4 sm:p-5 border-b border-[#E4E8EF] dark:border-[#1E2F50] bg-gradient-to-r from-amber-500/10 via-[#EAF1FB]/50 to-blue-500/10 dark:from-[#141E34] dark:via-[#163063]/60 dark:to-[#1F2438] flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-[#C8D3E2] dark:border-[#243B61] bg-gradient-to-r from-amber-500/10 via-[#EAF1FB]/50 to-blue-500/10 dark:from-[#141E34] dark:via-[#163063]/60 dark:to-[#1F2438] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-500/15 dark:bg-[#F5C451]/15 text-amber-600 dark:text-[#F5C451] flex items-center justify-center shadow-xs">
               <CalendarIcon className="w-4 h-4" />
@@ -252,7 +252,7 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
         </div>
 
         {/* Selected Date Status & Quick Jump Bar */}
-        <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#0B1426] border-b border-[#E4E8EF] dark:border-[#1E2F50] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#0B1426] border-b border-[#C8D3E2] dark:border-[#243B61] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="text-xs text-[#687386] dark:text-[#B0C0D8]">
               {isEn ? 'Currently viewed:' : 'Sedang dilihat:'}
@@ -284,12 +284,12 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
 
         {/* Year & Month Direct Selection Controls */}
         <div className="p-4 sm:p-5 pb-2 space-y-4">
-          <div className="flex items-center justify-between gap-2 bg-[#F5F7FA] dark:bg-[#0B1426] p-2 rounded-2xl border border-[#E4E8EF] dark:border-[#223457]">
+          <div className="flex items-center justify-between gap-2 bg-[#F5F7FA] dark:bg-[#0B1426] p-2 rounded-2xl border border-[#C8D3E2] dark:border-[#2B436B]">
             {/* Prev month button */}
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-2 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] shadow-2xs transition"
+              className="p-2 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] shadow-2xs transition"
               title={isEn ? 'Previous Month' : 'Bulan Sebelumnya'}
               aria-label={isEn ? 'Previous month' : 'Bulan sebelumnya'}
             >
@@ -302,7 +302,7 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
               <select
                 value={viewMonth}
                 onChange={(e) => setViewMonth(parseInt(e.target.value, 10))}
-                className="py-1.5 px-3 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] text-xs font-bold text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#60A5FA] cursor-pointer shadow-2xs transition"
+                className="py-1.5 px-3 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] text-xs font-bold text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#60A5FA] cursor-pointer shadow-2xs transition"
                 aria-label={isEn ? 'Select Month' : 'Pilih Bulan'}
               >
                 {MONTH_NAMES[language].map((mName, mIdx) => (
@@ -316,7 +316,7 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
               <select
                 value={viewYear}
                 onChange={(e) => setViewYear(parseInt(e.target.value, 10))}
-                className="py-1.5 px-3 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] text-xs font-bold text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#60A5FA] cursor-pointer shadow-2xs transition"
+                className="py-1.5 px-3 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] text-xs font-bold text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#60A5FA] cursor-pointer shadow-2xs transition"
                 aria-label={isEn ? 'Select Year' : 'Pilih Tahun'}
               >
                 {availableYears.map((yr) => (
@@ -331,7 +331,7 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-2 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] shadow-2xs transition"
+              className="p-2 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] shadow-2xs transition"
               title={isEn ? 'Next Month' : 'Bulan Berikutnya'}
               aria-label={isEn ? 'Next month' : 'Bulan berikutnya'}
             >
@@ -386,7 +386,7 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
                       ? 'bg-[#315B96] dark:bg-gradient-to-br dark:from-[#2563EB] dark:to-[#1D4ED8] text-white shadow-md dark:shadow-[0_6px_16px_-4px_rgba(37,99,235,0.65)] font-bold ring-2 ring-[#315B96]/40 dark:ring-[#3B82F6]/60 z-10'
                       : isToday
                       ? 'bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border-2 border-[#315B96] dark:border-[#3B82F6] font-bold'
-                      : 'bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC]'
+                      : 'bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC]'
                   }`}
                   aria-pressed={isSelected}
                   title={`${day} ${MONTH_NAMES[language][viewMonth]} ${viewYear}${
@@ -421,7 +421,7 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
           </div>
 
           {/* Legend & Stats info */}
-          <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex flex-wrap items-center justify-between text-xs text-[#687386] dark:text-[#B0C0D8] gap-2">
+          <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] flex flex-wrap items-center justify-between text-xs text-[#687386] dark:text-[#B0C0D8] gap-2">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
@@ -450,11 +450,11 @@ export const NutritionCalendarPicker: React.FC<NutritionCalendarPickerProps> = (
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="p-4 sm:p-5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] bg-[#F8FAFC] dark:bg-[#0B1426] flex items-center justify-between gap-2">
+        <div className="p-4 sm:p-5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] bg-[#F8FAFC] dark:bg-[#0B1426] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleJumpToToday}
-            className="py-2.5 px-3.5 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] transition flex items-center gap-1.5 shadow-2xs"
+            className="py-2.5 px-3.5 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] transition flex items-center gap-1.5 shadow-2xs"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
             <span>{isEn ? 'Today' : 'Hari Ini'}</span>

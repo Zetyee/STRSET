@@ -389,7 +389,7 @@ export function calculateUSNavyBodyFat(params: {
         categoryColor = 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800';
       } else if (bfPercent <= 31.9) {
         category = isEn ? 'Healthy Average (25% – 31%)' : 'Rata-rata Sehat (25% – 31%)';
-        categoryColor = 'text-[#315B96] dark:text-[#60A5FA] bg-[#EAF1FB] dark:bg-[#163063] border-[#E4E8EF] dark:border-[#3B82F6]/35';
+        categoryColor = 'text-[#315B96] dark:text-[#60A5FA] bg-[#EAF1FB] dark:bg-[#163063] border-[#C8D3E2] dark:border-[#3B82F6]/35';
       } else {
         category = isEn ? 'Elevated (≥ 32%)' : 'Tinggi (≥ 32%)';
         categoryColor = 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800';
@@ -462,7 +462,7 @@ export function calculateUSNavyBodyFat(params: {
         categoryColor = 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800';
       } else if (bfPercent <= 24.9) {
         category = isEn ? 'Healthy Average (18% – 24%)' : 'Rata-rata Sehat (18% – 24%)';
-        categoryColor = 'text-[#315B96] dark:text-[#60A5FA] bg-[#EAF1FB] dark:bg-[#163063] border-[#E4E8EF] dark:border-[#3B82F6]/35';
+        categoryColor = 'text-[#315B96] dark:text-[#60A5FA] bg-[#EAF1FB] dark:bg-[#163063] border-[#C8D3E2] dark:border-[#3B82F6]/35';
       } else {
         category = isEn ? 'Elevated (≥ 25%)' : 'Tinggi (≥ 25%)';
         categoryColor = 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800';

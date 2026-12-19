@@ -133,7 +133,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
   ).length;
 
   return (
-    <div className="divide-y divide-[#E4E8EF]/70 dark:divide-[#1E2F50]">
+    <div className="divide-y divide-[#DCE3ED] dark:divide-[#243B61]">
       {/* ========================================================
           ITEM 1: RINGKASAN PROGRAM LATIHAN
       ======================================================== */}
@@ -158,7 +158,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
         </button>
 
         {openItem === 'program' && (
-          <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
+          <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                 {activeProgram.badge}
@@ -173,7 +173,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
             </p>
 
             {/* Quick Metrics (unboxed 2-col hairline) */}
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
               <div>
                 <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] block">
                   {t('dashboard.weeklySchedule', 'Jadwal Mingguan')}
@@ -218,7 +218,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
               <button
                 type="button"
                 onClick={onOpenProgramExplorer}
-                className="flex-1 py-2 px-3 rounded-lg bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] transition text-center cursor-pointer"
+                className="flex-1 py-2 px-3 rounded-lg bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] transition text-center cursor-pointer"
               >
                 {t('dashboard.allSplits', 'Katalog Split Latihan')}
               </button>
@@ -287,17 +287,17 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
 
         {openItem === 'nutrition' && (
           !isPremium ? (
-            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-amber-50/40 dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438]">
+            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-amber-50/40 dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438]">
               <div className="flex items-start gap-2.5">
                 <Lock className="w-4 h-4 text-amber-600 dark:text-[#F5C451] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
                     {language === 'en' ? 'Nutrition & Meal Tracking (Premium)' : 'Pantauan Gizi & Makan Terkunci'}
                   </h4>
-                  <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5">
                     {language === 'en'
-                      ? 'Upgrade to StartSehat Premium to unlock daily calorie and macronutrient tracking, food database, and meal logs.'
-                      : 'Tingkatkan ke StartSehat Premium untuk membuka pencatatan makanan & minuman, target kalori & makronutrien harian, serta analisis nutrisi lengkap.'}
+                      ? 'Unlock meal logs, calorie goals, and macro tracking.'
+                      : 'Buka catat makanan, target kalori, dan makronutrien.'}
                   </p>
                 </div>
               </div>
@@ -311,7 +311,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
               </button>
             </div>
           ) : (
-            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
+            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
               {/* Calories & Protein Summary */}
               <div className="grid grid-cols-2 gap-3 tabular-nums">
                 <div className="space-y-1">
@@ -358,7 +358,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
               </div>
 
               {/* Carbs, Fat, Fiber compact progress bars */}
-              <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] tabular-nums">
+              <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] tabular-nums">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[#64748B] dark:text-[#B0C0D8]">
@@ -448,9 +448,9 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
         </button>
 
         {openItem === 'audit' && (
-          <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
+          <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
             {/* Hairline-divided status items */}
-            <div className="divide-y divide-[#E4E8EF] dark:divide-[#1E2F50]">
+            <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61]">
               <div className="pb-2.5 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[#64748B] dark:text-[#8FA2BE]">
@@ -537,7 +537,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
             <button
               type="button"
               onClick={() => setIsAuditDetailsOpen(!isAuditDetailsOpen)}
-              className="w-full py-2 px-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] hover:dark:bg-[#1B2D52] text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center gap-1.5 transition cursor-pointer"
+              className="w-full py-2 px-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] hover:dark:bg-[#1B2D52] text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <span>
                 {isAuditDetailsOpen
@@ -552,7 +552,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
             </button>
 
             {isAuditDetailsOpen && (
-              <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] text-xs">
+              <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] text-xs">
                 {insights.safetyWarnings.length > 0 && (
                   <div className="space-y-1.5">
                     {insights.safetyWarnings.map((warn: string, idx: number) => (
@@ -577,7 +577,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
                 </div>
 
                 {insights.movementProficiencies && insights.movementProficiencies.length > 0 && (
-                  <div className="space-y-1.5 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                  <div className="space-y-1.5 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                     <span className="font-semibold text-[#111827] dark:text-[#F8FAFC] block text-xs">
                       {language === 'en' ? 'Movement Pattern Evaluation:' : 'Evaluasi Pola Gerak:'}
                     </span>
@@ -635,21 +635,21 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
 
         {openItem === 'body_comp' && (
           !isPremium ? (
-            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-amber-50/40 dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438]">
+            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-amber-50/40 dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438]">
               <div className="flex items-start gap-2.5">
                 <Lock className="w-4 h-4 text-amber-600 dark:text-[#F5C451] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
                     {language === 'en' ? 'Deep Body Composition Analysis (Premium)' : 'Analisis Tubuh Mendalam Terkunci'}
                   </h4>
-                  <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5">
                     {isPremiumPaused
                       ? language === 'en'
-                        ? 'Premium access is temporarily paused while your 30-day active countdown keeps running. Re-enable it in Profile.'
-                        : 'Akses Premium dinonaktifkan sementara (countdown masa aktif tetap berjalan). Aktifkan kembali di Profil.'
+                        ? 'Premium paused (countdown running). Resume in Profile.'
+                        : 'Premium dijeda (masa aktif tetap berjalan). Aktifkan di Profil.'
                       : language === 'en'
-                      ? 'Upgrade to StartSehat Premium to access US Navy circumference method, Caliper skinfold protocols, and BIA Fat-Free Mass analysis.'
-                      : 'Tingkatkan ke StartSehat Premium untuk mengakses metode lingkar US Navy, protokol Caliper (Jackson-Pollock), dan sinkronisasi Antropometri & BIA.'}
+                      ? 'Unlock US Navy, Caliper & BIA Fat-Free Mass analysis.'
+                      : 'Buka metode US Navy, Caliper, & analisis Fat-Free Mass.'}
                   </p>
                 </div>
               </div>
@@ -671,7 +671,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
               </button>
             </div>
           ) : (
-            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
+            <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
               {user.latestBodyComposition ? (
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3 tabular-nums">
@@ -700,7 +700,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#B0C0D8] pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                  <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#B0C0D8] pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                     <span>{user.latestBodyComposition.metrics.methodLabel.split('(')[0]}</span>
                     <span className="tabular-nums">{user.latestBodyComposition.date}</span>
                   </div>
@@ -717,7 +717,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
                     <button
                       type="button"
                       onClick={() => handleProtectedAction('Analisis Tubuh Mendalam', onOpenBodyComp)}
-                      className="py-2 px-3 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition cursor-pointer tabular-nums"
+                      className="py-2 px-3 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition cursor-pointer tabular-nums"
                     >
                       {language === 'en' ? 'History' : 'Riwayat'} ({user.bodyCompositionHistory?.length || 1})
                     </button>
@@ -725,10 +725,10 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
+                  <p className="text-xs text-[#64748B] dark:text-[#B0C0D8]">
                     {language === 'en'
-                      ? 'No body composition records yet. Record your first measurement to track estimated body fat percentage and Fat-Free Mass.'
-                      : 'Belum ada catatan analisis tubuh. Catat pengukuran pertama Anda untuk mengukur estimasi persentase lemak dan Fat-Free Mass.'}
+                      ? 'No records yet. Log your first body measurement.'
+                      : 'Belum ada catatan. Mulai pengukuran pertama Anda.'}
                   </p>
                   <button
                     type="button"
@@ -769,7 +769,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
         </button>
 
         {openItem === 'biometrics' && (
-          <div className="px-3.5 pb-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
+          <div className="px-3.5 pb-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs bg-[#F8FAFC]/70 dark:bg-[#0B1426]">
             {/* Unboxed 2x2 metrics */}
             <div className="grid grid-cols-2 gap-3 tabular-nums">
               <div>
@@ -832,21 +832,21 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
             </div>
 
             {!isPremium ? (
-              <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2">
+              <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-2">
                 <div className="flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-[#F5C451]" />
                   <span className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
                     {language === 'en' ? 'BMR, TDEE & Macro Targets' : 'Target Kalori & Makronutrien'}
                   </span>
                 </div>
-                <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-[#B0C0D8]">
                   {isPremiumPaused
                     ? language === 'en'
-                      ? 'Premium access is temporarily paused while your 30-day active countdown keeps running. Re-enable it in Profile.'
-                      : 'Akses Premium dinonaktifkan sementara (countdown masa aktif tetap berjalan). Aktifkan kembali di Profil.'
+                      ? 'Premium paused (countdown running). Resume in Profile.'
+                      : 'Premium dijeda (masa aktif tetap berjalan). Aktifkan di Profil.'
                     : language === 'en'
-                    ? 'Upgrade to StartSehat Premium to unlock metabolic rate calculations and personalized daily calorie & macronutrient targets.'
-                    : 'Tingkatkan ke StartSehat Premium untuk membuka kalkulasi BMR/TDEE dan target kalori serta makronutrien harian terverifikasi.'}
+                    ? 'Unlock BMR, TDEE, and daily macro targets.'
+                    : 'Buka kalkulasi BMR, TDEE, dan target makro harian.'}
                 </p>
                 <button
                   type="button"
@@ -870,14 +870,14 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
                 </button>
               </div>
             ) : macroTargets.isPaused ? (
-              <div className="pt-2.5 border-t border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-amber-800 dark:text-amber-300">
+              <div className="pt-2.5 border-t border-[#C8D3E2] dark:border-[#243B61] text-xs text-amber-800 dark:text-amber-300">
                 {macroTargets.safetyPauseReason ||
                   (language === 'en'
                     ? 'Calorie targets paused until valid biometrics are confirmed.'
                     : 'Target kalori ditahan hingga data biometrik valid dikonfirmasi.')}
               </div>
             ) : (
-              <div className="pt-2.5 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2.5">
+              <div className="pt-2.5 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] truncate">
                     {macroTargets.strategyTitle}
@@ -888,7 +888,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-center tabular-nums">
+                <div className="grid grid-cols-3 divide-x divide-[#D2DCE9] dark:divide-[#243B61] text-center tabular-nums">
                   <div className="px-1">
                     <span className="text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] block">Prot</span>
                     <span className="text-sm font-bold text-[#111827] dark:text-[#F8FAFC]">{macroTargets.proteinGrams}g</span>
@@ -915,7 +915,7 @@ export const QuickAccessAccordion: React.FC<QuickAccessAccordionProps> = ({
             <button
               type="button"
               onClick={onOpenEditProfile}
-              className="w-full py-2 px-3 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 px-3 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <User className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
               <span>{language === 'en' ? 'Edit Profile & Body Weight' : 'Edit Profil & Berat Badan'}</span>

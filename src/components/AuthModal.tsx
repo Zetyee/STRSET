@@ -270,7 +270,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const cardContent = (
     <div
-      className={`relative w-full max-w-md bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-6 sm:p-7 text-[#202938] dark:text-[#F8FAFC] transition-colors ${
+      className={`relative w-full max-w-md bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-6 sm:p-7 text-[#202938] dark:text-[#F8FAFC] transition-colors ${
         isMandatoryGate ? '' : 'max-h-[92vh] overflow-y-auto'
       }`}
     >
@@ -296,22 +296,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ? t('auth.welcomeBack', 'Welcome Back')
             : t('auth.startWithStartset', 'Start with StartSehat')}
         </h2>
-        <p className="text-xs text-[#687386] dark:text-[#B0C0D8] mt-1 leading-relaxed">
+        <p className="text-xs text-[#687386] dark:text-[#B0C0D8] mt-1">
           {mode === 'forgot_password'
-            ? t('auth.forgotPasswordSubtitle', "Enter your registered email and we'll send you a password reset link.")
+            ? t('auth.forgotPasswordSubtitle', 'Enter your email to reset your password.')
             : isMandatoryGate
             ? language === 'en'
-              ? 'Sign in or create a StartSehat account to access your workout schedule, streak, hydration, nutrition, and Win Rate.'
-              : 'Masuk atau daftar akun StartSehat untuk mengakses jadwal latihan, streak, hidrasi, nutrisi, dan Win Rate Anda.'
+              ? 'Sign in to access your workouts, nutrition, and Win Rate.'
+              : 'Masuk untuk mengakses latihan, nutrisi, dan Win Rate Anda.'
             : mode === 'login'
-            ? t('auth.loginSubtitle', 'Sign in to access and sync your personalized workout routine.')
-            : t('auth.registerSubtitle', 'Sign up in 10 seconds to secure and save your workout program.')}
+            ? language === 'en'
+              ? 'Sign in to sync your workout plan.'
+              : 'Masuk untuk menyinkronkan jadwal latihan.'
+            : language === 'en'
+            ? 'Create an account to save your progress.'
+            : 'Buat akun untuk menyimpan progres Anda.'}
         </p>
       </div>
 
         {/* Tab switch (only when in login or register mode) */}
         {mode !== 'forgot_password' && (
-          <div className="flex p-1 bg-[#F5F7FA] dark:bg-[#081020] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] mb-4">
+          <div className="flex p-1 bg-[#F5F7FA] dark:bg-[#081020] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] mb-4">
             <button
               type="button"
               disabled={isAnyLoading}
@@ -354,7 +358,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               disabled={!isPersistenceReady || isAnyLoading}
               onClick={handleGoogleSignIn}
-              className="w-full py-2.5 px-4 rounded-xl border border-[#D5DCE6] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-2.5 px-4 rounded-xl border border-[#D5DCE6] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold shadow-xs transition flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isGoogleLoading || !isPersistenceReady ? (
                 <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
@@ -392,7 +396,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
 
             <div className="relative flex items-center justify-center my-3.5">
-              <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] w-full"></div>
+              <div className="border-t border-[#C8D3E2] dark:border-[#243B61] w-full"></div>
               <span className="bg-white dark:bg-[#111D35] px-2.5 text-xs text-[#687386] dark:text-[#B0C0D8] font-medium">
                 {t('auth.orEmail', 'or continue with email')}
               </span>
@@ -472,7 +476,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder={t('auth.fullNamePlaceholder', 'e.g. Alex Pratama')}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
+                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
                 />
               </div>
             </div>
@@ -491,7 +495,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 placeholder={language === 'en' ? 'name@example.com' : 'nama@email.com'}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
+                className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
               />
             </div>
           </div>
@@ -526,7 +530,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   placeholder={t('auth.passwordPlaceholder', 'At least 6 characters')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
+                  className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] disabled:opacity-60"
                 />
               </div>
             </div>
@@ -564,7 +568,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   clearErrorState();
                   setSuccessMessage(null);
                 }}
-                className="w-full py-2 rounded-lg text-xs text-[#315B96] dark:text-[#60A5FA] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] border border-transparent hover:border-[#E4E8EF] dark:hover:border-[#24385E] transition flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2 rounded-lg text-xs text-[#315B96] dark:text-[#60A5FA] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] border border-transparent hover:border-[#C8D3E2] dark:hover:border-[#24385E] transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t('auth.backToSignIn', 'Back to Sign In')}</span>

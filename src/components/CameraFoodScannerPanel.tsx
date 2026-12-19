@@ -52,11 +52,13 @@ interface CameraFoodScannerPanelProps {
   targets?: MacronutrientTargets;
   safetyGuard?: NutritionSafetyGuardReport;
   isEn: boolean;
+  autoStartCamera?: boolean;
+  launchKey?: number;
   onSavedSuccess: (updatedUser: UserProfile, count: number, totalCalories: number) => void;
   onCancelToManual: () => void;
 }
 
-type ScannerStep = 'capture' | 'live_camera' | 'preview' | 'analyzing' | 'review';
+type ScannerStep = 'capture' | 'starting_camera' | 'live_camera' | 'preview' | 'analyzing' | 'review';
 
 export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
   user,
@@ -65,10 +67,12 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
   targets,
   safetyGuard,
   isEn,
+  autoStartCamera = false,
+  launchKey = 0,
   onSavedSuccess,
   onCancelToManual,
 }) => {
-  const [step, setStep] = useState<ScannerStep>('capture');
+  const [step, setStep] = useState<ScannerStep>(autoStartCamera ? 'starting_camera' : 'capture');
   const [mealType, setMealType] = useState<MealType>(defaultMealType);
   const [previewObjectUrl, setPreviewObjectUrl] = useState<string | null>(null);
   const [ephemeralFile, setEphemeralFile] = useState<File | null>(null);
@@ -91,6 +95,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const isConfirmingRef = useRef<boolean>(false);
+  const isMountedRef = useRef<boolean>(true);
 
   const stopCameraStream = () => {
     if (streamRef.current) {
@@ -119,7 +124,9 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       clearEphemeralPhotoMemory();
     };
   }, []);
@@ -146,6 +153,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
   const handleOpenLiveCamera = async () => {
     setCameraError(null);
     setAnalysisError(null);
+    stopCameraStream();
     if (
       typeof navigator === 'undefined' ||
       !navigator.mediaDevices ||
@@ -156,9 +164,11 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
           ? 'Camera access is not supported in this browser or context. Please upload a photo from your gallery instead.'
           : 'Akses kamera langsung tidak didukung oleh browser/lingkungan ini. Silakan gunakan tombol Unggah dari Galeri.'
       );
+      setStep('capture');
       return;
     }
 
+    setStep('starting_camera');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -168,9 +178,18 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
         },
         audio: false,
       });
+      if (!isMountedRef.current) {
+        stream.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch (_e) {}
+        });
+        return;
+      }
       streamRef.current = stream;
       setStep('live_camera');
     } catch (err: any) {
+      if (!isMountedRef.current) return;
       const errName = err?.name || '';
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
         setCameraError(
@@ -191,8 +210,16 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
             : 'Kamera gagal dibuka saat ini. Silakan unggah foto makanan dari galeri.'
         );
       }
+      setStep('capture');
     }
   };
+
+  useEffect(() => {
+    if (!autoStartCamera) return;
+    clearEphemeralPhotoMemory();
+    setSession(null);
+    void handleOpenLiveCamera();
+  }, [autoStartCamera, launchKey]);
 
   const handleSnapFromVideo = () => {
     const video = videoRef.current;
@@ -238,6 +265,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
     event.target.value = '';
     if (!file) return;
 
+    stopCameraStream();
     setCameraError(null);
     setAnalysisError(null);
     const objectUrl = URL.createObjectURL(file);
@@ -254,7 +282,11 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
     clearEphemeralPhotoMemory();
     setSession(null);
     setAnalysisError(null);
-    setStep('capture');
+    if (autoStartCamera) {
+      void handleOpenLiveCamera();
+    } else {
+      setStep('capture');
+    }
   };
 
   const handleCancelAll = () => {
@@ -553,35 +585,33 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
         onChange={handleGalleryFileSelected}
       />
 
-      {/* Transparent Zero-Retention Privacy Notice */}
-      <div className="p-3.5 rounded-2xl bg-[#EAF1FB]/70 dark:bg-[#163063]/35 border border-[#BFDBFE] dark:border-[#3B82F6]/30 flex items-start gap-2.5 text-xs">
-        <ShieldCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-        <div className="space-y-0.5 text-[#202938] dark:text-[#E2EAF6]">
-          <span className="font-bold block">
-            {isEn ? 'Zero-Retention Photo Privacy' : 'Privasi Foto Tanpa Penyimpanan (Zero-Retention)'}
-          </span>
-          <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
-            {isEn ? CAMERA_PHOTO_PRIVACY_POLICY.en : CAMERA_PHOTO_PRIVACY_POLICY.id}
-          </p>
+      {/* Transparent Zero-Retention Privacy Notice (placed below viewfinder in direct camera mode so live camera opens top-and-center) */}
+      {!(autoStartCamera && (step === 'starting_camera' || step === 'live_camera')) && (
+        <div className="p-3.5 rounded-2xl bg-[#EAF1FB]/70 dark:bg-[#163063]/35 border border-[#BFDBFE] dark:border-[#3B82F6]/30 flex items-start gap-2.5 text-xs">
+          <ShieldCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
+          <div className="space-y-0.5 text-[#202938] dark:text-[#E2EAF6]">
+            <span className="font-bold block">
+              {isEn ? 'Zero-Retention Photo Privacy' : 'Privasi Foto Tanpa Penyimpanan (Zero-Retention)'}
+            </span>
+            <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
+              {isEn ? CAMERA_PHOTO_PRIVACY_POLICY.en : CAMERA_PHOTO_PRIVACY_POLICY.id}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* STEP 1: CAPTURE SELECTION */}
       {step === 'capture' && (
-        <div className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+        <div className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] space-y-4">
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-2">
               <Camera className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-              <span>
-                {isEn
-                  ? 'Scan Meal Photo with AI Nutrition Tracker'
-                  : 'Scan Foto Makanan dengan AI Nutrition Tracker'}
-              </span>
+              <span>{isEn ? 'Scan Meal Photo' : 'Scan Foto Makanan'}</span>
             </h3>
-            <p className="text-xs text-[#687386] dark:text-[#8FA2BE] leading-relaxed">
+            <p className="text-xs text-[#687386] dark:text-[#8FA2BE]">
               {isEn
-                ? 'Take a clear photo of your plate. StartSehat separates each food component (main dish, sides, sauces, drinks), cross-checks our nutrition database, and lets you adjust grams before saving.'
-                : 'Ambil atau unggah foto piring makanan Anda. StartSehat memisahkan setiap komponen makanan (lauk utama, pendamping, saus, minuman), mencocokkannya dengan database nutrisi, dan meminta konfirmasi Anda sebelum disimpan.'}
+                ? 'Snap or upload your plate to estimate nutrition before saving.'
+                : 'Ambil atau unggah foto makanan untuk estimasi gizi instan.'}
             </p>
           </div>
 
@@ -614,7 +644,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[52px] py-3 px-4 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] hover:border-[#2563EB] text-[#202938] dark:text-[#F8FAFC] font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+              className="min-h-[52px] py-3 px-4 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#2563EB] text-[#202938] dark:text-[#F8FAFC] font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <Upload className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
               <span>{isEn ? 'Upload from Gallery' : 'Unggah Foto dari Galeri'}</span>
@@ -623,9 +653,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#687386] dark:text-[#8FA2BE]">
             <span>
-              {isEn
-                ? 'Tip: Shoot from above in bright lighting so every component is clearly visible.'
-                : 'Tips: Foto dari atas dengan pencahayaan cukup agar setiap lauk & porsi terlihat jelas.'}
+              {isEn ? 'Tip: Use bright overhead lighting.' : 'Tips: Foto dari atas dengan cahaya cukup.'}
             </span>
             <button
               type="button"
@@ -638,9 +666,48 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
         </div>
       )}
 
+      {/* STEP 1B: STARTING LIVE CAMERA (direct launch without intermediate menu) */}
+      {step === 'starting_camera' && (
+        <div
+          data-testid="camera-starting-state"
+          className="p-4 rounded-2xl bg-[#081020] border border-[#223457] space-y-3"
+        >
+          <div className="relative rounded-xl overflow-hidden bg-black aspect-[4/3] max-h-[360px] flex flex-col items-center justify-center gap-3 text-white p-4 text-center">
+            <Loader2 className="w-7 h-7 animate-spin text-[#60A5FA]" />
+            <span className="text-xs font-semibold">
+              {isEn ? 'Opening camera...' : 'Membuka kamera...'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                stopCameraStream();
+                setStep('capture');
+              }}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#152340] border border-[#223457] text-xs font-semibold text-[#E2EAF6] hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+              <span>{isEn ? 'Cancel' : 'Batal'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#152340] border border-[#223457] text-xs font-semibold text-[#E2EAF6] hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-[#60A5FA]" />
+              <span>{isEn ? 'Upload from Gallery' : 'Unggah dari Galeri'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* STEP 2: LIVE CAMERA VIEWFINDER */}
       {step === 'live_camera' && (
-        <div className="p-4 rounded-2xl bg-[#081020] border border-[#223457] space-y-3">
+        <div
+          data-testid="camera-live-viewfinder"
+          className="p-4 rounded-2xl bg-[#081020] border border-[#223457] space-y-3"
+        >
           <div className="relative rounded-xl overflow-hidden bg-black aspect-[4/3] max-h-[360px] flex items-center justify-center">
             <video
               ref={videoRef}
@@ -653,17 +720,27 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                stopCameraStream();
-                setStep('capture');
-              }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#152340] border border-[#223457] text-xs font-semibold text-[#E2EAF6] hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-              <span>{isEn ? 'Cancel Camera' : 'Tutup Kamera'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  stopCameraStream();
+                  setStep('capture');
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#152340] border border-[#223457] text-xs font-semibold text-[#E2EAF6] hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                <span>{isEn ? 'Cancel Camera' : 'Tutup Kamera'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#152340] border border-[#223457] text-xs font-semibold text-[#E2EAF6] hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
+              >
+                <Upload className="w-4 h-4 text-[#60A5FA]" />
+                <span>{isEn ? 'Gallery' : 'Galeri'}</span>
+              </button>
+            </div>
 
             <button
               type="button"
@@ -677,9 +754,23 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
         </div>
       )}
 
+      {autoStartCamera && (step === 'starting_camera' || step === 'live_camera') && (
+        <div className="p-3.5 rounded-2xl bg-[#EAF1FB]/70 dark:bg-[#163063]/35 border border-[#BFDBFE] dark:border-[#3B82F6]/30 flex items-start gap-2.5 text-xs">
+          <ShieldCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
+          <div className="space-y-0.5 text-[#202938] dark:text-[#E2EAF6]">
+            <span className="font-bold block">
+              {isEn ? 'Zero-Retention Photo Privacy' : 'Privasi Foto Tanpa Penyimpanan (Zero-Retention)'}
+            </span>
+            <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
+              {isEn ? CAMERA_PHOTO_PRIVACY_POLICY.en : CAMERA_PHOTO_PRIVACY_POLICY.id}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* STEP 3 & 4: PREVIEW OR ANALYZING */}
       {(step === 'preview' || step === 'analyzing') && previewObjectUrl && (
-        <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] space-y-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC]">
               {step === 'analyzing'
@@ -695,7 +786,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
             </span>
           </div>
 
-          <div className="relative rounded-xl overflow-hidden border border-[#E4E8EF] dark:border-[#1E2F50] bg-black/5 dark:bg-black/30 max-h-[300px] flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden border border-[#C8D3E2] dark:border-[#243B61] bg-black/5 dark:bg-black/30 max-h-[300px] flex items-center justify-center">
             <img
               src={previewObjectUrl}
               alt={isEn ? 'Temporary meal photo preview' : 'Preview sementara foto makanan'}
@@ -726,7 +817,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                 type="button"
                 disabled={step === 'analyzing'}
                 onClick={handleRetakePhoto}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-xs font-semibold text-[#202938] dark:text-[#E2EAF6] hover:bg-slate-50 dark:hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-semibold text-[#202938] dark:text-[#E2EAF6] hover:bg-slate-50 dark:hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Retake' : 'Ambil Ulang'}</span>
@@ -736,7 +827,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                 type="button"
                 disabled={step === 'analyzing'}
                 onClick={handleCancelAll}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#223457] text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Cancel' : 'Batalkan'}</span>
@@ -764,14 +855,12 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
       {step === 'review' && session && (
         <div className="space-y-4">
           {/* User Estimate Adjustment Guidance Header */}
-          <div className="p-4 rounded-2xl bg-[#EAF1FB]/65 dark:bg-[#10203F] border border-[#BFDBFE] dark:border-[#223A66] space-y-1">
+          <div className="p-3.5 rounded-2xl bg-[#EAF1FB]/65 dark:bg-[#10203F] border border-[#BFDBFE] dark:border-[#223A66] space-y-0.5">
             <h3 className="text-sm font-bold text-[#202938] dark:text-[#F8FAFC]">
-              {isEn ? 'Review and adjust AI estimates' : 'Periksa dan sesuaikan estimasi AI'}
+              {isEn ? 'Review & Adjust Estimates' : 'Periksa & Sesuaikan Porsi'}
             </h3>
-            <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
-              {isEn
-                ? 'Weights and nutritional values are estimates based on the photo. Adjust the amounts so your logged entry better matches the portion you eat.'
-                : 'Berat dan kandungan nutrisi merupakan perkiraan berdasarkan foto. Sesuaikan jumlahnya agar hasil pencatatan lebih mendekati porsi yang kamu konsumsi.'}
+            <p className="text-xs text-[#475569] dark:text-[#B0C0D8]">
+              {isEn ? 'Verify grams before saving.' : 'Pastikan gram porsi sudah sesuai sebelum simpan.'}
             </p>
           </div>
 
@@ -837,7 +926,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
           )}
 
           {/* Dish Overview + Meal Slot + Totals Summary */}
-          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5 min-w-0">
                 <span className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC] block">
@@ -865,7 +954,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                   id="camera-meal-type-select"
                   value={mealType}
                   onChange={(e) => setMealType(e.target.value as MealType)}
-                  className="min-h-[38px] px-2.5 py-1 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]"
+                  className="min-h-[38px] px-2.5 py-1 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]"
                 >
                   <option value="breakfast">{isEn ? 'Breakfast' : 'Sarapan'}</option>
                   <option value="lunch">{isEn ? 'Lunch' : 'Makan Siang'}</option>
@@ -875,8 +964,8 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] text-center">
-              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] text-center">
+              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#243B61]">
                 <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                   {isEn ? 'Calories' : 'Kalori'}
                 </span>
@@ -885,13 +974,13 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                 </span>
                 <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">kkal</span>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#243B61]">
                 <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">Protein</span>
                 <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {session.totalProteinG}g
                 </span>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#243B61]">
                 <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                   {isEn ? 'Carbs' : 'Karbo'}
                 </span>
@@ -899,7 +988,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                   {session.totalCarbsG}g
                 </span>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#243B61]">
                 <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                   {isEn ? 'Fat' : 'Lemak'}
                 </span>
@@ -907,7 +996,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                   {session.totalFatG}g
                 </span>
               </div>
-              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-2 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#243B61]">
                 <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                   {isEn ? 'Fiber' : 'Serat'}
                 </span>
@@ -975,7 +1064,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
               return (
                 <div
                   key={comp.id}
-                  className="p-3.5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-2.5"
+                  className="p-3.5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#243B61] space-y-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1 flex-1 min-w-[200px]">
@@ -1003,13 +1092,13 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => setEditingNameId(null)}
-                              className="min-h-[38px] px-2.5 py-1 rounded-lg border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#687386] dark:text-[#8FA2BE] cursor-pointer"
+                              className="min-h-[38px] px-2.5 py-1 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#687386] dark:text-[#8FA2BE] cursor-pointer"
                             >
                               {isEn ? 'Cancel' : 'Batal'}
                             </button>
                           </div>
                           {renameDbSuggestions.length > 0 && (
-                            <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] max-h-36 overflow-y-auto">
+                            <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] divide-y divide-[#D2DCE9] dark:divide-[#243B61] max-h-36 overflow-y-auto">
                               {renameDbSuggestions.map((s) => (
                                 <button
                                   key={s.foodKey}
@@ -1138,7 +1227,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                           value={comp.amount}
                           onChange={(e) => handleUpdateComponentAmount(comp.id, e.target.value)}
                           aria-label={`${comp.name} (${comp.unit})`}
-                          className="w-20 min-h-[38px] px-2.5 py-1 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-xs font-bold text-[#202938] dark:text-[#F8FAFC] text-right tabular-nums"
+                          className="w-20 min-h-[38px] px-2.5 py-1 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-bold text-[#202938] dark:text-[#F8FAFC] text-right tabular-nums"
                         />
                         <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE]">
                           {comp.unit}
@@ -1187,7 +1276,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                         {!hideRawCooked && (
                           <div className="flex flex-wrap items-center gap-2">
                             <div
-                              className="inline-flex items-center p-0.5 rounded-lg bg-[#F1F5F9] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#1E2F50]"
+                              className="inline-flex items-center p-0.5 rounded-lg bg-[#F1F5F9] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#243B61]"
                               role="group"
                               aria-label={isEn ? 'Weight state' : 'Kondisi bahan'}
                             >
@@ -1243,7 +1332,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                                     className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                                       isActive
                                         ? 'bg-[#2563EB]/10 border-[#2563EB] text-[#1D4ED8] dark:bg-[#2563EB]/25 dark:border-[#60A5FA] dark:text-[#93C5FD]'
-                                        : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#475569] dark:text-[#B0C0D8] hover:border-[#2563EB]/60'
+                                        : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#475569] dark:text-[#B0C0D8] hover:border-[#2563EB]/60'
                                     }`}
                                   >
                                     {isEn ? opt.chipLabelEn : opt.chipLabelId}
@@ -1398,10 +1487,10 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                           ? 'e.g., Boiled egg, White rice, Grilled chicken'
                           : 'Misal: Telur rebus, Nasi putih, Ayam panggang'
                       }
-                      className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC]"
+                      className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC]"
                     />
                     {dbSuggestions.length > 0 && (
-                      <div className="mt-1 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] shadow-lg divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] max-h-40 overflow-y-auto">
+                      <div className="mt-1 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] shadow-lg divide-y divide-[#D2DCE9] dark:divide-[#243B61] max-h-40 overflow-y-auto">
                         {dbSuggestions.map((s) => (
                           <button
                             key={s.foodKey}
@@ -1431,12 +1520,12 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                       max={3000}
                       value={addAmountStr}
                       onChange={(e) => setAddAmountStr(e.target.value)}
-                      className="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                      className="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                     />
                     <select
                       value={addUnit}
                       onChange={(e) => setAddUnit(e.target.value as 'g' | 'ml')}
-                      className="min-h-[40px] px-2 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]"
+                      className="min-h-[40px] px-2 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]"
                     >
                       <option value="g">g</option>
                       <option value="ml">ml</option>
@@ -1455,7 +1544,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAddForm(false)}
-                      className="min-h-[40px] px-2.5 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#687386] cursor-pointer"
+                      className="min-h-[40px] px-2.5 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#687386] cursor-pointer"
                     >
                       {isEn ? 'Close' : 'Tutup'}
                     </button>
@@ -1466,12 +1555,12 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
           </div>
 
           {/* Explicit User Confirmation Footer */}
-          <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex flex-wrap items-center justify-between gap-2">
+          <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleRetakePhoto}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-xs font-semibold text-[#202938] dark:text-[#E2EAF6] hover:bg-slate-50 dark:hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-semibold text-[#202938] dark:text-[#E2EAF6] hover:bg-slate-50 dark:hover:bg-[#1B2D52] flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Retake Photo' : 'Foto Ulang'}</span>
@@ -1480,7 +1569,7 @@ export const CameraFoodScannerPanel: React.FC<CameraFoodScannerPanelProps> = ({
               <button
                 type="button"
                 onClick={handleCancelAll}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#223457] text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-white flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-white flex items-center gap-1.5 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Cancel' : 'Batalkan'}</span>

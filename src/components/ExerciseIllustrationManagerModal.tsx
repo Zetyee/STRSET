@@ -100,7 +100,7 @@ export const IllustrationPreviewModal: React.FC<IllustrationPreviewModalProps> =
       aria-modal="true"
       aria-labelledby="illustration-preview-title"
     >
-      <div className="relative w-full max-w-md bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-5 sm:p-6 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-5 sm:p-6 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] space-y-4 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
@@ -138,7 +138,7 @@ export const IllustrationPreviewModal: React.FC<IllustrationPreviewModalProps> =
         </div>
 
         {/* Uncropped Preview Box */}
-        <div className="rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white p-3 flex items-center justify-center min-h-[180px] max-h-72 overflow-hidden">
+        <div className="rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white p-3 flex items-center justify-center min-h-[180px] max-h-72 overflow-hidden">
           {previewUrl ? (
             <img
               src={previewUrl}
@@ -154,7 +154,7 @@ export const IllustrationPreviewModal: React.FC<IllustrationPreviewModalProps> =
         </div>
 
         {/* File Info & Switch Trigger */}
-        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] text-xs">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-xs">
           <div className="min-w-0 flex items-center gap-2 flex-wrap">
             <span className="px-1.5 py-0.5 rounded bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] font-bold text-xs shrink-0">
               {extBadge}
@@ -237,7 +237,7 @@ export const IllustrationPreviewModal: React.FC<IllustrationPreviewModalProps> =
             type="button"
             onClick={onCancel}
             disabled={isUploading}
-            className="min-h-[40px] px-4 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] disabled:opacity-40 transition cursor-pointer"
+            className="min-h-[40px] px-4 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] disabled:opacity-40 transition cursor-pointer"
           >
             {isEn ? 'Cancel' : 'Batal'}
           </button>
@@ -300,7 +300,7 @@ export const IllustrationDeleteConfirmModal: React.FC<IllustrationDeleteConfirmM
       aria-modal="true"
       aria-labelledby="illustration-delete-title"
     >
-      <div className="relative w-full max-w-sm bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-sm bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] space-y-4 animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
             <Trash2 className="w-5 h-5" />
@@ -342,7 +342,7 @@ export const IllustrationDeleteConfirmModal: React.FC<IllustrationDeleteConfirmM
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] disabled:opacity-40 transition cursor-pointer"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] disabled:opacity-40 transition cursor-pointer"
           >
             {isEn ? 'Cancel' : 'Batal'}
           </button>

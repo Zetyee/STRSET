@@ -171,7 +171,7 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
 
   return (
     <div className="min-h-full flex items-center justify-center px-4 py-10 sm:py-14 bg-[#F5F7FA] dark:bg-[#060C18]">
-      <div className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-sm dark:shadow-[0_20px_48px_-14px_rgba(2,6,23,0.85)] p-6 sm:p-8 text-[#202938] dark:text-[#F8FAFC]">
+      <div className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-sm dark:shadow-[0_20px_48px_-14px_rgba(2,6,23,0.85)] p-6 sm:p-8 text-[#202938] dark:text-[#F8FAFC]">
         {/* Header */}
         <div className="space-y-2 mb-6">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] text-xs font-semibold">
@@ -180,7 +180,7 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
             <span>{isId ? 'Identitas Pengguna' : 'User Identity'}</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
+          <h1 className="text-xl sm:text-2xl font-extrabold italic uppercase font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
             {hasExistingFitnessData
               ? isId
                 ? 'Lengkapi Username Unik Anda'
@@ -190,41 +190,41 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
               : 'Complete Your StartSehat Profile'}
           </h1>
 
-          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#B0C0D8]">
             {hasExistingFitnessData
               ? isId
-                ? 'Akun Anda belum memiliki @username unik. Tambahkan username di bawah untuk melanjutkan tanpa mengubah data asesmen maupun riwayat latihan Anda.'
-                : 'Your account does not have a unique @username yet. Choose one below to continue with all your assessment and workout history preserved.'
+                ? 'Tambahkan @username unik untuk melanjutkan.'
+                : 'Add a unique @username to continue.'
               : isId
-              ? 'Atur nama tampilan dan username unik (@username) Anda sebelum masuk ke program latihan.'
-              : 'Set your display name and unique @username before entering your training workspace.'}
+              ? 'Atur nama dan @username unik Anda.'
+              : 'Set your name and unique @username.'}
           </p>
         </div>
 
         {/* Preservation / Conflict Banner */}
         {user.usernameConflictDetected ? (
-          <div className="mb-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+          <div className="mb-5 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <span>
               {isId
-                ? 'Username sebelumnya sudah terdaftar pada akun lain. Silakan pilih @username baru — seluruh asesmen dan progres latihan Anda tetap tersimpan aman.'
-                : 'Your previous handle was already registered to another account. Please choose a new @username — all your assessments and workout history remain safely preserved.'}
+                ? 'Username sudah dipakai. Pilih @username baru — data Anda tetap aman.'
+                : 'Handle taken. Choose a new @username — your data stays safe.'}
             </span>
           </div>
         ) : hasExistingFitnessData ? (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#163063]/60 border border-[#BFDBFE] dark:border-[#3B82F6]/35 text-xs text-[#1E3A8A] dark:text-[#BFDBFE] flex items-start gap-2.5">
+          <div className="mb-5 p-3 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#163063]/60 border border-[#BFDBFE] dark:border-[#3B82F6]/35 text-xs text-[#1E3A8A] dark:text-[#BFDBFE] flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
             <span>
               {isId
-                ? 'Data Asesmen Day 1, kemampuan gerakan, riwayat workout, dan catatan nutrisi Anda tetap utuh dan tidak akan direset.'
-                : 'Your Day 1 Assessment, exercise capabilities, workout logs, and nutrition records stay intact and will not be reset.'}
+                ? 'Asesmen, latihan, dan data nutrisi Anda tetap aman.'
+                : 'Your assessment, workouts, and nutrition logs stay safe.'}
             </span>
           </div>
         ) : null}
 
         {/* Authenticated Email Read-Only Info */}
         {user.email && (
-          <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] flex items-center gap-2.5 text-xs text-[#64748B] dark:text-[#B0C0D8]">
+          <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] flex items-center gap-2.5 text-xs text-[#64748B] dark:text-[#B0C0D8]">
             <Mail className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
             <span className="truncate">{user.email}</span>
           </div>
@@ -260,17 +260,11 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
                   if (nameError) setNameError(null);
                 }}
                 placeholder={isId ? 'Contoh: Rizky Pratama' : 'e.g. Alex Pratama'}
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-sm text-[#111827] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-sm text-[#111827] dark:text-[#F8FAFC] placeholder-[#9CA3AF] dark:placeholder-[#64748B] focus:outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60"
               />
             </div>
-            {nameError ? (
+            {nameError && (
               <p className="text-xs text-rose-600 dark:text-rose-400">{nameError}</p>
-            ) : (
-              <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
-                {isId
-                  ? 'Nama tampilan boleh sama dengan pengguna lain dan dapat diubah kapan saja.'
-                  : 'Display name does not need to be unique and can be edited anytime.'}
-              </p>
             )}
           </div>
 
@@ -304,7 +298,7 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
                     ? 'border-rose-400 dark:border-rose-600 focus:border-rose-500'
                     : availabilityStatus === 'available'
                     ? 'border-emerald-500 dark:border-emerald-500 focus:border-emerald-600'
-                    : 'border-[#E4E8EF] dark:border-[#223457] focus:border-[#2563EB] dark:focus:border-[#3B82F6]'
+                    : 'border-[#C8D3E2] dark:border-[#2B436B] focus:border-[#2563EB] dark:focus:border-[#3B82F6]'
                 }`}
               />
               <div className="absolute right-3 flex items-center">
@@ -344,9 +338,7 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
             )}
 
             <p className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
-              {isId
-                ? '3–20 karakter · hanya huruf (a–z), angka (0–9), dan underscore (_). Tanpa spasi atau simbol lain.'
-                : '3–20 characters · letters (a–z), numbers (0–9), and underscores (_) only. No spaces or other symbols.'}
+              {isId ? '3–20 karakter: a–z, 0–9, dan _.' : '3–20 chars: a–z, 0–9, and _.'}
             </p>
           </div>
 
@@ -374,7 +366,7 @@ export const CompleteProfileView: React.FC<CompleteProfileViewProps> = ({
               type="button"
               disabled={isSubmitting}
               onClick={onLogout}
-              className="w-full py-2 px-3 rounded-xl border border-[#E4E8EF] dark:border-[#223457] text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{isId ? 'Keluar & Ganti Akun' : 'Log Out & Switch Account'}</span>

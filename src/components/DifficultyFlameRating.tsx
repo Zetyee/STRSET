@@ -61,7 +61,7 @@ export const DifficultyFlameRating: React.FC<DifficultyFlameRatingProps> = ({
               } ${
                 isSelected
                   ? 'bg-[#EAF1FB] dark:bg-gradient-to-b dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm ring-1 ring-[#315B96] dark:ring-[#3B82F6]'
-                  : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#24385E] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52]'
+                  : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2E4873] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52]'
               }`}
             >
               {/* Top rating number */}

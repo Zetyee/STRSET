@@ -92,8 +92,8 @@ function assert(condition: boolean, message: string) {
 
 const rootDir = process.cwd();
 
-// 1. Verify attached PNG asset exists on disk and single constant URL matches
-const expectedUrl = '/assets/aistudio/Panduan_Leg_Curl_Duduk_dan_Kontraksi_Hamstring_451e8284.png';
+// 1. Verify attached Seated Leg Curl asset exists on disk and single constant URL matches
+const expectedUrl = '/assets/aistudio/super_resolution_20261217231450763_99251b88.jpeg';
 assert(
   SEATED_LEG_CURL_IMAGE_URL === expectedUrl,
   `SEATED_LEG_CURL_IMAGE_URL matches attached asset (${expectedUrl})`
@@ -104,7 +104,7 @@ const assetDiskPath = path.join(
   'public',
   'assets',
   'aistudio',
-  'Panduan_Leg_Curl_Duduk_dan_Kontraksi_Hamstring_451e8284.png'
+  'super_resolution_20261217231450763_99251b88.jpeg'
 );
 assert(
   fs.existsSync(assetDiskPath),
@@ -112,7 +112,7 @@ assert(
 );
 assert(
   fs.statSync(assetDiskPath).size > 10000,
-  'Attached Seated Leg Curl PNG asset is valid non-empty file'
+  'Attached Seated Leg Curl asset is valid non-empty file'
 );
 
 // Ensure all 34 exercise image URLs are strictly distinct
@@ -455,11 +455,12 @@ for (const otherEx of adaptedExercises.filter((ex) => !legCurlMenuExercises.incl
   );
 }
 
-// 5. Verify all 3 UI sections wire into the shared ExerciseVisualMedia / ExerciseIllustration component without duplicating raw URL strings
+// 5. Verify all UI sections wire into the shared ExerciseVisualMedia / ExerciseIllustration component without duplicating raw URL strings
 const filesToVerify = [
   'src/components/ExerciseIllustration.tsx',
   'src/components/Dashboard.tsx',
   'src/components/WorkoutPlayerModal.tsx',
+  'src/components/ExerciseLibraryModal.tsx',
   'src/components/ProgressiveOverloadModal.tsx',
   'src/components/ProfileCapabilitiesView.tsx',
   'src/components/CapabilityRecordModal.tsx',
@@ -469,8 +470,11 @@ for (const relPath of filesToVerify) {
   const fullPath = path.join(rootDir, relPath);
   const content = fs.readFileSync(fullPath, 'utf-8');
   assert(content.length > 0, `${relPath} exists and is readable`);
-  if (relPath === 'src/components/WorkoutPlayerModal.tsx') {
-    assert(content.includes('<ExerciseIllustration'), 'WorkoutPlayerModal renders shared ExerciseIllustration');
+  if (
+    relPath === 'src/components/WorkoutPlayerModal.tsx' ||
+    relPath === 'src/components/ExerciseLibraryModal.tsx'
+  ) {
+    assert(content.includes('<ExerciseIllustration'), `${relPath} renders shared ExerciseIllustration`);
   } else {
     assert(
       content.includes('ExerciseVisualMedia'),
@@ -479,9 +483,13 @@ for (const relPath of filesToVerify) {
   }
 }
 
-const directAssetRefsInUi = filesToVerify.filter((relPath) =>
-  fs.readFileSync(path.join(rootDir, relPath), 'utf-8').includes('Panduan_Leg_Curl_Duduk_dan_Kontraksi_Hamstring_451e8284')
-);
+const directAssetRefsInUi = filesToVerify.filter((relPath) => {
+  const src = fs.readFileSync(path.join(rootDir, relPath), 'utf-8');
+  return (
+    src.includes('super_resolution_20261217231450763_99251b88') ||
+    src.includes('Panduan_Leg_Curl_Duduk_dan_Kontraksi_Hamstring_451e8284')
+  );
+});
 assert(
   directAssetRefsInUi.length === 0,
   'UI components reference the shared asset via registry/ExerciseVisualMedia without duplicating raw URL strings'

@@ -153,80 +153,66 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
     {
       id: 'body_comp',
       num: 1,
-      title: isEn ? 'In-Depth Body Composition Analysis' : 'Analisis Tubuh Mendalam',
-      desc: isEn
-        ? 'US Navy circumference method, Jackson & Pollock (Caliper), Anthropometry & BIA synchronization.'
-        : 'Metode US Navy, Jackson & Pollock (Caliper), serta sinkronisasi Antropometri & BIA.',
+      title: isEn ? 'Body Composition Analysis' : 'Analisis Tubuh Mendalam',
+      desc: isEn ? 'US Navy, Caliper & BIA sync.' : 'US Navy, Caliper & sinkronisasi BIA.',
       icon: Scale,
     },
     {
       id: 'nutrition',
       num: 2,
-      title: isEn ? 'Nutrition & Meal Tracking (Food & Drinks)' : 'Pantauan Gizi & Makan (Makanan & Minuman)',
-      desc: isEn
-        ? 'Track daily food intake, beverages, hydration, and exact nutritional balance.'
-        : 'Pencatatan makanan, minuman, hidrasi, serta analisis gizi harian secara terperinci.',
+      title: isEn ? 'Nutrition & Meal Tracking' : 'Pantauan Gizi & Makan',
+      desc: isEn ? 'Log meals, drinks & hydration.' : 'Catat makanan, minuman & hidrasi.',
       icon: Utensils,
     },
     {
       id: 'recommendations',
       num: 3,
-      title: isEn ? 'Personalized Food Recommendations' : 'Saran Makanan Personal',
-      desc: isEn
-        ? 'Curated hypertrophy food sources, snacks, and portions tailored to your metabolic goal.'
-        : 'Pilihan bahan pangan terarah untuk hipertrofi dan porsi sesuai target metabolisme.',
+      title: isEn ? 'Food Recommendations' : 'Saran Makanan Personal',
+      desc: isEn ? 'Portions aligned with your goal.' : 'Porsi sesuai target metabolisme.',
       icon: Sparkles,
     },
     {
       id: 'macro_targets',
       num: 4,
-      title: isEn ? 'Daily Calorie & Macronutrient Targets (Verified)' : 'Target Kalori dan Makronutrien Harian (Terverifikasi)',
-      desc: isEn
-        ? 'Precise calorie, protein, carbohydrate, and healthy fat targets aligned with your growth strategy.'
-        : 'Target harian presisi untuk kalori, protein, karbohidrat, dan lemak sehat.',
+      title: isEn ? 'Daily Calorie & Macro Targets' : 'Target Kalori & Makro Harian',
+      desc: isEn ? 'Verified calorie, protein, carb & fat goals.' : 'Target kalori, protein, karbo & lemak.',
       icon: ShieldCheck,
     },
     {
       id: 'progressive_overload',
       num: 5,
-      title: isEn ? 'Progressive Overload Tracking' : 'Progressive Overload Tracking',
-      desc: isEn
-        ? 'Set-by-set load & rep comparison, volume progression, and recommended target increments.'
-        : 'Pencatatan dan perbandingan beban, set, serta repetisi dengan rekomendasi peningkatan.',
+      title: 'Progressive Overload',
+      desc: isEn ? 'Load, reps & volume progression.' : 'Pelacakan beban, set & repetisi.',
       icon: TrendingUp,
     },
     {
       id: 'weekly_evaluation',
       num: 6,
-      title: isEn ? 'Weekly Workout Evaluation & Performance Survey' : 'Evaluasi dan Survei Performa Mingguan',
-      desc: isEn
-        ? '5-flame difficulty survey auditing muscle fatigue and recovery capacity.'
-        : 'Survei performa 5 tingkat kesulitan api mingguan untuk evaluasi kelelahan otot.',
+      title: isEn ? 'Weekly Performance Survey' : 'Evaluasi Performa Mingguan',
+      desc: isEn ? '5-flame difficulty & fatigue check.' : 'Survei 5 tingkat kesulitan api.',
       icon: Flame,
     },
     {
       id: 'dynamic_adaptation',
       num: 7,
-      title: isEn ? 'Program Adjustment Based on Progress' : 'Penyesuaian Program Berdasarkan Perkembangan Latihan',
-      desc: isEn
-        ? 'Automatic training curriculum recalibration adapting to your ongoing progress.'
-        : 'Penyesuaian kurikulum latihan otomatis mengikuti perkembangan dan konsistensi Anda.',
+      title: isEn ? 'Adaptive Program Sync' : 'Penyesuaian Program Otomatis',
+      desc: isEn ? 'Auto-calibrated weekly training plan.' : 'Kurikulum menyesuaikan progres Anda.',
       icon: Sliders,
     },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-slate-200 dark:border-[#223457] rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="relative px-6 py-5 bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438] border-b border-[#E6C775]/55 dark:border-[#F5C451]/35 flex items-center justify-between">
+        <div className="relative px-6 py-5 bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438] border-b border-[#D8B454]/65 dark:border-[#F5C451]/35 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/35 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/35 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] shrink-0">
               <Crown className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold tracking-wider text-[#B8820D] dark:text-[#F5C451] uppercase font-sport">
+                <span className="text-xs font-semibold font-sans tracking-wider text-[#B8820D] dark:text-[#F5C451] uppercase">
                   StartSehat PREMIUM · {PREMIUM_DURATION_DAYS} {isEn ? 'DAYS' : 'HARI'}
                 </span>
                 {isAlreadyActive && (
@@ -241,7 +227,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                   </span>
                 )}
               </div>
-              <h2 className="text-xl font-black text-[#0F172A] dark:text-white tracking-tight">
+              <h2 className="text-xl font-black font-display text-[#0F172A] dark:text-white tracking-tight">
                 {isConfirming
                   ? isAlreadyActive
                     ? (isEn ? 'Confirm +30-Day Extension' : 'Konfirmasi Perpanjangan +30 Hari')
@@ -266,27 +252,23 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             {/* Confirmation Content (Step 9 & 10) */}
             <div className="p-6 overflow-y-auto space-y-6 flex-1 text-slate-700 dark:text-[#B0C0D8] text-sm">
               <div className="text-center space-y-2 py-1">
-                <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/35 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/35 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] mx-auto">
                   <Crown className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-black text-[#0F172A] dark:text-white tracking-tight">
+                <h3 className="text-lg font-black font-display text-[#0F172A] dark:text-white tracking-tight">
                   {isAlreadyActive
                     ? (isEn ? 'Ready to Add 30 More Days?' : 'Konfirmasi Perpanjangan Masa Aktif +30 Hari')
                     : (isEn ? 'Ready to Upgrade to StartSehat Premium?' : 'Konfirmasi Terakhir Aktivasi Premium 30 Hari')}
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-[#B0C0D8] max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-[#B0C0D8] max-w-md mx-auto">
                   {isAlreadyActive
-                    ? (isEn
-                        ? 'Your remaining days stay intact and +30 full days will be added onto your current expiration date.'
-                        : 'Sisa masa aktif Anda tidak akan hangus dan akan ditambah penuh +30 hari dari tanggal berakhir saat ini.')
-                    : (isEn
-                        ? 'Review your 30-day plan details below before completing your upgrade.'
-                        : 'Periksa rincian paket, durasi masa aktif 30 hari, dan biaya akhir di bawah ini sebelum mengonfirmasi.')}
+                    ? (isEn ? '+30 days added to your plan.' : '+30 hari ditambahkan ke masa aktif.')
+                    : (isEn ? 'Review 30-day plan summary.' : 'Tinjau ringkasan paket 30 hari.')}
                 </p>
               </div>
 
               {/* Order Summary Card */}
-              <div className="p-4 rounded-xl border border-[#E6C775]/60 dark:border-[#F5C451]/35 bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] space-y-3">
+              <div className="p-4 rounded-xl border border-[#D8B454]/70 dark:border-[#F5C451]/35 bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] space-y-3">
                 <div className="flex items-center justify-between text-xs pb-2 border-b border-[#E6C775]/40 dark:border-[#F5C451]/20">
                   <span className="font-semibold text-slate-600 dark:text-[#B0C0D8]">
                     {isEn ? 'Selected Package' : 'Paket Latihan'}
@@ -347,7 +329,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               </div>
 
               {/* Feature Unlocked Summary */}
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1426] border border-slate-200 dark:border-[#1E2F50] text-xs space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1426] border border-[#DCE3ED] dark:border-[#243B61] text-xs space-y-1.5">
                 <span className="font-bold text-slate-800 dark:text-[#F8FAFC] block">
                   {isEn ? '7 Premium Features Unlocked for 30 Days:' : '7 Akses Fitur Terbuka Penuh Selama 30 Hari:'}
                 </span>
@@ -379,12 +361,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
             </div>
 
             {/* Confirmation Footer */}
-            <div className="px-6 py-4 bg-slate-50 dark:bg-[#0B1426] border-t border-slate-100 dark:border-[#1E2F50] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-[#0B1426] border-t border-[#D2DCE9] dark:border-[#243B61] flex flex-col sm:flex-row items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setIsConfirming(false)}
                 disabled={isActivating}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition-colors cursor-pointer text-center disabled:opacity-50"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition-colors cursor-pointer text-center disabled:opacity-50"
               >
                 {isEn ? 'Back / Cancel' : 'Kembali'}
               </button>
@@ -421,10 +403,10 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                           ? 'Premium access is temporarily paused.'
                           : 'Akses Premium dinonaktifkan sementara.'}
                       </span>
-                      <p className="text-amber-800 dark:text-amber-300 leading-relaxed">
+                      <p className="text-amber-800 dark:text-amber-300">
                         {isEn
-                          ? `Your Premium membership is still active until ${formatMembershipExpiryDate(resolvedStatus.expiresAt, language)}. Turn the toggle back ON in Profile → Data & Capabilities to unlock features without buying again.`
-                          : `Membership Premium Anda tetap aktif hingga ${formatMembershipExpiryDate(resolvedStatus.expiresAt, language)}. Nyalakan kembali tombol akses di halaman Profil → Data & Kemampuan tanpa perlu membeli ulang.`}
+                          ? `Active until ${formatMembershipExpiryDate(resolvedStatus.expiresAt, language)}. Re-enable in Profile → Data & Capabilities.`
+                          : `Aktif hingga ${formatMembershipExpiryDate(resolvedStatus.expiresAt, language)}. Nyalakan lagi di Profil → Data & Kemampuan.`}
                       </p>
                     </div>
                   </div>
@@ -446,33 +428,33 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
               {/* Feature Focus Callout if triggered from a specific locked card */}
               {defaultFeatureFocus && !isPaused && (
-                <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/60 dark:border-[#F5C451]/35 flex items-start gap-3">
+                <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/70 dark:border-[#F5C451]/35 flex items-start gap-3">
                   <Sparkles className="w-5 h-5 text-[#B8820D] dark:text-[#F5C451] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-[#92600A] dark:text-[#F5C451] text-xs uppercase tracking-wider block">
-                      {isEn ? 'Premium Exclusive Feature' : 'Fitur Eksklusif StartSehat Premium'}
+                      {isEn ? 'Premium Feature' : 'Fitur Premium'}
                     </span>
                     <p className="text-xs text-[#475569] dark:text-[#B0C0D8] mt-0.5">
                       {isEn
-                        ? `Unlock full access to "${defaultFeatureFocus}" and all other Premium tools.`
-                        : `Fitur "${defaultFeatureFocus}" merupakan bagian dari StartSehat Premium. Konfirmasi upgrade untuk langsung membuka seluruh akses.`}
+                        ? `Unlock "${defaultFeatureFocus}" and all Premium tools.`
+                        : `Buka "${defaultFeatureFocus}" dan seluruh fitur Premium.`}
                     </p>
                   </div>
                 </div>
               )}
 
               {/* Short Description */}
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#B0C0D8] leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-[#B0C0D8]">
                 {isEn
-                  ? 'Get a deeper training experience with in-depth body analysis, nutrition monitoring, food recommendations, and personalized progress evaluations.'
-                  : 'Dapatkan pengalaman latihan yang lebih mendalam melalui analisis tubuh, pemantauan nutrisi, rekomendasi makanan, dan evaluasi perkembangan latihan secara personal.'}
+                  ? 'Full body analysis, nutrition tracking, and adaptive workout evaluations.'
+                  : 'Analisis tubuh, pantauan nutrisi, dan evaluasi latihan adaptif.'}
               </p>
 
               {/* Pricing Box */}
-              <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438] border border-[#E6C775]/60 dark:border-[#F5C451]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438] border border-[#D8B454]/70 dark:border-[#F5C451]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] block font-sport">
+                    <span className="text-xs font-semibold font-sans uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] block">
                       PREMIUM · {PREMIUM_DURATION_DAYS} {isEn ? 'DAYS' : 'HARI'}
                     </span>
                   </div>
@@ -482,13 +464,13 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                         <span className="text-xs sm:text-sm text-slate-400 dark:text-[#8FA2BE] line-through font-semibold">
                           Rp49.999 / 30 {isEn ? 'days' : 'hari'}
                         </span>
-                        <span className="text-2xl sm:text-3xl font-black text-[#B8820D] dark:text-[#F5C451]">
+                        <span className="text-2xl sm:text-3xl font-black font-display text-[#B8820D] dark:text-[#F5C451]">
                           Rp23.999
                         </span>
                       </>
                     ) : (
                       <>
-                        <span className="text-2xl sm:text-3xl font-black text-[#0F172A] dark:text-white">
+                        <span className="text-2xl sm:text-3xl font-black font-display text-[#0F172A] dark:text-white">
                           Rp49.999
                         </span>
                         <span className="text-xs text-slate-500 dark:text-[#B0C0D8]">
@@ -513,14 +495,14 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="px-3 py-1.5 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/35 text-[#92600A] dark:text-[#F5C451] text-xs font-bold shrink-0 flex items-center gap-1.5 self-start sm:self-auto">
+                <div className="px-3 py-1.5 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/35 text-[#92600A] dark:text-[#F5C451] text-xs font-bold shrink-0 flex items-center gap-1.5 self-start sm:self-auto">
                   <CheckCircle2 className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451]" />
                   <span>{isEn ? '30-Day Full Access' : 'Akses Penuh 30 Hari'}</span>
                 </div>
               </div>
 
               {/* Promo Code Section - Confidential and clean */}
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B1426] border border-slate-200 dark:border-[#1E2F50] space-y-2.5">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B1426] border border-[#DCE3ED] dark:border-[#243B61] space-y-2.5">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451]" />
                   <label htmlFor="promo-code-input" className="text-xs font-bold text-slate-800 dark:text-[#F8FAFC] uppercase tracking-wider">
@@ -544,12 +526,12 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
                       }
                     }}
                     placeholder={isEn ? 'Enter promo code' : 'Masukkan kode promo'}
-                    className="flex-1 px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#E5AD24]/40"
+                    className="flex-1 px-3 py-2 text-xs rounded-lg border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#E5AD24]/40"
                   />
                   <button
                     type="button"
                     onClick={handleApplyPromo}
-                    className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-[#152340] dark:hover:bg-[#1B2D52] dark:border dark:border-[#24385E] text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-[#152340] dark:hover:bg-[#1B2D52] dark:border dark:border-[#2E4873] text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer"
                   >
                     {isEn ? 'Apply Code' : 'Terapkan Kode'}
                   </button>
@@ -575,10 +557,10 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
 
               {/* 7 Keuntungan Premium */}
               <div>
-                <h3 className="text-xs font-bold text-slate-400 dark:text-[#8FA2BE] uppercase tracking-wider mb-3">
+                <h3 className="text-xs font-semibold font-sans text-slate-400 dark:text-[#8FA2BE] uppercase tracking-wider mb-3">
                   {isEn ? '7 Premium Benefits Included:' : '7 Keuntungan StartSehat Premium:'}
                 </h3>
-                <div className="divide-y divide-slate-200 dark:divide-[#1E2F50] border border-slate-200 dark:border-[#1E2F50] rounded-xl bg-slate-50/50 dark:bg-[#0B1426]">
+                <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61] border border-[#C8D3E2] dark:border-[#243B61] rounded-xl bg-slate-50/50 dark:bg-[#0B1426]">
                   {premiumFeatures.map((feat) => {
                     const Icon = feat.icon;
                     return (
@@ -604,22 +586,22 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({
               </div>
 
               {/* Duration & Expiry Notice */}
-              <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/35 text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/35 text-xs text-[#475569] dark:text-[#B0C0D8]">
                 <span className="font-bold text-[#92600A] dark:text-[#F5C451] block mb-0.5">
-                  {isEn ? '30-Day Duration Policy:' : 'Ketentuan Masa Aktif 30 Hari:'}
+                  {isEn ? '30-Day Policy' : 'Masa Aktif 30 Hari'}
                 </span>
                 {isEn
-                  ? 'Premium access remains active for 30 days from activation and automatically returns to Regular once expired without deleting your historical progress.'
-                  : 'Akses Premium berlaku selama tepat 30 hari sejak aktivasi dan otomatis kembali ke paket Reguler setelah kedaluwarsa tanpa menghapus data riwayat Anda.'}
+                  ? 'Valid for 30 days, then reverts to Regular without deleting your history.'
+                  : 'Berlaku 30 hari lalu otomatis kembali ke Reguler tanpa menghapus riwayat Anda.'}
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 bg-slate-50 dark:bg-[#0B1426] border-t border-slate-100 dark:border-[#1E2F50] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-[#0B1426] border-t border-[#D2DCE9] dark:border-[#243B61] flex flex-col sm:flex-row items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={handleCancel}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition-colors cursor-pointer text-center"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition-colors cursor-pointer text-center"
               >
                 {isEn ? 'No, Keep Regular' : 'Tidak'}
               </button>

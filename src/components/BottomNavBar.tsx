@@ -1,8 +1,13 @@
 import React from 'react';
-import { Camera, ClipboardList, Crown, Dumbbell, User } from 'lucide-react';
+import { Camera, ClipboardList, Crown, Dumbbell, TrendingUp, User } from 'lucide-react';
 import { AppLanguage } from '../types';
 
-export type BottomNavTabId = 'today' | 'quick_access' | 'capabilities' | 'win_rate';
+export type BottomNavTabId =
+  | 'today'
+  | 'quick_access'
+  | 'progress_overview'
+  | 'capabilities'
+  | 'win_rate';
 
 interface BottomNavBarProps {
   activeTab: BottomNavTabId;
@@ -27,21 +32,24 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   const cameraScanAriaLabel = isEn
     ? 'Open AI Camera Meal Scan (Premium feature)'
     : 'Buka Scan Foto Makanan AI (Fitur Premium)';
+  const progressOverviewLabel = 'Progress Overview';
   const capabilitiesFullLabel = isEn ? 'Capabilities' : 'Data Kemampuan';
   const capabilitiesShortLabel = isEn ? 'Capabilities' : 'Kemampuan';
 
   const navItemBaseClass =
-    'min-h-[48px] px-1.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer select-none touch-manipulation';
+    'min-h-[50px] px-1 sm:px-2 py-1.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition cursor-pointer select-none touch-manipulation';
+
+  const isProgressActive = activeTab === 'progress_overview' || activeTab === 'win_rate';
 
   return (
     <nav
       aria-label={isEn ? 'Primary Bottom Navigation' : 'Navigasi Bawah Utama'}
       data-testid="bottom-nav-bar"
-      className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0B1426]/95 backdrop-blur-md border-t border-[#E4E8EF] dark:border-[#1E2F50] shadow-[0_-6px_24px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_-10px_28px_-8px_rgba(2,6,23,0.75)] pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 inset-x-0 z-40 bg-white/98 dark:bg-[#0B1426]/98 backdrop-blur-md border-t border-[#C8D3E2] dark:border-[#2B436B] shadow-[0_-4px_20px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_-10px_28px_-8px_rgba(2,6,23,0.8)] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="max-w-lg lg:max-w-2xl mx-auto px-2 sm:px-4 pt-1.5 pb-1.5 grid grid-cols-[1fr_auto_1fr] items-end gap-1">
-        {/* Left Wing: Today's Workout + Profile & Quick Access */}
-        <div className="grid grid-cols-2 items-end gap-1 min-w-0">
+      <div className="max-w-xl lg:max-w-3xl mx-auto px-1.5 sm:px-4 pt-1.5 pb-1.5 grid grid-cols-[1fr_auto_1fr] items-end gap-1 sm:gap-2">
+        {/* Left Wing: Today + Profile */}
+        <div className="grid grid-cols-2 items-end gap-0.5 sm:gap-1 min-w-0">
           <button
             type="button"
             onClick={() => onSelectTab('today')}
@@ -50,8 +58,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             data-testid="bottom-nav-today"
             className={`${navItemBaseClass} ${
               activeTab === 'today'
-                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/70 dark:bg-[#163063]/65 font-semibold'
-                : 'text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
+                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/80 dark:bg-[#163063]/70 border-[#93C5FD]/85 dark:border-[#3B82F6]/50 font-semibold'
+                : 'border-transparent text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
             }`}
           >
             <Dumbbell className="w-5 h-5 shrink-0" />
@@ -68,8 +76,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             data-testid="bottom-nav-quick-access"
             className={`${navItemBaseClass} ${
               activeTab === 'quick_access'
-                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/70 dark:bg-[#163063]/65 font-semibold'
-                : 'text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
+                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/80 dark:bg-[#163063]/70 border-[#93C5FD]/85 dark:border-[#3B82F6]/50 font-semibold'
+                : 'border-transparent text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
             }`}
           >
             <User className="w-5 h-5 shrink-0" />
@@ -79,8 +87,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           </button>
         </div>
 
-        {/* Center Zone: Elevated Camera Meal Scan CTA with Crown strictly above Camera */}
-        <div className="flex flex-col items-center justify-end px-2 sm:px-3 shrink-0">
+        {/* Center Zone: Elevated Direct Camera Meal Scan CTA */}
+        <div className="flex flex-col items-center justify-end px-1 sm:px-2.5 shrink-0">
           <button
             type="button"
             onClick={onOpenCameraMealScan}
@@ -101,18 +109,36 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           </span>
         </div>
 
-        {/* Right Wing: Capabilities */}
-        <div className="flex items-end justify-center min-w-0">
+        {/* Right Wing: Progress Overview (adjacent to center Camera CTA) + Capabilities */}
+        <div className="grid grid-cols-2 items-end gap-0.5 sm:gap-1 min-w-0">
+          <button
+            type="button"
+            onClick={() => onSelectTab('progress_overview')}
+            aria-label={progressOverviewLabel}
+            aria-current={isProgressActive ? 'page' : undefined}
+            data-testid="bottom-nav-progress-overview"
+            className={`${navItemBaseClass} ${
+              isProgressActive
+                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/80 dark:bg-[#163063]/70 border-[#93C5FD]/85 dark:border-[#3B82F6]/50 font-semibold'
+                : 'border-transparent text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
+            }`}
+          >
+            <TrendingUp className="w-5 h-5 shrink-0" />
+            <span className="text-xs leading-[1.1] text-center sm:whitespace-nowrap max-w-full">
+              {progressOverviewLabel}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => onSelectTab('capabilities')}
             aria-label={capabilitiesFullLabel}
             aria-current={activeTab === 'capabilities' ? 'page' : undefined}
             data-testid="bottom-nav-capabilities"
-            className={`${navItemBaseClass} w-full max-w-[140px] ${
+            className={`${navItemBaseClass} ${
               activeTab === 'capabilities'
-                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/70 dark:bg-[#163063]/65 font-semibold'
-                : 'text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
+                ? 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EAF1FB]/80 dark:bg-[#163063]/70 border-[#93C5FD]/85 dark:border-[#3B82F6]/50 font-semibold'
+                : 'border-transparent text-[#64748B] dark:text-[#9FB2CE] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#132240] font-medium'
             }`}
           >
             <ClipboardList className="w-5 h-5 shrink-0" />

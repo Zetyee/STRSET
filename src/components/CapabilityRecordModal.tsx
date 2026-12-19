@@ -12,9 +12,10 @@ import {
   CapabilityCategory,
 } from '../data/capabilitiesRegistry';
 import { recommendInitialCapabilityForExercise } from '../services/equipmentAdaptationService';
-import { X, Check, Save, Dumbbell, Activity, AlertCircle, Sparkles } from 'lucide-react';
+import { X, Check, Save, Dumbbell, Activity, AlertCircle, Sparkles, BookOpen } from 'lucide-react';
 import { DifficultyFlameRating } from './DifficultyFlameRating';
 import { ExerciseVisualMedia } from './ExerciseIllustration';
+import { ExerciseGuideModal } from './ExerciseGuideModal';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocalDateString } from '../services/dateService';
 
@@ -157,6 +158,13 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
     return getLocalDateString();
   });
   const [error, setError] = useState<string | null>(null);
+  const [guideExercise, setGuideExercise] = useState<{
+    id?: string;
+    canonicalId?: string;
+    name?: string;
+    equipment?: string;
+    targetMuscle?: string;
+  } | null>(null);
 
   const loadRecommendation = useMemo(() => {
     if (!activeDefinition || isEditing) return null;
@@ -307,9 +315,9 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E8EF] dark:border-[#1E2F50] bg-[#F5F7FA] dark:bg-[#0B1426]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#C8D3E2] dark:border-[#243B61] bg-[#F5F7FA] dark:bg-[#0B1426]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/35 text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center">
               <Dumbbell className="w-4 h-4" />
@@ -321,7 +329,9 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                   : t('capModal.addTitle', 'Record Movement Capability')}
               </h2>
               <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                {t('capModal.subtitle', 'Log your latest performance to update your program’s working load and rep targets.')}
+                {isEditing
+                  ? (language === 'en' ? 'Update capability record.' : 'Perbarui catatan kemampuan.')
+                  : (language === 'en' ? 'Log capability to sync program loads.' : 'Catat kemampuan untuk sinkronisasi beban.')}
               </p>
             </div>
           </div>
@@ -348,7 +358,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                 {t('capRecord.movementCategory', 'Movement Category')}
               </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#223457]">
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B]">
                 <button
                   type="button"
                   onClick={() => {
@@ -401,7 +411,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
               {t('capModal.selectExercise', 'Select Exercise Movement')}
             </label>
             {initialDefinition ? (
-              <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC] block">
                     {initialDefinition.name}
@@ -418,7 +428,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
               <select
                 value={selectedExId}
                 onChange={(e) => setSelectedExId(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
               >
                 {categoryExercises.map((ex) => (
                   <option key={ex.id} value={ex.id}>
@@ -429,20 +439,40 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
             )}
           </div>
 
-          {/* Dedicated movement illustration at top of capability detail (Dumbbell Chest Press only) */}
+          {/* Dedicated movement illustration at top of capability detail */}
           <ExerciseVisualMedia
             exercise={{
               id: activeDefinition?.id || selectedExId,
               canonicalId: activeDefinition?.id || selectedExId,
               name: activeDefinition?.name || initialData?.exerciseName,
               equipment: activeDefinition?.equipmentLabel,
+              targetMuscle: activeDefinition?.targetMuscleGroup,
             }}
             variant="compact"
+            headerAction={
+              <button
+                type="button"
+                data-testid="lihat-panduan-btn"
+                onClick={() =>
+                  setGuideExercise({
+                    id: activeDefinition?.id || selectedExId,
+                    canonicalId: activeDefinition?.id || selectedExId,
+                    name: activeDefinition?.name || initialData?.exerciseName || 'Exercise',
+                    equipment: activeDefinition?.equipmentLabel,
+                    targetMuscle: activeDefinition?.targetMuscleGroup,
+                  })
+                }
+                className="px-2.5 py-1 rounded-lg bg-[#EAF1FB] text-[#2563EB] hover:bg-[#DBEAFE] text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>Lihat Panduan</span>
+              </button>
+            }
           />
 
           {/* Bodyweight fields */}
           {isBodyweight ? (
-            <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
               {/* Variasi Gerakan */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
@@ -452,7 +482,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                   <select
                     value={movementVariation}
                     onChange={(e) => setMovementVariation(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
                   >
                     {activeDefinition.defaultVariations.map((v) => (
                       <option key={v} value={v}>
@@ -461,7 +491,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                     ))}
                   </select>
                 ) : (
-                  <div className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-[#F5F7FA] dark:bg-[#0B1426] text-[#687386] dark:text-[#B0C0D8]">
+                  <div className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-[#F5F7FA] dark:bg-[#0B1426] text-[#687386] dark:text-[#B0C0D8]">
                     {activeDefinition?.name || 'Standard'}
                   </div>
                 )}
@@ -477,11 +507,11 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                     type="number"
                     value={durationSec}
                     onChange={(e) => setDurationSec(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                     placeholder={t('common.durationPlaceholder', 'Durasi (detik)')}
                   />
                   <span className="text-xs text-[#687386] dark:text-[#B0C0D8] block">
-                    {t('capRecord.durationHint', 'Maintain straight back and braced core throughout without sagging.')}
+                    {language === 'en' ? 'Straight back & braced core.' : 'Punggung lurus & core aktif.'}
                   </span>
                 </div>
               ) : (
@@ -493,17 +523,17 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                     type="number"
                     value={reps}
                     onChange={(e) => setReps(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                     placeholder={t('common.repsPlaceholder', 'Jumlah repetisi')}
                   />
                   <span className="text-xs text-[#687386] dark:text-[#B0C0D8] block">
-                    {t('capRecord.repsHint', 'Count only reps with proper technique, no momentum, and full range of motion.')}
+                    {language === 'en' ? 'Clean full-ROM reps only.' : 'Hitung hanya repetisi penuh & bersih.'}
                   </span>
                 </div>
               )}
 
               {/* Difficulty Flame Rating */}
-              <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                 <DifficultyFlameRating
                   value={difficultyRating}
                   onChange={(val) => setDifficultyRating(val as DifficultyRating)}
@@ -512,7 +542,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
             </div>
           ) : (
             /* Resistance / Beban fields */
-            <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
               {!isEditing && loadRecommendation && loadRecommendation.weightKg !== undefined && (
                 <div className="p-3 rounded-xl bg-[#EAF1FB]/70 dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border border-[#BFDBFE] dark:border-[#3B82F6]/35 text-xs space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -555,7 +585,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                     step="any"
                     value={weightKg}
                     onChange={(e) => setWeightKg(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                    className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                     placeholder={t('common.weightLoadPlaceholder', 'Beban kerja (kg)')}
                   />
                 </div>
@@ -568,7 +598,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                   <select
                     value={loadType}
                     onChange={(e) => setLoadType(e.target.value as DumbbellLoadType)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
                   >
                     <option value="per_dumbbell">{t('capModal.perDumbbell', 'Per Hand / Dumbbell (kg)')}</option>
                     <option value="total_both">{t('capRecord.totalBoth', 'Total Both Dumbbells (kg)')}</option>
@@ -588,7 +618,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                     type="number"
                     value={resReps}
                     onChange={(e) => setResReps(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                    className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                     placeholder={t('common.repsPerSetPlaceholder', 'Repetisi per set')}
                   />
                 </div>
@@ -602,7 +632,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                     type="number"
                     value={resSets}
                     onChange={(e) => setResSets(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                    className="w-full px-3 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                     placeholder={t('common.setsPlaceholder', 'Jumlah set')}
                   />
                 </div>
@@ -611,7 +641,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
           )}
 
           {/* Catatan Tambahan & Tanggal */}
-          <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                 {t('capModal.notes', 'Personal Notes (Optional)')}
@@ -621,7 +651,7 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={t('capRecord.notesPlaceholder', 'e.g., Solid form, 1-2 RIR achieved')}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
               />
             </div>
 
@@ -633,17 +663,17 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
                 type="date"
                 value={measuredDate}
                 onChange={(e) => setMeasuredDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]"
               />
             </div>
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
+              className="px-4 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
             >
               {t('common.cancel', 'Cancel')}
             </button>
@@ -657,6 +687,12 @@ export const CapabilityRecordModal: React.FC<CapabilityRecordModalProps> = ({
           </div>
         </form>
       </div>
+
+      <ExerciseGuideModal
+        isOpen={Boolean(guideExercise)}
+        onClose={() => setGuideExercise(null)}
+        exercise={guideExercise}
+      />
     </div>
   );
 };

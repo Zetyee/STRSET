@@ -126,7 +126,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-5 sm:p-7 max-h-[92vh] flex flex-col text-[#202938] dark:text-[#F8FAFC] transition-colors">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-5 sm:p-7 max-h-[92vh] flex flex-col text-[#202938] dark:text-[#F8FAFC] transition-colors">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -145,12 +145,12 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
             {t('biometrics.title', 'Biometrics Profile & Body Fat Estimation')}
           </h2>
           <p className="text-xs text-[#687386] dark:text-[#B0C0D8] mt-0.5">
-            {t('biometrics.subtitle', 'Scientific evaluation: distinguishing BMI from body fat percentage without mistaking muscle mass for fat.')}
+            {language === 'en' ? 'BMI vs. estimated body fat.' : 'Evaluasi BMI dan estimasi lemak tubuh.'}
           </p>
         </div>
 
         {/* Tabs Bar */}
-        <div className="flex border-b border-[#E4E8EF] dark:border-[#1E2F50] mb-4 text-xs font-medium">
+        <div className="flex border-b border-[#C8D3E2] dark:border-[#243B61] mb-4 text-xs font-medium">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
@@ -197,7 +197,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
               {/* Dual Indicators Metric Grid */}
               <div className="grid sm:grid-cols-2 gap-3">
                 {/* 1. BMI Card with Strict Categorization */}
-                <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2">
+                <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] uppercase tracking-wider">
                       1. {t('biometrics.bmiTitle', 'Indeks Massa Tubuh (BMI)')}
@@ -238,7 +238,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                 </div>
 
                 {/* 2. Body Fat Percentage Card (US Navy) */}
-                <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2">
+                <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] uppercase tracking-wider">
                       2. {t('biometrics.bodyFatTitle', 'Estimasi Lemak Tubuh (Body Fat)')}
@@ -263,7 +263,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                         {bodyFatResult.explanation}
                       </p>
 
-                      <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-between text-xs">
+                      <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between text-xs">
                         <span className="text-[#687386] dark:text-[#B0C0D8]">{t('biometrics.whtrLabel', 'Rasio Pinggang-Tinggi (WHtR):')}</span>
                         <span className={`font-semibold tabular-nums ${bodyFatResult.whtrColor}`}>
                           {bodyFatResult.waistToHeightRatio} ({bodyFatResult.whtrCategory})
@@ -290,23 +290,14 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                 </div>
               </div>
 
-              {/* Scientific Disclaimer & Transparency Box */}
-              <div className="p-3.5 rounded-xl bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] text-xs space-y-1.5">
-                <span className="font-bold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
-                  <span>{t('biometrics.principlesTitle', 'Prinsip Interpretasi Tanpa Prasangka StartSehat:')}</span>
+              {/* Scientific Disclaimer Box */}
+              <div className="p-3 rounded-xl bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] text-xs flex items-start gap-2 text-[#687386] dark:text-[#B0C0D8]">
+                <Shield className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
+                <span>
+                  {language === 'en'
+                    ? 'Screening estimates only, not a medical diagnosis. High muscle mass can raise BMI.'
+                    : 'Estimasi skrining saja, bukan diagnosis medis. Massa otot tinggi dapat menaikkan BMI.'}
                 </span>
-                <ul className="list-disc pl-4 space-y-1 text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                  <li>
-                    <strong>{t('biometrics.principle1Title', 'Bukan Diagnosis Medis:')}</strong> {t('biometrics.principle1Desc', 'Seluruh indikator ini adalah alat skrining antropometri dan estimasi kebugaran umum, bukan pengganti pemeriksaan laboratorium klinis (DEXA scan, hydrostatic weighing, atau lipid panel).')}
-                  </li>
-                  <li>
-                    <strong>{t('biometrics.principle2Title', 'Massa Otot vs Lemak:')}</strong> {t('biometrics.principle2Desc', 'Individu yang telah rutin latihan beban atau calisthenics memiliki densitas otot yang lebih padat dari lemak, sehingga BMI dapat menunjukkan angka tinggi meski persentase lemak tubuhnya ideal.')}
-                  </li>
-                  <li>
-                    <strong>{t('biometrics.principle3Title', 'Jangan Menghakimi Bentuk Badan:')}</strong> {t('biometrics.principle3Desc', 'StartSehat tidak mengarang data atau memvonis kesehatan semata-mata dari angka timbangan.')}
-                  </li>
-                </ul>
               </div>
 
               {/* Validation error banner */}
@@ -318,7 +309,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
               )}
 
               {/* Quick Biometrics Inputs Form */}
-              <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-3">
+              <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-3">
                 <span className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC] block">
                   {t('biometrics.updateBaseParams', 'Perbarui Parameter Dasar:')}
                 </span>
@@ -336,7 +327,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                         setValidationError(null);
                       }}
                       placeholder={t('common.heightPlaceholder', 'Tinggi badan (cm)')}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                     />
                   </div>
                   <div>
@@ -352,7 +343,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                         setValidationError(null);
                       }}
                       placeholder={t('common.weightPlaceholder', 'Berat badan (kg)')}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                     />
                   </div>
                   <div>
@@ -367,7 +358,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                         setValidationError(null);
                       }}
                       placeholder={t('common.agePlaceholder', 'Masukkan umur')}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                     />
                   </div>
                   <div>
@@ -377,7 +368,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                     <select
                       value={gender}
                       onChange={(e) => setGender(e.target.value as any)}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                     >
                       <option value="male">{t('common.male', 'Pria')}</option>
                       <option value="female">{t('common.female', 'Wanita')}</option>
@@ -391,20 +382,20 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
           {/* TAB 2: US NAVY CIRCUMFERENCES DETAILED INPUT */}
           {activeTab === 'us_navy' && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border border-[#E4E8EF] dark:border-[#3B82F6]/35 text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border border-[#C8D3E2] dark:border-[#3B82F6]/35 text-xs space-y-0.5">
                 <span className="font-bold text-[#315B96] dark:text-[#60A5FA] flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5" />
-                  <span>{t('biometrics.protocolTitle', 'Protokol Pengukuran Lingkar Pita US Navy:')}</span>
+                  <span>US Navy Method</span>
                 </span>
-                <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                  {t('biometrics.protocolDesc', 'Metode US Navy menggunakan lingkar pinggang, leher, dan pinggul (untuk wanita) dengan tingkat korelasi tinggi terhadap estimasi persentase lemak tubuh tanpa bergantung pada timbangan berat badan semata.')}
+                <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                  {language === 'en' ? 'Estimate body fat from waist, neck & hip tape measurements.' : 'Estimasi lemak tubuh dari lingkar pinggang, leher & pinggul.'}
                 </p>
               </div>
 
               {/* Form Inputs */}
               <div className="space-y-3">
                 {/* Waist Circumference */}
-                <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-1">
+                <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC]">
                       {t('biometrics.waistCircumferenceLabel', 'Lingkar Pinggang (cm) *')}
@@ -419,7 +410,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                     value={waistCm}
                     onChange={(e) => setWaistCm(e.target.value)}
                     placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
-                    className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
                     {getAnthropometricGuideline('waist', language).instruction}
@@ -427,7 +418,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                 </div>
 
                 {/* Neck Circumference */}
-                <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-1">
+                <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC]">
                       {t('biometrics.neckCircumferenceLabel', 'Lingkar Leher (cm) *')}
@@ -442,7 +433,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                     value={neckCm}
                     onChange={(e) => setNeckCm(e.target.value)}
                     placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
-                    className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
                     {getAnthropometricGuideline('neck', language).instruction}
@@ -451,7 +442,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
 
                 {/* Hip Circumference (Only required for female) */}
                 {gender === 'female' && (
-                  <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-1">
+                  <div className="p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-1">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC]">
                         {t('biometrics.hipCircumferenceLabel', 'Lingkar Pinggul / Hips (cm) *')}
@@ -466,7 +457,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                       value={hipCm}
                       onChange={(e) => setHipCm(e.target.value)}
                       placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
-                      className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                      className="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                     />
                     <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
                       {getAnthropometricGuideline('hip', language).instruction}
@@ -508,7 +499,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                 return (
                   <div
                     key={key}
-                    className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-1.5 text-xs"
+                    className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-1.5 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-[#202938] dark:text-[#F8FAFC]">
@@ -521,7 +512,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
                     <p className="text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
                       {guide.instruction}
                     </p>
-                    <div className="pt-1.5 border-t border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-[#315B96] dark:text-[#60A5FA]">
+                    <div className="pt-1.5 border-t border-[#C8D3E2] dark:border-[#243B61] text-xs text-[#315B96] dark:text-[#60A5FA]">
                       💡 <strong>{t('biometrics.accuracyTips', 'Tips Akurasi:')}</strong> {guide.tips}
                     </div>
                   </div>
@@ -532,7 +523,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="pt-3 mt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3 mt-2 border-t border-[#C8D3E2] dark:border-[#243B61] flex flex-wrap items-center justify-between gap-3">
           {saveSuccessMessage ? (
             <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4" />
@@ -548,7 +539,7 @@ export const BiometricsModal: React.FC<BiometricsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#202938] dark:text-[#E2EAF6] transition"
+              className="px-4 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#202938] dark:text-[#E2EAF6] transition"
             >
               {t('common.close', 'Tutup')}
             </button>

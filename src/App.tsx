@@ -771,7 +771,7 @@ export default function App() {
                     onOpenTestingGuide={() => setIsTestingGuideOpen(true)}
                     onGoToHome={() => handleNavigate('dashboard')}
                     showTestingGuide={true}
-                    className="border-t border-[#E4E8EF] dark:border-[#1D2D4C] bg-transparent text-[#687386] dark:text-[#B0C0D8] pt-8 pb-6 transition-colors"
+                    className="border-t border-[#C8D3E2] dark:border-[#2B436B] bg-transparent text-[#687386] dark:text-[#B0C0D8] pt-8 pb-6 transition-colors"
                   />
                 }
               />

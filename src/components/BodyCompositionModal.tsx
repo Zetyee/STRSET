@@ -67,39 +67,38 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
   if (!isPremiumActive) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-        <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E6C775]/60 dark:border-[#F5C451]/35 rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto p-6 space-y-5 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/30 text-[#B8820D] dark:text-[#F5C451] mx-auto flex items-center justify-center">
+        <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#D8B454]/70 dark:border-[#F5C451]/35 rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto p-6 space-y-5 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/30 text-[#B8820D] dark:text-[#F5C451] mx-auto flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] inline-flex items-center gap-1.5 font-sport">
+            <span className="text-xs font-semibold font-sans uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] inline-flex items-center gap-1.5">
               <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451]" />
               <span>StartSehat PREMIUM</span>
             </span>
-            <h2 className="text-xl font-black text-[#0F172A] dark:text-white tracking-tight">
+            <h2 className="text-xl font-black font-display text-[#0F172A] dark:text-white tracking-tight">
               {isEn ? 'Deep Body Analysis' : 'Analisis Tubuh Mendalam'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-[#B0C0D8] leading-relaxed max-w-md mx-auto">
               {isPremiumPaused
                 ? isEn
-                  ? 'Premium access is temporarily paused while your 30-day active countdown keeps running. Re-enable the toggle in Profile → Data & Capabilities to unlock this feature.'
-                  : 'Akses Premium dinonaktifkan sementara (countdown masa aktif tetap berjalan). Aktifkan kembali tombol akses di Profil → Data & Kemampuan untuk membuka fitur ini.'
+                  ? 'Premium is paused. Re-enable access in Profile → Data & Capabilities.'
+                  : 'Premium dijeda. Aktifkan kembali di Profil → Data & Kemampuan.'
                 : isEn
-                ? 'Exclusive StartSehat Premium feature. Gain comprehensive body composition insights with science-backed methods beyond standard BMI.'
-                : 'Fitur eksklusif StartSehat Premium. Dapatkan gambaran komprehensif komposisi tubuh Anda dengan metode teruji sains melampaui BMI standar.'}
+                ? 'StartSehat Premium feature for body fat %, FFM, and proportions.'
+                : 'Fitur Premium untuk estimasi lemak tubuh, massa bebas lemak, dan proporsi.'}
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 text-left space-y-2 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 text-left space-y-1.5 text-xs">
             <span className="font-bold text-[#92600A] dark:text-[#F5C451] block">
-              {isEn ? 'Supported Methods & Benefits:' : 'Metode & Keuntungan yang Didukung:'}
+              {isEn ? 'Included Methods:' : 'Metode Tersedia:'}
             </span>
             <ul className="space-y-1 text-xs text-[#475569] dark:text-[#CBD5E1] pl-4 list-disc">
-              <li><strong>{isEn ? 'U.S. Navy Method:' : 'Metode U.S. Navy:'}</strong> {isEn ? 'Neck, waist, and hip circumference measurements.' : 'Pengukuran lingkar tubuh leher, pinggang, dan pinggul.'}</li>
-              <li><strong>{isEn ? 'Jackson & Pollock (Caliper):' : 'Jackson & Pollock (Caliper):'}</strong> {isEn ? 'Subcutaneous skinfold thickness measurements (3-site & 7-site).' : 'Pengukuran ketebalan lipatan kulit subkutan (3-titik & 7-titik).'}</li>
-              <li><strong>{isEn ? 'Anthropometry & BIA:' : 'Antropometri & BIA:'}</strong> {isEn ? 'Muscle proportion symmetry tracking and smart scale BIA integration.' : 'Pelacakan simetri proporsi otot serta integrasi smart scale BIA.'}</li>
-              <li>{isEn ? 'Body fat percentage estimation, fat-free mass (FFM), and body composition interpretation.' : 'Estimasi persentase lemak tubuh, massa bebas lemak (FFM), dan interpretasi komposisi tubuh.'}</li>
+              <li>{isEn ? 'U.S. Navy tape circumference' : 'Lingkar pita U.S. Navy'}</li>
+              <li>{isEn ? 'Jackson & Pollock caliper (3 & 7 sites)' : 'Caliper Jackson & Pollock (3 & 7 titik)'}</li>
+              <li>{isEn ? 'Anthropometry & BIA smart scale log' : 'Antropometri & log timbangan BIA'}</li>
             </ul>
           </div>
 
@@ -107,7 +106,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition cursor-pointer"
+              className="flex-1 py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition cursor-pointer"
             >
               {isEn ? 'Close' : 'Tutup'}
             </button>
@@ -344,9 +343,9 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs overflow-y-auto animate-fade-in">
-      <div className="bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] relative transition-colors">
+      <div className="bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] relative transition-colors">
         {/* Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#E4E8EF] dark:border-[#1E2F50] dark:bg-[#0B1426]/90 rounded-t-2xl flex items-center justify-between gap-3">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#C8D3E2] dark:border-[#243B61] dark:bg-[#0B1426]/90 rounded-t-2xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/35 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
               <Sparkles className="w-4 h-4" />
@@ -356,14 +355,14 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                 {t('bodyComp.title', 'In-Depth Body Composition Analysis')}
               </h2>
               <p className="text-xs text-[#687386] dark:text-[#8FA2BE] truncate">
-                {t('bodyComp.subtitle', 'Scientific anthropometric assessment: body fat %, fat-free mass (FFM), and waist-to-height ratio.')}
+                {isEn ? 'Body fat %, FFM & waist-to-height ratio.' : 'Estimasi lemak tubuh, FFM & rasio pinggang.'}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="w-10 h-10 text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-[#F8FAFC] rounded-xl bg-[#F8FAFC] dark:bg-[#152340] dark:border dark:border-[#24385E] hover:bg-[#E4E8EF] dark:hover:bg-[#1B2D52] flex items-center justify-center transition shrink-0 cursor-pointer"
+            className="w-10 h-10 text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-[#F8FAFC] rounded-xl bg-[#F8FAFC] dark:bg-[#152340] dark:border dark:border-[#2E4873] hover:bg-[#E4E8EF] dark:hover:bg-[#1B2D52] flex items-center justify-center transition shrink-0 cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -371,7 +370,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 sm:px-6 pt-1 border-b border-[#E4E8EF] dark:border-[#1E2F50] dark:bg-[#0B1426]/50 flex gap-4 text-xs font-semibold overflow-x-auto no-scrollbar">
+        <div className="px-4 sm:px-6 pt-1 border-b border-[#C8D3E2] dark:border-[#243B61] dark:bg-[#0B1426]/50 flex gap-4 text-xs font-semibold overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('measure')}
             className={`min-h-[44px] pb-2.5 pt-2 border-b-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
@@ -429,7 +428,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                     className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between cursor-pointer ${
                       method === 'practical_circumference'
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#2563EB] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC]'
-                        : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/40'
+                        : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/40'
                     }`}
                   >
                     <div>
@@ -439,9 +438,9 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                           {t('bodyComp.method1Badge', 'Tape Measure')}
                         </span>
                       </div>
-                      <span className="font-semibold block text-xs mb-1">{t('bodyComp.method1Name', 'U.S. Navy Circumference')}</span>
-                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                        {t('bodyComp.method1Desc', 'Requires only a flexible tape measure (waist, neck, & hips). Quick and simple to perform at home.')}
+                      <span className="font-semibold block text-xs mb-0.5">{t('bodyComp.method1Name', 'U.S. Navy Circumference')}</span>
+                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                        {isEn ? 'Waist, neck & hip tape.' : 'Pita ukur pinggang, leher & pinggul.'}
                       </p>
                     </div>
                   </button>
@@ -455,7 +454,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                     className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between cursor-pointer ${
                       method === 'skinfold_caliper'
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#2563EB] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC]'
-                        : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/40'
+                        : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/40'
                     }`}
                   >
                     <div>
@@ -465,9 +464,9 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                           {t('bodyComp.method2Badge', 'Caliper (mm)')}
                         </span>
                       </div>
-                      <span className="font-semibold block text-xs mb-1">{t('bodyComp.method2Name', 'Jackson & Pollock')}</span>
-                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                        {t('bodyComp.method2Desc', 'Measures subcutaneous body fat skinfold pinch thickness in millimeters (mm) with a caliper.')}
+                      <span className="font-semibold block text-xs mb-0.5">{t('bodyComp.method2Name', 'Jackson & Pollock')}</span>
+                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                        {isEn ? 'Skinfold thickness (mm).' : 'Ketebalan lipatan kulit (mm).'}
                       </p>
                     </div>
                   </button>
@@ -481,7 +480,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                     className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between cursor-pointer ${
                       method === 'athlete_tracking'
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#2563EB] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC]'
-                        : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/40'
+                        : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/40'
                     }`}
                   >
                     <div>
@@ -491,9 +490,9 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                           {t('bodyComp.method3Badge', 'Muscle Proportion')}
                         </span>
                       </div>
-                      <span className="font-semibold block text-xs mb-1">{t('bodyComp.method3Name', 'Anthropometry & BIA')}</span>
-                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                        {t('bodyComp.method3Desc', 'Track chest, biceps, thigh circumferences and symmetry, plus log external BIA smart scale readings.')}
+                      <span className="font-semibold block text-xs mb-0.5">{t('bodyComp.method3Name', 'Anthropometry & BIA')}</span>
+                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                        {isEn ? 'Muscle symmetry & BIA scale.' : 'Simetri otot & timbangan BIA.'}
                       </p>
                     </div>
                   </button>
@@ -501,7 +500,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
               </div>
 
               {/* SECTION A: DATA BIOMETRIK DASAR (REUSABLE ONBOARDING DATA) */}
-              <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] pt-4">
+              <div className="border-t border-[#C8D3E2] dark:border-[#243B61] pt-4">
                 <button
                   type="button"
                   onClick={() => setShowBasicInfo(!showBasicInfo)}
@@ -523,7 +522,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value as 'male' | 'female')}
-                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                       >
                         <option value="male">{t('common.male', 'Pria')}</option>
                         <option value="female">{t('common.female', 'Wanita')}</option>
@@ -539,7 +538,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                         placeholder={t('common.agePlaceholder', 'Masukkan umur')}
                         value={age}
                         onChange={(e) => setAge(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                       />
                     </div>
 
@@ -552,7 +551,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                         placeholder={t('common.heightPlaceholder', 'Tinggi badan (cm)')}
                         value={heightCm}
                         onChange={(e) => setHeightCm(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                       />
                     </div>
 
@@ -566,7 +565,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                         placeholder={t('common.weightPlaceholder', 'Berat badan (kg)')}
                         value={weightKg}
                         onChange={(e) => setWeightKg(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs font-bold text-[#315B96] dark:text-[#60A5FA]"
+                        className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs font-bold text-[#315B96] dark:text-[#60A5FA]"
                       />
                     </div>
                   </div>
@@ -575,7 +574,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
               {/* SECTION B: INPUT LINGKAR TUBUH (UNTUK METODE PRAKTIS & ATLET) */}
               {(method === 'practical_circumference' || method === 'athlete_tracking') && (
-                <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] pt-4">
+                <div className="border-t border-[#C8D3E2] dark:border-[#243B61] pt-4">
                   <button
                     type="button"
                     onClick={() => setShowCircumferences(!showCircumferences)}
@@ -590,8 +589,8 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
                   {showCircumferences && (
                     <div className="pt-3 space-y-4 text-xs">
-                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                        📏 <strong>{isEn ? 'Measurement Consistency Tips:' : 'Petunjuk Pengukuran Konsisten:'}</strong> {isEn ? 'Use a flexible tape measure without pulling too tightly. Stand upright, relax your abdomen naturally on a calm exhale (do not hold breath or suck stomach in).' : 'Gunakan pita ukur fleksibel tanpa ditarik terlalu kencang. Berdiri tegak, rilekskan perut secara alami saat mengembuskan napas santai (jangan menahan atau mengempiskan napas secara paksa).'}
+                      <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                        📏 {isEn ? 'Stand upright, relax abdomen, measure comfortably without pulling.' : 'Berdiri tegak, rileks, ukur tanpa menarik pita terlalu kencang.'}
                       </p>
 
                       {/* Required Circumference Inputs */}
@@ -607,7 +606,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                             placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
                             value={waistCm}
                             onChange={(e) => setWaistCm(e.target.value)}
-                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                           />
                           <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                             {gender === 'male' ? (isEn ? 'Navel level, horizontal' : 'Setinggi pusar, horizontal') : (isEn ? 'Narrowest waist point' : 'Bagian pinggang tersempit')}
@@ -625,7 +624,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                             placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
                             value={neckCm}
                             onChange={(e) => setNeckCm(e.target.value)}
-                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                           />
                           <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                             {isEn ? 'Directly below thyroid cartilage / Adam\'s apple' : 'Tepat di bawah jakun / laring'}
@@ -644,7 +643,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                               placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
                               value={hipCm}
                               onChange={(e) => setHipCm(e.target.value)}
-                              className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                              className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                             />
                             <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                               {isEn ? 'Widest part of hips / glutes' : 'Bagian terlebar bokong (glutes)'}
@@ -661,7 +660,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                               placeholder={t('common.enterSizeCm', 'Masukkan ukuran dalam cm')}
                               value={hipCm}
                               onChange={(e) => setHipCm(e.target.value)}
-                              className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                              className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                             />
                             <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                               {isEn ? 'Complement for waist-to-hip ratio' : 'Pelengkap rasio waist-to-hip'}
@@ -672,7 +671,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
                       {/* Additional Athletic Circumferences (For Athlete Mode or Detailed Tracking) */}
                       {method === 'athlete_tracking' && (
-                        <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+                        <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3">
                           <span className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC] block">
                             {isEn ? 'Extremity Measurements & Muscle Proportions (Optional Athlete Tracking):' : 'Ukuran Ekstremitas & Proporsi Otot (Opsional Pelacakan Atlet):'}
                           </span>
@@ -687,7 +686,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                 placeholder={t('common.enterSizeCm', 'Enter measurement in cm')}
                                 value={chestCm}
                                 onChange={(e) => setChestCm(e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                               />
                             </div>
 
@@ -701,7 +700,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                 placeholder={t('common.enterSizeCm', 'Enter measurement in cm')}
                                 value={upperArmCm}
                                 onChange={(e) => setUpperArmCm(e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                               />
                             </div>
 
@@ -715,7 +714,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                 placeholder={t('common.enterSizeCm', 'Enter measurement in cm')}
                                 value={thighCm}
                                 onChange={(e) => setThighCm(e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                               />
                             </div>
 
@@ -729,7 +728,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                 placeholder={t('common.enterSizeCm', 'Enter measurement in cm')}
                                 value={calfCm}
                                 onChange={(e) => setCalfCm(e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                               />
                             </div>
 
@@ -743,7 +742,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                 placeholder={t('common.enterSizeCm', 'Enter measurement in cm')}
                                 value={forearmCm}
                                 onChange={(e) => setForearmCm(e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                               />
                             </div>
 
@@ -757,7 +756,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                 placeholder={t('common.enterSizeCm', 'Enter measurement in cm')}
                                 value={shoulderCm}
                                 onChange={(e) => setShoulderCm(e.target.value)}
-                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                               />
                             </div>
                           </div>
@@ -770,7 +769,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
               {/* SECTION C: SKINFOLD CALIPER (HANYA MUNCUL JIKA METODE SKINFOLD DIPILIH) */}
               {method === 'skinfold_caliper' && (
-                <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] pt-4">
+                <div className="border-t border-[#C8D3E2] dark:border-[#243B61] pt-4">
                   <button
                     type="button"
                     onClick={() => setShowSkinfolds(!showSkinfolds)}
@@ -785,8 +784,8 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
                   {showSkinfolds && (
                     <div className="pt-3 space-y-4 text-xs">
-                      <p className="text-amber-800 dark:text-amber-300 leading-relaxed text-xs">
-                        ⚠️ <strong>Perbedaan Penting Caliper:</strong> Skinfold mengukur ketebalan jepitan lipatan kulit lemak subkutan dalam satuan milimeter (mm) menggunakan alat caliper pegas. Ini <em>bukan</em> lingkar tubuh sentimeter!
+                      <p className="text-amber-800 dark:text-amber-300 text-xs">
+                        ⚠️ {isEn ? 'Use caliper thickness (mm), not tape circumference (cm).' : 'Masukkan ketebalan lipatan caliper (mm), bukan lingkar pita (cm).'}
                       </p>
 
                       {/* Protocol Selection */}
@@ -797,7 +796,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                           className={`flex-1 py-2 px-3 rounded-lg border text-center transition ${
                             skinfoldProtocol === 'jackson_pollock_3'
                               ? 'bg-[#315B96] dark:bg-[#2563EB] text-white font-bold border-[#315B96] dark:border-[#3B82F6]'
-                              : 'bg-white dark:bg-[#081020] border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#E2EAF6]'
+                              : 'bg-white dark:bg-[#081020] border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#E2EAF6]'
                           }`}
                         >
                           Protokol 3-Titik (Rekomendasi Cepat)
@@ -808,7 +807,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                           className={`flex-1 py-2 px-3 rounded-lg border text-center transition ${
                             skinfoldProtocol === 'jackson_pollock_7'
                               ? 'bg-[#315B96] dark:bg-[#2563EB] text-white font-bold border-[#315B96] dark:border-[#3B82F6]'
-                              : 'bg-white dark:bg-[#081020] border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#E2EAF6]'
+                              : 'bg-white dark:bg-[#081020] border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#E2EAF6]'
                           }`}
                         >
                           Protokol 7-Titik (Komprehensif)
@@ -837,7 +836,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                     placeholder={isEn ? 'Diagonal fold' : 'Lipatan diagonal'}
                                     value={chestMm}
                                     onChange={(e) => setChestMm(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                                   />
                                 </div>
 
@@ -851,7 +850,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                     placeholder={isEn ? '2 cm lateral to navel' : '2 cm lateral pusar'}
                                     value={abdomenMm}
                                     onChange={(e) => setAbdomenMm(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                                   />
                                 </div>
 
@@ -865,7 +864,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                     placeholder={isEn ? 'Midline of thigh' : 'Garis tengah paha'}
                                     value={thighMm}
                                     onChange={(e) => setThighMm(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                                   />
                                 </div>
                               </>
@@ -881,7 +880,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                     placeholder={isEn ? 'Vertical back of arm' : 'Vertikal belakang lengan'}
                                     value={tricepsMm}
                                     onChange={(e) => setTricepsMm(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                                   />
                                 </div>
 
@@ -895,7 +894,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                     placeholder={isEn ? 'Diagonal above iliac crest' : 'Diagonal di atas panggul'}
                                     value={suprailiacMm}
                                     onChange={(e) => setSuprailiacMm(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                                   />
                                 </div>
 
@@ -909,7 +908,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                                     placeholder={isEn ? 'Midline of thigh' : 'Garis tengah paha'}
                                     value={thighMm}
                                     onChange={(e) => setThighMm(e.target.value)}
-                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                                    className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                                   />
                                 </div>
                               </>
@@ -929,43 +928,43 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Chest (mm)*' : 'Dada (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={chestMm} onChange={(e) => setChestMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={chestMm} onChange={(e) => setChestMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                             <div>
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Midaxillary (mm)*' : 'Midaksila (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={midaxillaryMm} onChange={(e) => setMidaxillaryMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={midaxillaryMm} onChange={(e) => setMidaxillaryMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                             <div>
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Triceps (mm)*' : 'Trisep (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={tricepsMm} onChange={(e) => setTricepsMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={tricepsMm} onChange={(e) => setTricepsMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                             <div>
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Subscapular (mm)*' : 'Subskapula (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={subscapularMm} onChange={(e) => setSubscapularMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={subscapularMm} onChange={(e) => setSubscapularMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                             <div>
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Abdomen (mm)*' : 'Perut (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={abdomenMm} onChange={(e) => setAbdomenMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={abdomenMm} onChange={(e) => setAbdomenMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                             <div>
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Suprailiac (mm)*' : 'Suprailiaka (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={suprailiacMm} onChange={(e) => setSuprailiacMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={suprailiacMm} onChange={(e) => setSuprailiacMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                             <div>
                               <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-0.5">
                                 {isEn ? 'Thigh (mm)*' : 'Paha (mm)*'}
                               </label>
-                              <input type="number" step={0.5} value={thighMm} onChange={(e) => setThighMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
+                              <input type="number" step={0.5} value={thighMm} onChange={(e) => setThighMm(e.target.value)} className="w-full px-2 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]" />
                             </div>
                           </div>
                         </div>
@@ -977,7 +976,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
               {/* SECTION D: EXTERNAL BIA SMART SCALE (OPSIONAL) */}
               {method === 'athlete_tracking' && (
-                <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] pt-4">
+                <div className="border-t border-[#C8D3E2] dark:border-[#243B61] pt-4">
                   <button
                     type="button"
                     onClick={() => setShowExternalBiaSection(!showExternalBiaSection)}
@@ -1015,7 +1014,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                               placeholder={isEn ? 'e.g. InBody Dial' : 'Misal: InBody Dial'}
                               value={biaDeviceBrand}
                               onChange={(e) => setBiaDeviceBrand(e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                             />
                           </div>
 
@@ -1029,7 +1028,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                               placeholder={isEn ? 'e.g. 18.5' : 'Misal: 18.5'}
                               value={biaBodyFatPercent}
                               onChange={(e) => setBiaBodyFatPercent(e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                             />
                           </div>
 
@@ -1043,7 +1042,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                               placeholder={isEn ? 'e.g. 31.2' : 'Misal: 31.2'}
                               value={biaMuscleMassKg}
                               onChange={(e) => setBiaMuscleMassKg(e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                             />
                           </div>
                         </div>
@@ -1063,7 +1062,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                   placeholder={isEn ? 'e.g. Morning fasted measurement, week 4 of program' : 'Misal: Pengukuran pagi hari sebelum sarapan, minggu ke-4 program'}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                 />
               </div>
 
@@ -1087,7 +1086,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                 </button>
               ) : (
                 /* SECTION: HASIL ANALISIS LENGKAP */
-                <div className="space-y-4 pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                <div className="space-y-4 pt-4 border-t border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1103,7 +1102,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                   </div>
 
                   {/* Unified Top Key Metric Bar */}
-                  <div className="border-y border-[#E4E8EF] dark:border-[#1E2F50] dark:bg-[#0B1426]/60 rounded-xl grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50]">
+                  <div className="border-y border-[#C8D3E2] dark:border-[#243B61] dark:bg-[#0B1426]/60 rounded-xl grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61]">
                     <div className="p-4 space-y-1">
                       <span className="text-xs font-medium text-[#687386] dark:text-[#8FA2BE] block">
                         Estimasi Lemak Tubuh
@@ -1167,7 +1166,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                     </p>
                   )}
 
-                  <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-1.5 text-xs">
+                  <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-1.5 text-xs">
                     <span className="font-semibold text-[#202938] dark:text-[#F8FAFC] block">
                       Metode & Persamaan Sains yang Digunakan:
                     </span>
@@ -1180,7 +1179,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                   </div>
 
                   {calculatedEntry.metrics.fitnessInsights.length > 0 && (
-                    <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-1.5 text-xs">
+                    <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-1.5 text-xs">
                       <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1.5">
                         <Award className="w-4 h-4" />
                         <span>Wawasan Fitness Berdasarkan Target Anda:</span>
@@ -1219,10 +1218,10 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                     <Calendar className="w-6 h-6" />
                   </div>
                   <h4 className="text-base font-semibold text-[#202938] dark:text-[#F8FAFC]">
-                    Belum Ada Riwayat Pengukuran
+                    {isEn ? 'No Measurements Yet' : 'Belum Ada Riwayat'}
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#687386] dark:text-[#8FA2BE] max-w-sm mx-auto leading-relaxed">
-                    Belum ada riwayat pengukuran. Simpan pengukuran pertamamu untuk mulai memantau perkembangan.
+                  <p className="text-xs text-[#687386] dark:text-[#8FA2BE] max-w-sm mx-auto">
+                    {isEn ? 'Save your first measurement to track progress.' : 'Simpan pengukuran pertama untuk memantau progres.'}
                   </p>
                   <button
                     type="button"
@@ -1245,7 +1244,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                         </span>
                       </div>
 
-                      <div className="border-y border-[#E4E8EF] dark:border-[#1E2F50] dark:bg-[#0B1426]/60 rounded-xl grid grid-cols-3 divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-center">
+                      <div className="border-y border-[#C8D3E2] dark:border-[#243B61] dark:bg-[#0B1426]/60 rounded-xl grid grid-cols-3 divide-x divide-[#D2DCE9] dark:divide-[#243B61] text-center">
                         {(() => {
                           const diff = parseFloat((history[0].weightKg - history[1].weightKg).toFixed(1));
                           return (
@@ -1307,7 +1306,7 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
                       Daftar Catatan Pengukuran ({history.length}):
                     </span>
 
-                    <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] divide-y divide-[#E4E8EF] dark:divide-[#1E2F50]">
+                    <div className="border-t border-[#C8D3E2] dark:border-[#243B61] divide-y divide-[#D2DCE9] dark:divide-[#243B61]">
                       {history.map((entry, idx) => (
                         <div
                           key={entry.id ? `${entry.id}-${idx}` : `bc-entry-${idx}`}
@@ -1362,51 +1361,53 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
 
           {/* TAB 3: TENTANG METODE & SAINS */}
           {activeTab === 'about' && (
-            <div className="space-y-5 text-xs sm:text-sm leading-relaxed">
-              <div className="space-y-2">
+            <div className="space-y-4 text-xs">
+              <div className="space-y-1.5">
                 <h4 className="font-semibold text-sm text-[#202938] dark:text-[#F8FAFC] flex items-center gap-2">
                   <Shield className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-                  <span>Filosofi & Validitas Pengukuran StartSehat</span>
+                  <span>{isEn ? 'Measurement Validity' : 'Validitas Pengukuran'}</span>
                 </h4>
-                <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8]">
-                  StartSehat menerapkan prinsip transparansi metrologi. Kami tidak pernah menyajikan estimasi antropometri seolah-olah merupakan pengukuran sinar-X DEXA presisi mutlak atau diagnosis klinis. Setiap angka diturunkan dari persamaan ilmiah terdokumentasi dengan batas populasi yang jelas.
+                <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                  {isEn
+                    ? 'Anthropometric estimates use documented scientific formulas (not clinical diagnosis or DEXA).'
+                    : 'Estimasi menggunakan persamaan ilmiah terdokumentasi (bukan diagnosis klinis atau DEXA).'}
                 </p>
               </div>
 
-              <div className="border-t border-[#E4E8EF] dark:border-[#1E2F50] divide-y divide-[#E4E8EF] dark:divide-[#1E2F50]">
-                <div className="p-4 space-y-1">
-                  <span className="font-semibold text-xs sm:text-sm text-[#202938] dark:text-[#F8FAFC] block">
-                    1. Rumus U.S. Navy Anthropometric (Hodgdon & Beckett, 1984)
+              <div className="border-t border-[#C8D3E2] dark:border-[#243B61] divide-y divide-[#D2DCE9] dark:divide-[#243B61]">
+                <div className="py-3 space-y-0.5">
+                  <span className="font-semibold text-xs text-[#202938] dark:text-[#F8FAFC] block">
+                    1. U.S. Navy (Hodgdon & Beckett, 1984)
                   </span>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                    Menggunakan transformasi logaritmik selisih lingkar pinggang dan leher (serta pinggul pada wanita) terhadap tinggi badan. Memiliki korelasi tinggi (r = 0.85–0.90) dengan penimbangan hidrostatik pada populasi militer dan dewasa umum.
+                    {isEn ? 'Waist, neck, hip & height logarithmic ratio.' : 'Rasio lingkar pinggang, leher, pinggul & tinggi.'}
                   </p>
                 </div>
 
-                <div className="p-4 space-y-1">
-                  <span className="font-semibold text-xs sm:text-sm text-[#202938] dark:text-[#F8FAFC] block">
-                    2. Protokol Skinfold Caliper Jackson & Pollock (1978 / 1980) & Persamaan Siri (1961)
+                <div className="py-3 space-y-0.5">
+                  <span className="font-semibold text-xs text-[#202938] dark:text-[#F8FAFC] block">
+                    2. Jackson & Pollock (1978/1980) + Siri (1961)
                   </span>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                    Menghitung densitas tubuh (Body Density) dari jumlah lipatan kulit millimeter, kemudian mengonversinya menjadi persentase lemak dengan rumus Siri: %BF = (495 / BD) - 450. Mengeliminasi bias retensi air lingkar luar, namun memerlukan caliper standar.
+                    {isEn ? 'Body density from mm skinfolds: %BF = (495/BD) - 450.' : 'Densitas lipatan kulit (mm) via rumus Siri.'}
                   </p>
                 </div>
 
-                <div className="p-4 space-y-1">
-                  <span className="font-semibold text-xs sm:text-sm text-[#202938] dark:text-[#F8FAFC] block">
-                    3. Massa Bebas Lemak (Fat-Free Mass / FFM)
+                <div className="py-3 space-y-0.5">
+                  <span className="font-semibold text-xs text-[#202938] dark:text-[#F8FAFC] block">
+                    3. Fat-Free Mass (FFM)
                   </span>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                    FFM = Berat Badan - Massa Lemak. FFM mencakup seluruh komponen non-lemak (tulang kerangka, cairan tubuh, glikogen, organ dalam, dan otot rangka). FFM bukan massa otot murni terisolasi.
+                    {isEn ? 'Weight minus fat mass (bone, water, organs & muscle).' : 'Berat dikurangi massa lemak (tulang, cairan, organ & otot).'}
                   </p>
                 </div>
 
-                <div className="p-4 space-y-1">
-                  <span className="font-semibold text-xs sm:text-sm text-[#202938] dark:text-[#F8FAFC] block">
-                    4. Rasio Pinggang terhadap Tinggi (Waist-to-Height Ratio - WHtR)
+                <div className="py-3 space-y-0.5">
+                  <span className="font-semibold text-xs text-[#202938] dark:text-[#F8FAFC] block">
+                    4. Waist-to-Height Ratio (Ashwell & Gibson, 2016)
                   </span>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                    Referensi Ashwell & Gibson (2016). Nilai optimal berada di bawah 0.50 (artinya lingkar pinggang kurang dari setengah tinggi badan), yang menjadi penanda risiko adipositas visceral independen dari massa otot.
+                    {isEn ? 'Optimal threshold < 0.50.' : 'Batas optimal di bawah 0.50.'}
                   </p>
                 </div>
               </div>
@@ -1415,14 +1416,14 @@ export const BodyCompositionModal: React.FC<BodyCompositionModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3.5 sm:px-6 border-t border-[#E4E8EF] dark:border-[#1E2F50] dark:bg-[#0B1426]/90 rounded-b-2xl flex items-center justify-between text-xs">
+        <div className="px-4 py-3.5 sm:px-6 border-t border-[#C8D3E2] dark:border-[#243B61] dark:bg-[#0B1426]/90 rounded-b-2xl flex items-center justify-between text-xs">
           <span className="text-xs text-[#687386] dark:text-[#8FA2BE]">
             StartSehat Antropometri
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-[#202938] dark:text-[#E2EAF6] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] font-semibold transition cursor-pointer"
+            className="min-h-[40px] px-4 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-[#202938] dark:text-[#E2EAF6] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] font-semibold transition cursor-pointer"
           >
             Tutup
           </button>

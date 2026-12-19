@@ -89,7 +89,7 @@ const CATEGORY_BADGES: Record<string, string> = {
   back: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
   biceps: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
   legs: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-  other: 'bg-slate-100 text-slate-800 dark:bg-[#152340] dark:text-[#B0C0D8] border-slate-200 dark:border-[#24385E]',
+  other: 'bg-slate-100 text-slate-800 dark:bg-[#152340] dark:text-[#B0C0D8] border-slate-200 dark:border-[#2E4873]',
 };
 
 export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
@@ -248,11 +248,11 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
     // Test 1: Push-up (60 Detik)
     list.push({
       id: 'push_up',
-      name: 'Jumlah Push-up Bersih dalam 60 Detik',
+      name: 'Push-up Bersih (60 Detik)',
       category: 'upper_body',
-      description: 'Ukur jumlah repetisi push-up bersih dalam 60 detik. Hanya repetisi dengan teknik penuh dan terkontrol yang dihitung.',
-      formInstructions: 'Tangan sedikit lebih lebar dari bahu, turunkan dada hingga 5-10 cm dari lantai, jaga punggung dan pinggul membentuk satu garis lurus tanpa melorot. Hitung hanya repetisi dengan teknik yang memenuhi instruksi.',
-      jointAlternative: limitation === 'shoulder_neck_tension' ? 'Push-Up dengan tempo ringan & rentang nyaman (atau lewati tes bila nyeri)' : undefined,
+      description: 'Hitung repetisi push-up dengan teknik penuh dalam 60 detik.',
+      formInstructions: 'Tangan lebih lebar dari bahu, dada turun 5–10 cm dari lantai, punggung lurus.',
+      jointAlternative: limitation === 'shoulder_neck_tension' ? 'Push-Up tempo ringan (atau lewati bila nyeri)' : undefined,
       type: 'reps_count',
       targetSeconds: 60,
     });
@@ -260,11 +260,11 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
     // Test 2: Plank (Maksimal 60 Detik)
     list.push({
       id: 'plank',
-      name: 'Durasi Plank (Maksimal 60 Detik)',
+      name: 'Durasi Plank (Maks. 60 Detik)',
       category: 'core',
-      description: 'Uji daya tahan otot inti dengan batas maksimal 60 detik. Hentikan segera saat teknik mulai goyah atau pinggul melorot.',
-      formInstructions: 'Tumpu pada lengan bawah dan ujung kaki. Kunci perut dan bokong membentuk garis lurus netral. Catat hasil aktual (contoh: 37 detik dicatat 37 detik, target penuh dicatat 60 detik). Pencapaian 60 detik tidak otomatis berarti mudah (rating kesulitan dinilai terpisah).',
-      jointAlternative: limitation === 'lower_back_pain' ? 'Plank durasi pendek dengan jeda istirahat (atau lewati bila punggung nyeri)' : undefined,
+      description: 'Tahan posisi plank stabil maksimal 60 detik.',
+      formInstructions: 'Tumpu lengan bawah & ujung kaki; kunci perut dalam garis lurus. Hentikan jika pinggul melorot.',
+      jointAlternative: limitation === 'lower_back_pain' ? 'Plank durasi pendek (atau lewati bila nyeri)' : undefined,
       type: 'duration_timer',
       targetSeconds: 60,
     });
@@ -272,11 +272,11 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
     // Test 3: Bodyweight Squat (60 Detik)
     list.push({
       id: 'bodyweight_squat',
-      name: 'Jumlah Bodyweight Squat Bersih dalam 60 Detik',
+      name: 'Bodyweight Squat Bersih (60 Detik)',
       category: 'lower_body',
-      description: 'Ukur kekuatan kaki dan mobilitas dalam 60 detik dengan standar kedalaman yang konsisten.',
-      formInstructions: 'Buka kaki selebar bahu, turunkan pinggul terkontrol hingga paha sejajar lantai, dada tetap tegak, tumit menapak kuat ke lantai. Hanya hitung repetisi yang memenuhi standar kedalaman ini.',
-      jointAlternative: limitation === 'knee_pain' ? 'Bodyweight Squat dengan kedalaman nyaman (atau fokus Glute Bridge di Profil Kapabilitas)' : undefined,
+      description: 'Hitung repetisi squat penuh dalam 60 detik.',
+      formInstructions: 'Kaki selebar bahu, paha turun sejajar lantai, dada tegak, tumit menapak.',
+      jointAlternative: limitation === 'knee_pain' ? 'Squat kedalaman nyaman (atau lewati bila nyeri)' : undefined,
       type: 'reps_count',
       targetSeconds: 60,
     });
@@ -285,10 +285,10 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
     if (hasPullUpBar) {
       list.push({
         id: 'pull_up',
-        name: 'Jumlah Pull-up Bersih dalam 60 Detik',
+        name: 'Pull-up Bersih (60 Detik)',
         category: 'pull',
-        description: 'Tersedia karena Anda memiliki akses ke palang pull-up. Anda boleh berhenti lebih awal atau melewati tes ini kapan saja.',
-        formInstructions: 'Cengkeram bar dengan overhand atau underhand grip, tarik tubuh hingga dagu melampaui bar tanpa ayunan (kipping), turunkan terkontrol. Boleh berhenti kapan saja atau dilewati jika belum mampu.',
+        description: 'Hitung repetisi pull-up bersih (opsional).',
+        formInstructions: 'Tarik tubuh tanpa ayunan hingga dagu melewati palang, lalu turun terkontrol.',
         type: 'reps_count',
         targetSeconds: 60,
       });
@@ -299,15 +299,13 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
       list.push({
         id: 'dumbbell_working_records',
         name: isFullGym
-          ? 'Riwayat Kemampuan Latihan Beban & Gym (Fitness Center Lengkap)'
-          : 'Riwayat Kemampuan Gerakan Dumbbell',
+          ? 'Riwayat Latihan Beban & Gym'
+          : 'Riwayat Gerakan Dumbbell',
         category: 'upper_body',
-        description: isFullGym
-          ? 'Catat beban kerja dan repetisi latihan gym yang sudah Anda kuasai per kelompok otot (Dada, Bahu, Trisep, Punggung, Bisep, Kaki). Kosongkan jika belum berpengalaman.'
-          : 'Catat beban kerja yang sudah Anda kuasai per gerakan spesifik (bukan beban 1RM maksimal). Kosongkan jika belum berpengalaman dengan dumbbell.',
+        description: 'Catat beban kerja dan repetisi yang sudah dikuasai (kosongkan jika belum).',
         formInstructions: isFullGym
-          ? 'Pilih gerakan gym berdasarkan kelompok otot dan masukkan beban aktual (total barbel, pin mesin, kabel, atau dumbbell) serta repetisi bersih.'
-          : 'Beban kerja harus dicatat berdasarkan gerakan tertentu (misal: Bicep Curl berbeda dengan Shoulder Press atau Goblet Squat). Jika menggunakan dumbbell adjustable, bedakan beban aktual dari kapasitas maksimal alat.',
+          ? 'Pilih gerakan gym lalu masukkan beban aktual (kg) dan repetisi bersih.'
+          : 'Catat beban aktual yang diangkat per gerakan (bukan kapasitas maksimal alat).',
         type: 'dumbbell_section',
       });
     }
@@ -679,46 +677,39 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
   const renderResistanceExerciseSection = (isGuided: boolean = false) => {
     if (!isFullGym && !hasDumbbells && availableExercises.length === 0) {
       return (
-        <div className="p-3.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-[#687386] dark:text-[#B0C0D8] flex items-start gap-2">
+        <div className="p-3.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] text-xs text-[#687386] dark:text-[#B0C0D8] flex items-start gap-2">
           <HelpCircle className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
           <span>
             {language === 'en'
-              ? <>You selected <strong>Bodyweight Only</strong>. Your fitness evaluation is focused on the standardized 60-second bodyweight tests above (Push-up, Plank, Squats{hasPullUpBar ? ', and Pull-up' : ''}). Machine, barbell, cable, and dumbbell movements are omitted.</>
-              : <>Anda memilih profil <strong>Tanpa Alat (Murni Berat Tubuh)</strong>. Seluruh evaluasi kebugaran Anda terfokus pada tes terstandarisasi 60 detik di atas (Push-up, Plank, Squat{hasPullUpBar ? ', dan Pull-up' : ''}). Gerakan mesin, kabel, barbell, dan dumbbell tidak ditampilkan.</>}
+              ? <>Profile: <strong>Bodyweight Only</strong> — using 60s Push-up, Plank, Squat{hasPullUpBar ? ', and Pull-up' : ''} benchmarks.</>
+              : <>Profil: <strong>Bodyweight Only</strong> — fokus pada tes 60 detik Push-up, Plank, Squat{hasPullUpBar ? ', & Pull-up' : ''}.</>}
           </span>
         </div>
       );
     }
 
     return (
-      <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3.5">
+      <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5 font-athletic-heading">
             <Dumbbell className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
             <span>
               {isFullGym
-                ? t('assessment.resistanceHeadingGym', 'Resistance & Gym Movement History (Full Gym Access)')
-                : t('assessment.resistanceHeadingDb', 'Dumbbell Movement History')}
+                ? (language === 'en' ? 'Gym & Resistance History' : 'Riwayat Latihan Beban & Gym')
+                : (language === 'en' ? 'Dumbbell History' : 'Riwayat Gerakan Dumbbell')}
             </span>
           </h4>
           <span className="text-xs text-[#687386] dark:text-[#8FA2BE]">
-            {isFullGym
-              ? t('assessment.resistanceSubGym', 'Select gym movements you are proficient in (optional)')
-              : t('assessment.resistanceSubDb', 'Leave blank if you have not trained with dumbbells before')}
+            {language === 'en' ? 'Optional · Skip if unfamiliar' : 'Opsional · Lewati jika belum pernah'}
           </span>
         </div>
 
         {/* Guidance Information */}
-        <div className="p-3 bg-[#EAF1FB]/60 dark:bg-[#163063]/35 dark:border dark:border-[#3B82F6]/20 rounded-xl text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed space-y-1.5">
-          <p>
-            <strong>{language === 'en' ? 'Evaluation Principle:' : 'Prinsip Penilaian:'}</strong> {t('assessment.resistanceGuidance', 'Record working weight and reps for movements you master per muscle group (Chest, Shoulders, Triceps, Back, Biceps, Legs). You do not need to fill out every movement.')}
-          </p>
-          <p className="text-xs">
-            {isFullGym
-              ? t('assessment.gymLoadOptions', 'Barbell (total bar + plates), Dumbbells (per dumbbell or total), Pin Machine, Cable Pulley, and Assisted Pull-Up (counterweight) are supported.')
-              : t('assessment.adjustableDbLoadHint', 'For adjustable dumbbells, enter the actual weight lifted, not the maximum capacity of the set.')}
-          </p>
-        </div>
+        <p className="text-xs text-[#687386] dark:text-[#B0C0D8] px-3 py-2 bg-[#EAF1FB]/60 dark:bg-[#163063]/35 rounded-xl">
+          {isFullGym
+            ? (language === 'en' ? 'Log actual weight (kg) and clean reps for movements you already know.' : 'Catat beban aktual (kg) & repetisi bersih gerakan yang sudah dikuasai.')
+            : (language === 'en' ? 'Enter actual weight lifted per movement, not max dumbbell capacity.' : 'Masukkan beban aktual yang diangkat, bukan kapasitas maksimal dumbbell.')}
+        </p>
 
         {/* List of currently added capability records */}
         {dumbbellRecords.length > 0 ? (
@@ -726,7 +717,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
             <span className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block">
               Daftar Gerakan Tercatat ({dumbbellRecords.length}):
             </span>
-            <div className="divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61] rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61]">
               {dumbbellRecords.map((rec) => {
                 const cat =
                   rec.category ||
@@ -781,13 +772,13 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-3 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-dashed border-[#E4E8EF] dark:border-[#24385E] text-center text-xs text-[#687386] dark:text-[#B0C0D8]">
-            Belum ada gerakan latihan beban yang ditambahkan. Gunakan formulir di bawah untuk menambahkan gerakan yang sudah dikuasai, atau lewati jika belum pernah.
+          <div className="p-3 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-dashed border-[#C8D3E2] dark:border-[#2E4873] text-center text-xs text-[#687386] dark:text-[#B0C0D8]">
+            {language === 'en' ? 'No resistance records yet. Add below or skip.' : 'Belum ada catatan beban. Tambah di bawah atau lewati.'}
           </div>
         )}
 
         {/* Input Form for adding a new gym / dumbbell record */}
-        <div className="p-4 bg-white dark:bg-[#111D35] rounded-xl border border-[#E4E8EF] dark:border-[#223457] space-y-3.5 shadow-xs">
+        <div className="p-4 bg-white dark:bg-[#111D35] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] space-y-3.5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#315B96] dark:text-[#60A5FA] flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" />
@@ -811,7 +802,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition tabular-nums ${
                     selectedMuscleCategory === 'all'
                       ? 'bg-[#315B96] dark:bg-[#2563EB] text-white shadow-xs'
-                      : 'bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-[#F8FAFC]'
+                      : 'bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   Semua ({availableExercises.length})
@@ -833,7 +824,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 tabular-nums ${
                         isSelected
                           ? 'bg-[#315B96] dark:bg-[#2563EB] text-white shadow-xs'
-                          : 'bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-[#F8FAFC]'
+                          : 'bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:text-[#202938] dark:hover:text-[#F8FAFC]'
                       }`}
                     >
                       <span>{cat.shortLabel}</span>
@@ -857,7 +848,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               <select
                 value={selectedExerciseId}
                 onChange={(e) => handleSelectExercise(e.target.value)}
-                className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96]"
+                className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96]"
               >
                 {selectedMuscleCategory === 'all' ? (
                   availableCategories.map((cat) => {
@@ -893,7 +884,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               <select
                 value={dbLoadType}
                 onChange={(e) => setDbLoadType(e.target.value as DumbbellLoadType)}
-                className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96]"
+                className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96]"
               >
                 {selectedDef?.allowedLoadTypes && selectedDef.allowedLoadTypes.length > 0 ? (
                   selectedDef.allowedLoadTypes.map((opt) => (
@@ -918,7 +909,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
 
           {/* Exercise Specific Context & Hint */}
           {selectedDef && (
-            <div className="p-2.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-lg border border-[#E4E8EF] dark:border-[#1E2F50] text-xs space-y-1">
+            <div className="p-2.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-lg border border-[#C8D3E2] dark:border-[#243B61] text-xs space-y-1">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[#315B96] dark:text-[#60A5FA]">
                   {selectedDef.muscleGroup}
@@ -958,7 +949,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                 }
                 value={dbWeightKg}
                 onChange={(e) => setDbWeightKg(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] tabular-nums"
+                className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] tabular-nums"
               />
             </div>
 
@@ -971,7 +962,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                 placeholder={t('common.repsPlaceholder', 'Jumlah repetisi')}
                 value={dbReps}
                 onChange={(e) => setDbReps(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] tabular-nums"
+                className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] tabular-nums"
               />
             </div>
 
@@ -984,7 +975,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                 placeholder={t('common.setsPlaceholder', 'Jumlah set')}
                 value={dbSets}
                 onChange={(e) => setDbSets(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] tabular-nums"
+                className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] tabular-nums"
               />
             </div>
           </div>
@@ -999,7 +990,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               placeholder={language === 'en' ? 'e.g. Incline 30°; controlled 2-sec eccentric tempo' : 'Contoh: Incline 30°; form terkontrol dengan tempo 2 detik turun'}
               value={dbNotes}
               onChange={(e) => setDbNotes(e.target.value)}
-              className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96]"
+              className="w-full px-2.5 py-1.5 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96]"
             />
           </div>
 
@@ -1013,7 +1004,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
           <button
             type="button"
             onClick={() => handleAddDumbbellRecord()}
-            className="w-full py-2 px-3 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] hover:bg-[#dbe7f7] dark:hover:bg-[#1C3D7A] text-[#315B96] dark:text-[#60A5FA] text-xs font-semibold border border-[#E4E8EF] dark:border-[#3B82F6]/35 transition flex items-center justify-center gap-1.5"
+            className="w-full py-2 px-3 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] hover:bg-[#dbe7f7] dark:hover:bg-[#1C3D7A] text-[#315B96] dark:text-[#60A5FA] text-xs font-semibold border border-[#C8D3E2] dark:border-[#3B82F6]/35 transition flex items-center justify-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>
@@ -1027,13 +1018,13 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/50 dark:bg-black/75 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-5 sm:p-8 my-6 text-[#202938] dark:text-[#F8FAFC] max-h-[92vh] flex flex-col transition-colors">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-5 sm:p-8 my-6 text-[#202938] dark:text-[#F8FAFC] max-h-[92vh] flex flex-col transition-colors">
         {/* Header Right Actions */}
         <div className="absolute top-5 right-5 flex items-center gap-2">
           <button
             type="button"
             onClick={handleSaveDraftAndClose}
-            className="px-2.5 py-1 text-xs font-medium text-[#315B96] dark:text-[#60A5FA] bg-[#EAF1FB] dark:bg-[#163063] hover:bg-[#315B96] hover:text-white dark:hover:bg-[#2563EB] dark:hover:text-white rounded-lg border border-[#E4E8EF] dark:border-[#3B82F6]/35 transition"
+            className="px-2.5 py-1 text-xs font-medium text-[#315B96] dark:text-[#60A5FA] bg-[#EAF1FB] dark:bg-[#163063] hover:bg-[#315B96] hover:text-white dark:hover:bg-[#2563EB] dark:hover:text-white rounded-lg border border-[#C8D3E2] dark:border-[#3B82F6]/35 transition"
             title={t('assessment.saveDraftAndClose', 'Save Draft & Exit')}
           >
             {t('assessment.saveDraftAndClose', 'Save Draft & Exit')}
@@ -1049,7 +1040,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
 
         {/* Header */}
         <div className="mb-4 pr-8">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] text-xs font-semibold mb-1.5 border border-[#E4E8EF] dark:border-[#3B82F6]/35">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] text-xs font-semibold mb-1.5 border border-[#C8D3E2] dark:border-[#3B82F6]/35">
             <Activity className="w-3.5 h-3.5" />
             <span>{t('assessment.day1Badge', 'Day 1 — Baseline Fitness Evaluation')}</span>
           </div>
@@ -1057,7 +1048,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
             {t('assessment.modalTitle', 'Baseline Fitness Evaluation')}
           </h2>
           <p className="text-xs sm:text-sm text-[#687386] dark:text-[#8FA2BE] mt-0.5">
-            {t('assessment.modalSubtitle', 'Standardized 60-second baseline benchmarks and accurate resistance/gym movement logging.')}
+            {language === 'en' ? '60-second baseline tests & strength history.' : 'Tes dasar 60 detik & riwayat beban.'}
           </p>
         </div>
 
@@ -1072,15 +1063,15 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
         {/* PATH SELECTION SCREEN */}
         {activeMode === 'select_path' && (
           <div className="space-y-4 my-auto py-2">
-            <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-              {t('assessment.pathTitle', 'Choose the baseline evaluation method that best matches your current fitness experience:')}
+            <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+              {language === 'en' ? 'Select evaluation track:' : 'Pilih metode evaluasi:'}
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3.5">
               {/* Path A: Manual Entry */}
               <button
                 onClick={() => setActiveMode('manual_entry')}
-                className="p-5 rounded-xl border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#152340] hover:border-[#315B96] dark:hover:border-[#3B82F6] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-left transition group flex flex-col justify-between"
+                className="p-5 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#152340] hover:border-[#315B96] dark:hover:border-[#3B82F6] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-left transition group flex flex-col justify-between"
               >
                 <div>
                   <div className="w-10 h-10 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
@@ -1090,7 +1081,9 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     {t('assessment.pathATitle', 'Track A: Log Existing Training Capacity')}
                   </h3>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                    {t('assessment.pathADesc', 'Input movements and numbers you already know (60s push-up, 60s max plank, squats, pull-ups, and gym resistance records) without re-testing from scratch.')}
+                    {language === 'en'
+                      ? 'Enter push-ups, plank, squats, pull-ups, and weights you already know.'
+                      : 'Isi angka push-up, plank, squat, pull-up, & beban yang sudah diketahui.'}
                   </p>
                 </div>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#315B96] dark:text-[#60A5FA]">
@@ -1120,7 +1113,9 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                    {t('assessment.pathBDesc', 'Follow standardized 60-second tests with active timers, clean form cueing, pain-stop safety triggers, and 1–5 flame difficulty ratings.')}
+                    {language === 'en'
+                      ? '60s guided tests with live timer, form cues, and difficulty ratings.'
+                      : 'Tes 60 detik terpandu dengan timer, panduan form, & rating kesulitan.'}
                   </p>
                 </div>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#315B96] dark:text-[#60A5FA]">
@@ -1130,10 +1125,12 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               </button>
             </div>
 
-            <div className="p-3 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-[#687386] dark:text-[#B0C0D8] flex items-start gap-2">
+            <div className="p-3 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] text-xs text-[#687386] dark:text-[#B0C0D8] flex items-start gap-2">
               <HelpCircle className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
               <span>
-                {t('assessment.pathNotice', 'Day 1 Assessment is not an everyday hypertrophy workout; it establishes your baseline to calculate realistic, safe starting loads.')}
+                {language === 'en'
+                  ? 'Baseline only — sets safe starting loads and reps.'
+                  : 'Asesmen awal untuk menetapkan beban & repetisi aman.'}
               </span>
             </div>
           </div>
@@ -1142,7 +1139,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
         {/* JALUR A: MANUAL ENTRY FORM */}
         {activeMode === 'manual_entry' && (
           <form onSubmit={handleManualSubmit} className="flex-1 overflow-y-auto space-y-5 pr-1">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="flex items-center justify-between pb-2 border-b border-[#C8D3E2] dark:border-[#243B61]">
               <span className="text-xs font-semibold text-[#315B96] dark:text-[#60A5FA]">
                 {t('assessment.manualFormTitle', 'Manual Fitness Capacity Entry (Track A)')}
               </span>
@@ -1156,7 +1153,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
             </div>
 
             <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-              {t('assessment.manualHint', 'Enter benchmarks you know. Leave fields empty if unmeasured (empty fields are not scored as zero or fabricated).')}
+              {language === 'en' ? 'Enter known values; leave blank if untested.' : 'Isi nilai yang diketahui; kosongkan jika belum pernah dites.'}
             </p>
 
             {/* Core Bodyweight Tests (Standardized 60s) */}
@@ -1182,7 +1179,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     placeholder={t('assessment.pushupPlaceholder', 'e.g. 15 (Leave blank if unsure)')}
                     value={manualPushUps}
                     onChange={(e) => setManualPushUps(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] tabular-nums"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] tabular-nums"
                   />
                 </div>
 
@@ -1197,7 +1194,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     </span>
                   </div>
                     <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mb-1.5">
-                      {t('assessment.plankHint', 'Max 60s standardized ceiling. Hold neutral torso on forearms.')}
+                      {language === 'en' ? 'Neutral torso on forearms (max 60s).' : 'Posisi netral bertumpu lengan bawah (maks. 60d).'}
                     </span>
                     <input
                       type="number"
@@ -1209,7 +1206,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                       className={`w-full px-3 py-2 bg-white dark:bg-[#081020] border rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none tabular-nums ${
                         plankValidationError
                           ? 'border-rose-500 focus:border-rose-600 bg-rose-50/20'
-                          : 'border-[#E4E8EF] dark:border-[#24385E] focus:border-[#315B96] dark:focus:border-[#3B82F6]'
+                          : 'border-[#C8D3E2] dark:border-[#2E4873] focus:border-[#315B96] dark:focus:border-[#3B82F6]'
                       }`}
                     />
                     {plankValidationError && (
@@ -1235,7 +1232,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                       placeholder={t('assessment.squatPlaceholder', 'e.g. 25')}
                       value={manualSquats}
                       onChange={(e) => setManualSquats(e.target.value)}
-                      className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] tabular-nums"
+                      className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] tabular-nums"
                     />
                   </div>
 
@@ -1246,7 +1243,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                         {t('assessment.pullupLabel', 'Strict Pull-ups in 60 Seconds')}
                       </label>
                       <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mb-1.5">
-                        {t('assessment.pullupHint', 'Full chin clearance above bar; controlled eccentric descent.')}
+                        {language === 'en' ? 'Full chin over bar, no swinging.' : 'Dagu melewati bar tanpa ayunan.'}
                       </span>
                       <input
                         type="number"
@@ -1255,11 +1252,11 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                         placeholder={t('assessment.pullupPlaceholder', 'e.g. 6')}
                         value={manualPullUps}
                         onChange={(e) => setManualPullUps(e.target.value)}
-                        className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] tabular-nums"
+                        className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6] tabular-nums"
                       />
                     </div>
                   ) : (
-                    <div className="p-3 bg-[#F5F7FA] dark:bg-[#081020] rounded-lg border border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-between text-xs text-[#687386] dark:text-[#8FA2BE]">
+                    <div className="p-3 bg-[#F5F7FA] dark:bg-[#081020] rounded-lg border border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between text-xs text-[#687386] dark:text-[#8FA2BE]">
                       <span>{t('assessment.pullupNoticeNoBar', 'Pull-up test hidden (no access to pull-up bar recorded).')}</span>
                     </div>
                   )}
@@ -1270,7 +1267,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               {renderResistanceExerciseSection(false)}
 
               {/* General Metadata */}
-              <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] grid sm:grid-cols-2 gap-3.5">
+              <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] grid sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-medium text-[#202938] dark:text-[#F8FAFC] mb-1">
                     {t('assessment.lastMeasured', 'Last Measured / Practiced:')}
@@ -1279,7 +1276,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     type="date"
                     value={manualLastMeasured}
                     onChange={(e) => setManualLastMeasured(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
 
@@ -1292,13 +1289,13 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     placeholder={language === 'en' ? 'e.g. Regular training for the past 2 months' : 'Contoh: Hasil latihan rutin 2 bulan terakhir'}
                     value={manualNotes}
                     onChange={(e) => setManualNotes(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
             </div>
 
             {/* Difficulty Flame Rating */}
-            <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
               <DifficultyFlameRating
                 value={manualDifficulty}
                 onChange={(rating) => setManualDifficulty(rating)}
@@ -1309,7 +1306,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMode('select_path')}
-                className="px-4 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] text-xs font-medium transition"
+                className="px-4 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] text-xs font-medium transition"
               >
                 {t('common.back', 'Back')}
               </button>
@@ -1327,7 +1324,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
         {activeMode === 'guided_test' && activeTest && (
           <div className="flex-1 overflow-y-auto space-y-4 pr-1">
             {/* Progress indicators */}
-            <div className="flex items-center justify-between text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] pb-2 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] pb-2 border-b border-[#C8D3E2] dark:border-[#243B61]">
               <span>
                 {t('assessment.testOf', `Test ${currentTestIndex + 1} of ${testItems.length}`, { current: currentTestIndex + 1, total: testItems.length })}
               </span>
@@ -1343,7 +1340,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
             </div>
 
             {/* Test Card Details */}
-            <div className="p-4 sm:p-5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] space-y-3">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
                   {activeTest.name}
@@ -1354,7 +1351,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               </div>
 
               {/* Form instructions cue */}
-              <div className="p-3 bg-white dark:bg-[#111D35] rounded-lg border border-[#E4E8EF] dark:border-[#223457] text-xs space-y-1">
+              <div className="p-3 bg-white dark:bg-[#111D35] rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] text-xs space-y-1">
                 <p className="font-semibold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
                   <span>{language === 'en' ? 'Form Guidance & Evaluation Standards:' : 'Petunjuk Posisi & Standar Penilaian:'}</span>
@@ -1366,7 +1363,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
 
               {/* Joint-safe alternative if applicable */}
               {activeTest.jointAlternative && (
-                <div className="p-2.5 rounded-lg bg-[#EAF1FB] dark:bg-[#163063]/60 border border-[#E4E8EF] dark:border-[#3B82F6]/30 text-xs text-[#315B96] dark:text-[#93C5FD] flex items-start gap-2">
+                <div className="p-2.5 rounded-lg bg-[#EAF1FB] dark:bg-[#163063]/60 border border-[#C8D3E2] dark:border-[#3B82F6]/30 text-xs text-[#315B96] dark:text-[#93C5FD] flex items-start gap-2">
                   <HelpCircle className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-semibold">{language === 'en' ? 'Joint-Friendly Option: ' : 'Opsi Ramah Sendi: '}</span>
@@ -1378,13 +1375,13 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               {/* INTERACTIVE COMPONENT PER TEST TYPE */}
               {activeTest.type === 'duration_timer' ? (
                 /* PLANK TEST: Stopwatch capped strictly at 60 seconds */
-                <div className="p-4 bg-white dark:bg-[#111D35] rounded-xl border border-[#E4E8EF] dark:border-[#223457] text-center space-y-3">
+                <div className="p-4 bg-white dark:bg-[#111D35] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] text-center space-y-3">
                   <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] block">
                     {language === 'en' ? 'Plank Duration Stopwatch (Max 60 Seconds)' : 'Penghitung Durasi Plank (Maksimal 60 Detik)'}
                   </span>
 
                   {/* Timer display */}
-                  <div className="inline-flex items-center justify-center p-3 px-6 rounded-2xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] tabular-nums">
+                  <div className="inline-flex items-center justify-center p-3 px-6 rounded-2xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] tabular-nums">
                     <Clock className="w-5 h-5 text-[#315B96] dark:text-[#60A5FA] mr-2" />
                     <span className="font-mono text-3xl font-extrabold text-[#202938] dark:text-[#F8FAFC]">
                       {timerSeconds}
@@ -1395,15 +1392,13 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                   </div>
 
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8] max-w-sm mx-auto">
-                    {language === 'en' ? (
-                      timerSeconds === 60
-                        ? 'Maximum 60-second target reached! Result recorded at 60s. Evaluate flame rating below.'
-                        : 'Stop timer when form starts breaking down. Record your actual duration.'
-                    ) : (
-                      timerSeconds === 60
-                        ? 'Target maksimal 60 detik tercapai! Hasil dicatat 60 detik. Evaluasi rating kesulitan api di bawah.'
-                        : 'Hentikan timer saat teknik mulai goyah. Catat durasi aktual Anda.'
-                    )}
+                    {language === 'en'
+                      ? timerSeconds === 60
+                        ? 'Max 60s reached. Rate effort below.'
+                        : 'Stop when form breaks down.'
+                      : timerSeconds === 60
+                        ? 'Target 60d tercapai. Isi rating di bawah.'
+                        : 'Hentikan jika teknik mulai goyah.'}
                   </p>
 
                   {/* Timer control buttons */}
@@ -1450,7 +1445,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                             setIsTimerRunning(false);
                             setTimerSeconds(0);
                           }}
-                          className="p-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52]"
+                          className="p-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52]"
                           title={language === 'en' ? 'Reset to 0' : 'Ulangi dari 0'}
                         >
                           <RotateCcw className="w-4 h-4" />
@@ -1471,21 +1466,21 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                         const val = Math.min(60, Math.max(0, parseInt(e.target.value, 10) || 0));
                         setTimerSeconds(val);
                       }}
-                      className="w-16 px-2 py-1 text-center bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-md font-mono text-xs font-bold text-[#202938] dark:text-[#F8FAFC]"
+                      className="w-16 px-2 py-1 text-center bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-md font-mono text-xs font-bold text-[#202938] dark:text-[#F8FAFC]"
                     />
                     <span>{language === 'en' ? 'seconds (max 60)' : 'detik (maks. 60)'}</span>
                   </div>
                 </div>
               ) : activeTest.type === 'reps_count' ? (
                 /* REPS TEST: Rep counter for 60s Clean Reps */
-                <div className="p-4 bg-white dark:bg-[#111D35] rounded-xl border border-[#E4E8EF] dark:border-[#223457] space-y-3">
+                <div className="p-4 bg-white dark:bg-[#111D35] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] space-y-3">
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="text-center sm:text-left">
                       <span className="text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] block">
                         {t('assessment.cleanReps', 'Clean Reps Achieved:')}
                       </span>
                       <span className="text-xs text-[#687386] dark:text-[#8FA2BE]">
-                        {language === 'en' ? 'Count only repetitions meeting movement standards within 60 seconds.' : 'Hitung hanya repetisi yang memenuhi instruksi posisi tubuh dalam batas 60 detik.'}
+                        {language === 'en' ? 'Count only strict reps in 60s.' : 'Hitung repetisi bersih dalam 60 detik.'}
                       </span>
                     </div>
 
@@ -1499,7 +1494,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                           setGuidedRepsStr(String(next));
                           setTimerSeconds(next);
                         }}
-                        className="w-8 h-8 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] font-bold text-base hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC]"
+                        className="w-8 h-8 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] font-bold text-base hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC]"
                       >
                         -
                       </button>
@@ -1513,7 +1508,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                           const parsed = parseInt(val, 10);
                           setTimerSeconds(isNaN(parsed) ? 0 : parsed);
                         }}
-                        className="w-20 px-2 py-1.5 text-center font-mono text-xl font-bold rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                        className="w-20 px-2 py-1.5 text-center font-mono text-xl font-bold rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                       />
                       <button
                         type="button"
@@ -1523,7 +1518,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                           setGuidedRepsStr(String(next));
                           setTimerSeconds(next);
                         }}
-                        className="w-8 h-8 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] font-bold text-base hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC]"
+                        className="w-8 h-8 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] font-bold text-base hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC]"
                       >
                         +
                       </button>
@@ -1587,7 +1582,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                 type="button"
                 disabled={currentTestIndex === 0}
                 onClick={() => setCurrentTestIndex((prev) => Math.max(0, prev - 1))}
-                className="px-3.5 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#687386] dark:text-[#B0C0D8] disabled:opacity-40 transition"
+                className="px-3.5 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#687386] dark:text-[#B0C0D8] disabled:opacity-40 transition"
               >
                 {language === 'en' ? 'Previous Test' : 'Tes Sebelumnya'}
               </button>
@@ -1625,7 +1620,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                 {t('assessment.summaryHeading', 'Day 1 Baseline Evaluation Summary')}
               </h3>
               <p className="text-xs text-[#687386] dark:text-[#8FA2BE]">
-                {t('assessment.summarySubtitle', 'This data will calibrate your training volume, loads, and starting progression tiers.')}
+                {language === 'en' ? 'Calibrates starting loads and volume.' : 'Menjadi acuan beban dan volume awal.'}
               </p>
             </div>
 
@@ -1642,7 +1637,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="p-3.5 rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] bg-[#F5F7FA] dark:bg-[#0B1426] flex items-center justify-between text-xs"
+                      className="p-3.5 rounded-xl border border-[#C8D3E2] dark:border-[#243B61] bg-[#F5F7FA] dark:bg-[#0B1426] flex items-center justify-between text-xs"
                     >
                       <div>
                         <span className="font-semibold text-[#202938] dark:text-[#F8FAFC] block">
@@ -1685,7 +1680,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
 
             {/* Resistance / Gym Records Summary (if any) */}
             {dumbbellRecords.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                 <span className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC] block font-athletic-heading">
                   {language === 'en' ? `Resistance Capacity History (${dumbbellRecords.length} Exercises):` : `Riwayat Kemampuan ${isFullGym ? 'Latihan Beban Gym' : 'Dumbbell'} (${dumbbellRecords.length} Gerakan):`}
                 </span>
@@ -1704,7 +1699,7 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
                     return (
                       <div
                         key={rec.id}
-                        className="p-3 rounded-lg bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] text-xs space-y-1 tabular-nums"
+                        className="p-3 rounded-lg bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-xs space-y-1 tabular-nums"
                       >
                         <div className="flex items-center gap-1.5">
                           <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${badgeClass}`}>
@@ -1728,14 +1723,14 @@ export const FitnessAssessmentModal: React.FC<FitnessAssessmentModalProps> = ({
               </div>
             )}
 
-            <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-between gap-3">
+            <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => {
                   setCurrentTestIndex(0);
                   setActiveMode('guided_test');
                 }}
-                className="px-4 py-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#B0C0D8] text-xs font-medium transition"
+                className="px-4 py-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#B0C0D8] text-xs font-medium transition"
               >
                 {t('common.reset', 'Re-test')}
               </button>

@@ -20,7 +20,7 @@ export const Footer: React.FC<FooterProps> = ({
     <footer
       className={
         className ||
-        'border-t border-[#E4E8EF] dark:border-[#1D2D4C] bg-white dark:bg-[#0B1426] text-[#687386] dark:text-[#B0C0D8] py-10 px-4 sm:px-6 lg:px-8 mt-16 transition-colors'
+        'border-t border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#0B1426] text-[#687386] dark:text-[#B0C0D8] py-10 px-4 sm:px-6 lg:px-8 mt-16 transition-colors'
       }
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -29,11 +29,11 @@ export const Footer: React.FC<FooterProps> = ({
             onClick={onGoToHome}
             className="flex items-center gap-2.5 justify-center md:justify-start group cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E40AF] to-[#2563EB] dark:from-[#3B82F6] dark:to-[#1D4ED8] flex items-center justify-center text-white shadow-xs font-display font-extrabold text-base tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E40AF] to-[#2563EB] dark:from-[#3B82F6] dark:to-[#1D4ED8] flex items-center justify-center text-white shadow-xs font-display font-extrabold italic text-base tracking-tight">
               <span>S</span>
             </div>
             <div className="flex flex-col text-left leading-none">
-              <span className="font-display font-extrabold text-xl tracking-tight text-[#111827] dark:text-[#F8FAFC]">
+              <span className="font-display font-extrabold italic uppercase text-xl tracking-tight text-[#111827] dark:text-[#F8FAFC]">
                 Start<span className="text-[#2563EB] dark:text-[#60A5FA]">Sehat</span>
               </span>
               <span className="text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] mt-0.5">
@@ -41,12 +41,6 @@ export const Footer: React.FC<FooterProps> = ({
               </span>
             </div>
           </button>
-          <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] max-w-md leading-relaxed">
-            {t(
-              'footer.description',
-              'Structured personal fitness coaching platform StartSehat. Clear direction, training that fits your capacity, and easy-to-follow steps to shape your body and build strength.'
-            )}
-          </p>
           <p className="text-xs sm:text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA]">
             {t('brand.tagline', 'Stop Guessing. Start Moving.')}
           </p>
@@ -68,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-6 pt-5 border-t border-[#E4E8EF] dark:border-[#1D2D4C] text-center text-xs text-[#8C9BAE] dark:text-[#8FA2BE]">
+      <div className="max-w-7xl mx-auto mt-6 pt-5 border-t border-[#C8D3E2] dark:border-[#243B61] text-center text-xs text-[#8C9BAE] dark:text-[#8FA2BE]">
         <p>
           © {new Date().getFullYear()} StartSehat. {t('footer.copyrightTag', 'Developed on consistency, clear direction, and joint safety.')}
         </p>

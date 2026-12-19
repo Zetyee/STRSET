@@ -64,9 +64,9 @@ export const StatusAuditModal: React.FC<StatusAuditModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] p-6 space-y-5 text-[#111827] dark:text-[#F8FAFC] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] p-6 space-y-5 text-[#111827] dark:text-[#F8FAFC] max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#E4E8EF] dark:border-[#223457]">
+        <div className="flex items-center justify-between pb-3 border-b border-[#C8D3E2] dark:border-[#2B436B]">
           <div className="flex items-center gap-2.5">
             <Shield className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
             <h3 className="text-lg font-bold font-display">
@@ -83,7 +83,7 @@ export const StatusAuditModal: React.FC<StatusAuditModalProps> = ({
           </button>
         </div>
 
-        <div className="divide-y divide-[#E4E8EF] dark:divide-[#223457] text-sm">
+        <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61] text-sm">
           {/* Equipment */}
           <div className="pb-4 space-y-2">
             <div className="flex items-center justify-between">
@@ -214,7 +214,7 @@ export const StatusAuditModal: React.FC<StatusAuditModalProps> = ({
               onClose();
               onOpenDiagnostic();
             }}
-            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <Activity className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
             <span>{isEn ? 'Diagnostic Inspection' : 'Inspeksi Diagnostik'}</span>
@@ -271,9 +271,9 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] p-6 space-y-5 text-[#111827] dark:text-[#F8FAFC] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] p-6 space-y-5 text-[#111827] dark:text-[#F8FAFC] max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#E4E8EF] dark:border-[#223457]">
+        <div className="flex items-center justify-between pb-3 border-b border-[#C8D3E2] dark:border-[#2B436B]">
           <div className="flex items-center gap-2.5">
             <Scale className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
             <h3 className="text-lg font-bold font-display">
@@ -291,7 +291,7 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
         </div>
 
         {/* Core Anthropometrics (Flat Hairline Grid) */}
-        <div className="grid grid-cols-2 divide-x divide-[#E4E8EF] dark:divide-[#223457] border-y border-[#E4E8EF] dark:border-[#223457] py-3.5 tabular-nums">
+        <div className="grid grid-cols-2 divide-x divide-[#D2DCE9] dark:divide-[#243B61] border-y border-[#C8D3E2] dark:border-[#2B436B] py-3.5 tabular-nums">
           <div className="pr-4">
             <span className="text-xs text-[#64748B] dark:text-[#B0C0D8] block">
               {isEn ? 'BMI Status' : 'Status BMI'}
@@ -351,11 +351,11 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
             <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
               {isPremiumPaused
                 ? isEn
-                  ? 'Premium access is temporarily paused while your 30-day active countdown keeps running. Re-enable the toggle in Profile → Data & Capabilities to unlock metabolic targets.'
-                  : 'Akses Premium dinonaktifkan sementara (countdown masa aktif tetap berjalan). Nyalakan kembali tombol akses di Profil → Data & Kemampuan.'
+                  ? 'Premium is paused. Re-enable it in Profile → Data & Capabilities.'
+                  : 'Premium dijeda. Aktifkan kembali di Profil → Data & Kemampuan.'
                 : isEn
-                ? 'Upgrade to StartSehat Premium to unlock metabolic rate calculations and personalized daily calorie & macronutrient targets.'
-                : 'Tingkatkan ke StartSehat Premium untuk membuka kalkulasi BMR/TDEE dan target kalori serta makronutrien harian terverifikasi.'}
+                ? 'Unlock BMR, TDEE, and daily macro targets with Premium.'
+                : 'Buka kalkulasi BMR, TDEE, dan target makronutrien dengan Premium.'}
             </p>
             <button
               type="button"
@@ -391,7 +391,7 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 divide-x divide-[#E4E8EF] dark:divide-[#223457] pb-4 border-b border-[#E4E8EF] dark:border-[#223457] tabular-nums">
+            <div className="grid grid-cols-2 divide-x divide-[#D2DCE9] dark:divide-[#243B61] pb-4 border-b border-[#C8D3E2] dark:border-[#2B436B] tabular-nums">
               <div className="pr-4">
                 <span className="text-xs text-[#64748B] dark:text-[#B0C0D8] block">BMR</span>
                 <span className="text-xl font-bold block mt-1">
@@ -428,7 +428,7 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 divide-x divide-[#E4E8EF] dark:divide-[#223457] text-center tabular-nums py-2">
+              <div className="grid grid-cols-3 divide-x divide-[#D2DCE9] dark:divide-[#243B61] text-center tabular-nums py-2">
                 <div>
                   <span className="text-xs text-[#2563EB] dark:text-[#60A5FA] block">Protein</span>
                   <span className="text-base font-bold">{macroTargets.proteinGrams}g</span>
@@ -451,7 +451,7 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
               </div>
 
               {aiGoalRecommendation && (
-                <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#223457] text-xs space-y-1">
+                <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#2B436B] text-xs space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[#64748B] dark:text-[#B0C0D8]">
                       {isEn ? 'Active Goal:' : 'Goal Aktif:'}{' '}
@@ -479,7 +479,7 @@ export const BiometricProfileModal: React.FC<BiometricProfileModalProps> = ({
                 </div>
               )}
 
-              <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#223457] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#2B436B] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-[#64748B] dark:text-[#B0C0D8]">
                   {isEn ? 'Country of Origin:' : 'Negara Asal Kuliner:'}{' '}
                   <strong className="text-[#111827] dark:text-[#F8FAFC]">

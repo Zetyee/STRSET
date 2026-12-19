@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   getExerciseVisual,
   ExerciseVisualItem,
   ExerciseVisualLookupInput,
 } from '../data/exerciseVisualRegistry';
 import { getExerciseImageFromRegistry } from '../data/exerciseImageRegistry';
-import { Target, Shield, Clock, Info, Activity, ImageIcon } from 'lucide-react';
+import { BookOpen, ImageIcon } from 'lucide-react';
+import { ExerciseGuideModal } from './ExerciseGuideModal';
 
 export interface ExerciseVisualMediaProps {
   exercise?: ExerciseVisualLookupInput | null;
@@ -35,7 +36,7 @@ export const ExerciseVisualMedia: React.FC<ExerciseVisualMediaProps> = ({
     return (
       <div
         data-testid="exercise-illustration-placeholder"
-        className={`rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#24385E] bg-[#F8FAFC] dark:bg-[#0B1426] ${className}`}
+        className={`rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#2E4873] bg-[#F8FAFC] dark:bg-[#0B1426] ${className}`}
       >
         <div
           className={`${
@@ -62,12 +63,12 @@ export const ExerciseVisualMedia: React.FC<ExerciseVisualMediaProps> = ({
     <div
       data-testid="exercise-visual-media"
       data-exercise-image-url={media.imageUrl}
-      className={`rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white shadow-xs ${className}`}
+      className={`rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white shadow-xs ${className}`}
     >
-      <div className="px-3 py-2 rounded-t-xl border-b border-[#E4E8EF] bg-[#F8FAFC] flex items-center justify-between gap-2 text-xs">
+      <div className="px-3 py-2 rounded-t-xl border-b border-[#C8D3E2] bg-[#F8FAFC] flex items-center justify-between gap-2 text-xs">
         <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="font-semibold text-[#2563EB] truncate">
-            Ilustrasi Gerakan · {media.captionTitle}
+            {media.captionTitle}
           </span>
           {!isCompact && (
             <span className="text-xs font-medium text-[#64748B] truncate">
@@ -97,6 +98,7 @@ export interface ExerciseIllustrationProps {
     coachingCue?: string;
     rirTarget?: string;
     intensityNote?: string;
+    progressiveOverloadSuggestion?: string;
     lowImpactAlternative?: string;
     workingWeightKg?: number;
     sets?: number;
@@ -112,24 +114,22 @@ export interface ExerciseIllustrationProps {
   forcedStep?: 1 | 2;
   className?: string;
   onGenderChange?: (gender: 'male' | 'female' | 'neutral') => void;
+  onOpenGuide?: () => void;
 }
 
 /**
- * ExerciseInformationPanel
- * Displays the verified visual asset (when configured for the exercise) at the top
- * above the biomechanical execution briefing panel.
+ * Minimalist Exercise Visual Panel:
+ * Displays clean movement illustration + target muscle/equipment summary
+ * and a "Lihat Panduan" action that reveals full biomechanical form instructions.
  */
 export const ExerciseIllustration: React.FC<ExerciseIllustrationProps> = ({
   exercise,
   mode = 'interactive',
   className = '',
+  onOpenGuide,
 }) => {
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const visualData: ExerciseVisualItem = getExerciseVisual(exercise);
-
-  const patternLabel =
-    exercise.movementPattern
-      ? exercise.movementPattern.replace(/_/g, ' ').toUpperCase()
-      : visualData.poseFamily.replace(/_/g, ' ').toUpperCase();
 
   const muscleList = exercise.targetMuscle
     ? exercise.targetMuscle
@@ -140,127 +140,84 @@ export const ExerciseIllustration: React.FC<ExerciseIllustrationProps> = ({
 
   const equipmentDisplay = exercise.equipment || visualData.equipment;
 
+  const handleOpenGuide = () => {
+    if (onOpenGuide) {
+      onOpenGuide();
+      return;
+    }
+    setIsGuideOpen(true);
+  };
+
   if (mode === 'compact') {
     return (
       <div
-        className={`p-3 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] text-xs space-y-2 ${className}`}
+        className={`p-3 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] text-xs space-y-2 ${className}`}
       >
         <ExerciseVisualMedia exercise={exercise} variant="compact" />
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-[#315B96] dark:text-[#60A5FA]">
-            {patternLabel}
-          </span>
-          <span className="text-[#687386] dark:text-[#8FA2BE]">
-            Alat: {equipmentDisplay}
-          </span>
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="min-w-0">
+            <p className="text-[#202938] dark:text-[#F8FAFC] font-semibold text-xs truncate">
+              {exercise.name || visualData.exerciseName}
+            </p>
+            <p className="text-xs text-[#64748B] dark:text-[#8FA2BE] truncate">
+              {muscleList.slice(0, 2).join(' · ')} · {equipmentDisplay}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="lihat-panduan-btn"
+            onClick={handleOpenGuide}
+            className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] text-xs font-semibold hover:bg-[#DBEAFE] dark:hover:bg-[#1D3E7E] transition flex items-center gap-1 shrink-0 cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span>Lihat Panduan</span>
+          </button>
         </div>
-        <p className="text-[#202938] dark:text-[#F8FAFC] font-semibold text-xs truncate">
-          {exercise.name || visualData.exerciseName}
-        </p>
-        <p className="text-xs text-[#315B96] dark:text-[#60A5FA] font-medium truncate">
-          {muscleList.slice(0, 3).join(' · ')}
-        </p>
+
+        {!onOpenGuide && (
+          <ExerciseGuideModal
+            isOpen={isGuideOpen}
+            onClose={() => setIsGuideOpen(false)}
+            exercise={exercise}
+          />
+        )}
       </div>
     );
   }
 
   return (
     <div
-      className={`rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] p-4 text-xs space-y-3.5 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04),0_12px_28px_-12px_rgba(2,6,23,0.75)] transition-colors ${className}`}
+      className={`rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] p-3.5 sm:p-4 text-xs space-y-3 shadow-xs transition-colors ${className}`}
     >
-      {/* Dedicated Visual Illustration at the top before execution instructions */}
       <ExerciseVisualMedia exercise={exercise} variant="standard" />
 
-      {/* Header Info: Pattern & Target Focus */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E8EF] dark:border-[#1E2F50] pb-2.5">
-        <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA]">
-            <Activity className="w-4 h-4" />
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+        <div className="min-w-0 text-xs text-[#64748B] dark:text-[#8FA2BE] font-medium">
+          <span className="text-[#111827] dark:text-[#F8FAFC] font-semibold">
+            {muscleList.slice(0, 2).join(' · ')}
           </span>
-          <div>
-            <span className="text-xs font-medium text-[#687386] dark:text-[#8FA2BE] block">
-              Pola Gerak Biomekanik
-            </span>
-            <span className="font-semibold text-xs text-[#202938] dark:text-[#F8FAFC]">
-              {patternLabel} · {visualData.exerciseName}
-            </span>
-          </div>
+          <span className="mx-1.5" aria-hidden="true">·</span>
+          <span>{equipmentDisplay}</span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs font-medium text-[#687386] dark:text-[#8FA2BE]">
-          <Clock className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
-          <span>Alat: {equipmentDisplay}</span>
-        </div>
+        <button
+          type="button"
+          data-testid="lihat-panduan-btn"
+          onClick={handleOpenGuide}
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] border border-[#BFDBFE] dark:border-[#3B82F6]/35 hover:bg-[#DBEAFE] dark:hover:bg-[#1D3E7E] text-[#2563EB] dark:text-[#60A5FA] text-xs font-semibold transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+        >
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>Lihat Panduan</span>
+        </button>
       </div>
 
-      {/* Target Muscle Groups & Focus (Single Hairline Container) */}
-      <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-xs">
-        <div className="p-3 space-y-1">
-          <span className="text-xs font-semibold text-[#315B96] dark:text-[#60A5FA] flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5" />
-            <span>Target Otot Primer</span>
-          </span>
-          <p className="text-xs font-medium text-[#202938] dark:text-[#F8FAFC]">
-            {muscleList.join(' · ')}
-          </p>
-        </div>
-
-        <div className="p-3 space-y-1">
-          <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] flex items-center gap-1.5">
-            <Shield className="w-3.5 h-3.5" />
-            <span>Fokus & Tempo</span>
-          </span>
-          <p className="text-xs font-medium text-[#202938] dark:text-[#F8FAFC] capitalize tabular-nums">
-            {visualData.primaryMuscleFocus.replace(/_/g, ' ')} · Tempo 2-1-2
-          </p>
-        </div>
-      </div>
-
-      {/* Two-Phase Technique Breakdown (Clean Hairline Divided Container) */}
-      <div className="rounded-xl bg-white dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-xs">
-        {/* Phase 1: Setup & Starting Position */}
-        <div className="p-3.5 space-y-1.5">
-          <div className="flex items-center gap-2 font-semibold text-[#202938] dark:text-[#F8FAFC]">
-            <span className="w-5 h-5 rounded-full bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center text-xs font-bold tabular-nums shrink-0">
-              1
-            </span>
-            <span className="text-xs">{visualData.step1.stepName}</span>
-          </div>
-          <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-            {visualData.step1.bodyStance}
-          </p>
-          <div className="text-xs text-[#315B96] dark:text-[#60A5FA] font-medium pt-0.5">
-            Kuncian: {visualData.step1.jointAlignment}
-          </div>
-        </div>
-
-        {/* Phase 2: Peak Contraction & Movement Path */}
-        <div className="p-3.5 space-y-1.5">
-          <div className="flex items-center gap-2 font-semibold text-[#202938] dark:text-[#F8FAFC]">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-bold tabular-nums shrink-0">
-              2
-            </span>
-            <span className="text-xs">{visualData.step2.stepName}</span>
-          </div>
-          <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-            {visualData.step2.coachingCue}
-          </p>
-          <div className="text-xs text-emerald-700 dark:text-emerald-400 font-medium pt-0.5">
-            Kontraksi: {visualData.step2.jointAlignment}
-          </div>
-        </div>
-      </div>
-
-      {/* Biomechanical note */}
-      <div className="flex items-center justify-between gap-2 text-xs text-[#687386] dark:text-[#8FA2BE] pt-1 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
-        <div className="flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA] shrink-0" />
-          <span>Fokus pada kualitas kontraksi, rentang gerak penuh (ROM), dan tempo teratur.</span>
-        </div>
-        <span className="text-xs text-[#2563EB] dark:text-[#60A5FA] font-medium shrink-0">
-          StartSehat
-        </span>
-      </div>
+      {!onOpenGuide && (
+        <ExerciseGuideModal
+          isOpen={isGuideOpen}
+          onClose={() => setIsGuideOpen(false)}
+          exercise={exercise}
+        />
+      )}
     </div>
   );
 };

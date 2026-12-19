@@ -977,7 +977,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-      <div className="w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 sm:p-10 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_18px_38px_-14px_rgba(2,6,23,0.85)] relative transition-colors">
+      <div className="w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 sm:p-10 shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_18px_38px_-14px_rgba(2,6,23,0.85)] relative transition-colors">
         {/* Progress Bar (for Steps 1 to 6) */}
         {currentStep <= 6 && (
           <div className="mb-8">
@@ -1003,14 +1003,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         {currentStep === 1 && (
           <div className="space-y-6">
             <div>
-              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/35 text-xs font-semibold rounded-md mb-2">
+              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/35 text-xs font-semibold rounded-md mb-2">
                 {t('onboarding.step1GoalBadge', 'Langkah 1: Fokus Membangun Massa Otot')}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
                 {t('onboarding.step1GoalTitle', 'Membangun Massa Otot (Muscle Growth & Hypertrophy)')}
               </h2>
               <p className="text-sm text-[#687386] dark:text-[#B0C0D8] mt-1">
-                {t('onboarding.step1GoalSubtitle', 'Konsultasi & audit personalisasi StartSehat secara khusus mengkalibrasi progressive overload, split sesi mingguan, dan strategi hipertrofi Anda.')}
+                {language === 'en' ? 'Personalize progressive overload, split, and nutrition.' : 'Personalisasi beban latihan, split, dan target nutrisi.'}
               </p>
             </div>
 
@@ -1023,10 +1023,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   </div>
                   <div>
                     <span className="font-bold text-base sm:text-lg text-[#202938] dark:text-[#F8FAFC] block">
-                      {t('onboarding.step1FocusSelected', 'Fokus Terpilih: Membangun Massa Otot (Muscle Growth & Hypertrophy)')}
+                      {language === 'en' ? 'Muscle Growth & Hypertrophy' : 'Membangun Massa Otot'}
                     </span>
                     <span className="text-xs text-[#315B96] dark:text-[#60A5FA] font-semibold">
-                      {language === 'en' ? 'Hypertrophy & Strength Stimulus' : 'Stimulus Hipertrofi & Kekuatan Terstruktur'}
+                      {language === 'en' ? 'Structured Hypertrophy' : 'Program Hipertrofi Terstruktur'}
                     </span>
                   </div>
                 </div>
@@ -1035,48 +1035,44 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#CBD5E1] leading-relaxed">
-                {t('onboarding.step1FocusDesc', 'Pendekatan ilmiah terstruktur untuk memicu sintesis protein otot, membentuk massa otot tanpa lemak (lean mass), dan meningkatkan kekuatan fungsional dengan proteksi biomekanika sendi.')}
-              </p>
-
               {/* 3 Pillars (Clean Hairline Columns) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#315B96]/20 dark:border-[#3B82F6]/25">
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                     <CheckCircle className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
-                    <span>{language === 'en' ? 'Verified Equipment' : 'Alat Nyata'}</span>
+                    <span>{language === 'en' ? 'Real Equipment' : 'Alat Nyata'}</span>
                   </div>
-                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                    {t('onboarding.step1Pillar1', 'Presisi Peralatan Nyata (Beban Tubuh, Dumbbell, atau Gym Lengkap)')}
+                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                    {language === 'en' ? 'Bodyweight, dumbbell, or gym.' : 'Beban tubuh, dumbbell, atau gym.'}
                   </p>
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                     <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>{language === 'en' ? 'Joint Safeguards' : 'Proteksi Sendi'}</span>
+                    <span>{language === 'en' ? 'Joint Protection' : 'Proteksi Sendi'}</span>
                   </div>
-                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                    {t('onboarding.step1Pillar2', 'Proteksi Sendi & Biomekanika Tanpa Risiko Cedera')}
+                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                    {language === 'en' ? 'Safe movement alternatives.' : 'Variasi aman sesuai kondisi sendi.'}
                   </p>
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{language === 'en' ? 'AI Strategy Match' : 'Strategi AI'}</span>
+                    <span>{language === 'en' ? 'AI Strategy' : 'Strategi AI'}</span>
                   </div>
-                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                    {t('onboarding.step1Pillar3', 'Kalibrasi Strategi AI (Bulking, Lean Gain, atau Body Recomposition)')}
+                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                    {language === 'en' ? 'Bulking, Lean Gain, or Recomp.' : 'Bulking, Lean Gain, atau Recomp.'}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="p-3.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] flex items-start gap-2.5 text-xs text-[#687386] dark:text-[#B0C0D8]">
-              <Info className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
+            <div className="p-3 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] flex items-center gap-2 text-xs text-[#687386] dark:text-[#B0C0D8]">
+              <Info className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0" />
               <span>
-                {t('onboarding.step1Notice', 'Seluruh 5 langkah konsultasi berikutnya akan digunakan untuk menentukan strategi pertumbuhan otot (Bulking, Lean Gain, atau Body Recomposition) dan split latihan yang paling optimal.')}
+                {language === 'en' ? '5 quick steps to match your workout & nutrition plan.' : '5 langkah singkat untuk menyusun jadwal & target nutrisi.'}
               </span>
             </div>
           </div>
@@ -1086,7 +1082,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         {currentStep === 2 && (
           <div className="space-y-6">
             <div>
-              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/35 text-xs font-semibold rounded-md mb-2">
+              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/35 text-xs font-semibold rounded-md mb-2">
                 {t('onboarding.step2LevelBadge', 'Step 2: Experience Level')}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
@@ -1126,7 +1122,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     className={`w-full p-4 rounded-xl text-left border transition-all flex items-start justify-between ${
                       isSelected
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm'
-                        : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/40 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                        : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/40 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                     }`}
                   >
                     <div className="space-y-1">
@@ -1145,7 +1141,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
 
             {/* Sub-section: Lama Pengalaman Nyata & Konsistensi 4-8 Minggu Terakhir */}
-            <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+            <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-4">
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] block">
                   {t('onboarding.trainingExpTitle', 'Previous Training Background:')}
@@ -1164,7 +1160,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`p-3 rounded-lg border text-left transition ${
                         trainingExperience === exp.id
                           ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#315B96] dark:text-[#60A5FA] font-semibold'
-                          : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#E2EAF6] dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#E2EAF6] dark:hover:bg-[#152340]'
                       }`}
                     >
                       <span className="block">{exp.label}</span>
@@ -1190,7 +1186,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`p-3 rounded-lg border text-left transition ${
                         recentConsistency === con.id
                           ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#315B96] dark:text-[#60A5FA] font-semibold'
-                          : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#E2EAF6] dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#E2EAF6] dark:hover:bg-[#152340]'
                       }`}
                     >
                       <span className="block leading-tight">{con.label}</span>
@@ -1199,8 +1195,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-[#687386] dark:text-[#B0C0D8]">
-                <strong>{language === 'en' ? 'Independent Evaluation Principle:' : 'Prinsip Penilaian Independen:'}</strong> {language === 'en' ? 'Years of general experience do not automatically make every movement advanced. Push-ups, pull-ups, squats, and dumbbell loads are assessed separately based on verified baselines.' : 'Pengalaman bertahun-tahun tidak otomatis membuat seluruh gerakan diset ke tingkat lanjutan. Kemampuan push-up, pull-up, squat, dan beban dumbbell dinilai secara terpisah berdasarkan hasil aktual dan riwayat terverifikasi.'}
+              <div className="p-3 rounded-lg bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-xs text-[#687386] dark:text-[#B0C0D8]">
+                {language === 'en'
+                  ? 'Each movement benchmark (push-ups, pull-ups, weights) is scored separately.'
+                  : 'Setiap gerakan (push-up, pull-up, beban) dinilai terpisah sesuai hasil aktual.'}
               </div>
             </div>
           </div>
@@ -1210,14 +1208,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         {currentStep === 3 && (
           <div className="space-y-6">
             <div>
-              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
+              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
                 {t('onboarding.step3Badge', 'Step 3: Real Equipment')}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
                 {t('onboarding.step3Title', 'What equipment do you actually have access to?')}
               </h2>
               <p className="text-sm text-[#687386] dark:text-[#B0C0D8] mt-1">
-                {t('onboarding.step3Subtitle', 'StartSehat enforces strict verification: exercises requiring tools are only recommended if verified present.')}
+                {language === 'en' ? 'Exercises strictly match the tools you verify.' : 'Latihan disesuaikan 100% dengan alat yang tersedia.'}
               </p>
             </div>
 
@@ -1250,7 +1248,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     className={`p-4 rounded-xl text-left border transition-all flex flex-col justify-between ${
                       isSelected
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm dark:shadow-[0_4px_16px_-4px_rgba(37,99,235,0.3)]'
-                        : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                        : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                     }`}
                   >
                     <div>
@@ -1275,18 +1273,18 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
             {/* Granular Verified Equipment Checklist */}
             {mainEquipmentChoice === 'bodyweight_only' && (
-              <div className="p-5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+              <div className="p-5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] space-y-3">
                 <div>
                   <h4 className="text-xs font-bold text-[#202938] dark:text-[#F8FAFC] uppercase tracking-wide">
                     {t('onboarding.checklistTitle', 'VERIFY THE EQUIPMENT YOU ACTUALLY OWN (CHECKLIST):')}
                   </h4>
                   <p className="text-xs text-[#687386] dark:text-[#8FA2BE] mt-0.5">
-                    {t('onboarding.checklistSubtitle', 'Only check tools that are genuinely ready and safe to use. Never check unverified household furniture.')}
+                    {language === 'en' ? 'Check only equipment ready to use.' : 'Centang hanya alat yang benar-benar tersedia.'}
                   </p>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
                     <input
                       type="checkbox"
                       checked={hasDumbbells}
@@ -1298,7 +1296,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
                     <input
                       type="checkbox"
                       checked={hasBench}
@@ -1310,7 +1308,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
                     <input
                       type="checkbox"
                       checked={hasPullUpBarAccess}
@@ -1322,7 +1320,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
                     <input
                       type="checkbox"
                       checked={hasResistanceBands}
@@ -1334,7 +1332,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
                     <input
                       type="checkbox"
                       checked={hasMat}
@@ -1346,7 +1344,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] cursor-pointer hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50">
                     <input
                       type="checkbox"
                       checked={hasBarbell}
@@ -1377,7 +1375,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </div>
 
                     {/* 2. PILIH JENIS DUMBBELL */}
-                    <div className="space-y-2 pt-1 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                    <div className="space-y-2 pt-1 border-t border-[#C8D3E2] dark:border-[#243B61]">
                       <label className="block text-xs font-bold text-[#202938] dark:text-[#F8FAFC]">
                         {t('onboarding.dbTypeQuestion', 'Jenis dumbbell apa yang Anda miliki?')}
                       </label>
@@ -1391,7 +1389,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
                             dumbbellType === 'fixed'
                               ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-xs'
-                              : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#687386] dark:text-[#8FA2BE] hover:bg-white dark:hover:bg-[#152340]'
+                              : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#687386] dark:text-[#8FA2BE] hover:bg-white dark:hover:bg-[#152340]'
                           }`}
                         >
                           <div>
@@ -1418,7 +1416,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={`p-3 rounded-xl border text-left transition flex flex-col justify-between ${
                             dumbbellType === 'adjustable'
                               ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-xs'
-                              : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#687386] dark:text-[#8FA2BE] hover:bg-white dark:hover:bg-[#152340]'
+                              : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#687386] dark:text-[#8FA2BE] hover:bg-white dark:hover:bg-[#152340]'
                           }`}
                         >
                           <div>
@@ -1440,7 +1438,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
                     {/* 3. INPUT FIXED / NON-ADJUSTABLE */}
                     {dumbbellType === 'fixed' && (
-                      <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                      <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                         <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[#202938] dark:text-[#F8FAFC]">
                           <input
                             type="checkbox"
@@ -1469,7 +1467,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                   setDumbbellValidationError(null);
                                 }}
                                 placeholder={language === 'en' ? 'Weight in kg' : 'Berat dumbbell (kg)'}
-                                className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                                className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                               />
                               <span className="absolute right-3 top-2 text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                                 kg
@@ -1503,7 +1501,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                       setDumbbellValidationError(null);
                                     }}
                                     placeholder="10"
-                                    className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                                    className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                                   />
                                   <span className="absolute right-3 top-2 text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                                     kg
@@ -1526,7 +1524,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                       setDumbbellValidationError(null);
                                     }}
                                     placeholder="10"
-                                    className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                                    className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                                   />
                                   <span className="absolute right-3 top-2 text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                                     kg
@@ -1544,7 +1542,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
                     {/* 4. INPUT ADJUSTABLE */}
                     {dumbbellType === 'adjustable' && (
-                      <div className="space-y-3 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                      <div className="space-y-3 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] mb-1">
@@ -1561,7 +1559,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                   setDumbbellValidationError(null);
                                 }}
                                 placeholder={language === 'en' ? 'e.g. 2' : 'Contoh: 2'}
-                                className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                                className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                               />
                               <span className="absolute right-3 top-2 text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                                 kg
@@ -1584,7 +1582,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                   setDumbbellValidationError(null);
                                 }}
                                 placeholder={language === 'en' ? 'e.g. 20' : 'Contoh: 20'}
-                                className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                                className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                               />
                               <span className="absolute right-3 top-2 text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                                 kg
@@ -1616,7 +1614,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 setDumbbellValidationError(null);
                               }}
                               placeholder={language === 'en' ? 'e.g. 1, 2, or 2.5 kg' : 'Misal: 1, 2, atau 2.5 kg'}
-                              className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                              className="w-full px-3 py-2 pr-10 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                             />
                             <span className="absolute right-3 top-2 text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                               kg
@@ -1640,12 +1638,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 )}
 
                 {/* Anti-furniture safety guarantee */}
-                <div className="p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                  {language === 'en' ? (
-                    <><strong>StartSehat Safety Principle:</strong> We never substitute missing equipment with unverified chairs, tables, or door frames. If equipment is unavailable, exercises are replaced with official floor/mat variations.</>
-                  ) : (
-                    <><strong>Prinsip Keamanan StartSehat:</strong> Kami tidak pernah mengganti alat yang belum Anda centang dengan kursi, meja, atau kusen pintu rumah yang tidak terverifikasi. Jika alat tidak tersedia, gerakan akan diganti dengan variasi lantai/matras berstandar resmi.</>
-                  )}
+                <div className="p-3 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] text-xs text-[#687386] dark:text-[#B0C0D8]">
+                  {language === 'en'
+                    ? 'Missing gear is replaced with safe floor variations—never household furniture.'
+                    : 'Alat yang tidak tersedia diganti variasi lantai aman—tanpa memakai perabot rumah.'}
                 </div>
               </div>
             )}
@@ -1656,7 +1652,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         {currentStep === 4 && (
           <div className="space-y-6">
             <div>
-              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
+              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
                 {t('onboarding.step4Badge', 'Step 4: Time Commitment')}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
@@ -1681,7 +1677,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     className={`py-3 px-2 rounded-xl border text-center transition font-display ${
                       daysPerWeek === days
                         ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white font-bold border-[#315B96] dark:border-[#3B82F6] shadow-sm'
-                        : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                        : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                     }`}
                   >
                     <span className="text-sm font-semibold tabular-nums block">{days} {t('common.days', 'Days')}</span>
@@ -1725,7 +1721,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`w-full p-3.5 rounded-xl border text-left transition flex items-center justify-between ${
                         isSelected
                           ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm'
-                          : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                       }`}
                     >
                       <div>
@@ -1740,7 +1736,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
 
             {/* 3. Tingkat Aktivitas Harian di Luar Latihan */}
-            <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61]">
               <label className="block text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] mb-2 flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA]" />
                 <span>{language === "en" ? "Daily Lifestyle Activity Level (Outside Workouts)" : "Tingkat Aktivitas Harian di Luar Latihan (Gaya Hidup & NEAT)"}</span>
@@ -1762,7 +1758,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`p-3.5 rounded-xl border text-left transition flex items-start justify-between ${
                         isSel
                           ? "bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm ring-1 ring-[#315B96] dark:ring-[#3B82F6]"
-                          : "bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]"
+                          : "bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]"
                       }`}
                     >
                       <div className="space-y-1 pr-2">
@@ -1789,7 +1785,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         {currentStep === 5 && (
           <div className="space-y-6">
             <div>
-              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
+              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
                 {t('onboarding.step5Badge', 'Step 5: Joint Safety & Limitations')}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
@@ -1812,7 +1808,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 className={`w-full p-4 rounded-xl text-left border transition-all flex items-start justify-between ${
                   hasNoComplaints && complaints.length === 0
                     ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm'
-                    : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                    : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                 }`}
               >
                 <div>
@@ -1840,7 +1836,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 className={`w-full p-4 rounded-xl text-left border transition-all flex items-start justify-between ${
                   !hasNoComplaints || complaints.length > 0
                     ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm'
-                    : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                    : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                 }`}
               >
                 <div>
@@ -1885,7 +1881,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         return (
                           <div
                             key={idx}
-                            className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-between gap-3 text-xs"
+                            className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between gap-3 text-xs"
                           >
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
@@ -1962,7 +1958,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                               className={`p-2.5 rounded-lg border text-left transition ${
                                 isSelected
                                   ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white font-semibold border-[#315B96] dark:border-[#3B82F6]'
-                                  : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#223457] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
+                                  : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
                               }`}
                             >
                               <span className="block truncate font-medium text-xs">{t('complaint.loc.' + item.id, item.label)}</span>
@@ -1982,7 +1978,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           value={draftCustomLocation}
                           onChange={(e) => setDraftCustomLocation(e.target.value)}
                           placeholder={language === 'en' ? 'e.g. Tailbone, right shoulder blade, calf muscle' : 'Misal: Tulang ekor, belikat kanan, otot betis'}
-                          className="w-full px-3 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                          className="w-full px-3 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                         />
                       </div>
                     )}
@@ -1996,7 +1992,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         <select
                           value={draftSide}
                           onChange={(e) => setDraftSide(e.target.value as BodySide)}
-                          className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                         >
                           <option value="kedua_sisi">{t('onboarding.bothSides', 'Both Sides')}</option>
                           <option value="kiri">{t('onboarding.leftSideOnly', 'Left Side Only')}</option>
@@ -2012,7 +2008,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         <select
                           value={draftSeverity}
                           onChange={(e) => setDraftSeverity(e.target.value as ComplaintSeverity)}
-                          className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                         >
                           <option value="ringan">{t('onboarding.severityMildOption', 'Mild (Occasional discomfort)')}</option>
                           <option value="sedang">{t('onboarding.severityModerateOption', 'Moderate (Felt under load or specific angles)')}</option>
@@ -2027,7 +2023,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         <select
                           value={draftType}
                           onChange={(e) => setDraftType(e.target.value as ComplaintType)}
-                          className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC]"
                         >
                           <option value="nyeri">{t('onboarding.typePainOption', 'Pain Under Load')}</option>
                           <option value="kaku_terbatas">{t('onboarding.typeStiffOption', 'Stiffness & Limited Range of Motion')}</option>
@@ -2047,7 +2043,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         value={draftTrigger}
                         onChange={(e) => setDraftTrigger(e.target.value)}
                         placeholder={language === 'en' ? 'e.g. During push-up on palms, during deep squat' : 'Misal: Saat push-up telapak tangan di lantai, saat squat jongkok dalam'}
-                        className="w-full px-3 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                        className="w-full px-3 py-2 bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                       />
                     </div>
 
@@ -2084,7 +2080,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         {currentStep === 6 && (
           <div className="space-y-6">
             <div>
-              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
+              <div className="inline-block px-2.5 py-0.5 bg-[#EAF1FB] dark:bg-[#163063]/80 text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/30 text-xs font-semibold rounded-md mb-2">
                 {t('onboarding.step6Badge', 'Step 6: Body Profile')}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading">
@@ -2104,7 +2100,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 className={`p-4 rounded-xl text-left border transition-all flex flex-col justify-between ${
                   bodyCompTrack === 'standard_free'
                     ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-sm ring-1 ring-[#315B96] dark:ring-[#3B82F6]'
-                    : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
+                    : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
                 }`}
               >
                 <div>
@@ -2139,7 +2135,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 className={`p-4 rounded-xl text-left border transition-all flex flex-col justify-between relative overflow-hidden ${
                   bodyCompTrack === 'premium_deep_analysis'
                     ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border-amber-500/60 dark:border-[#F5C451] text-[#202938] dark:text-[#F8FAFC] shadow-sm ring-1 ring-amber-500 dark:ring-[#F5C451]'
-                    : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-amber-500/40 dark:hover:border-[#F5C451]/45 dark:hover:bg-[#152340]'
+                    : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-amber-500/40 dark:hover:border-[#F5C451]/45 dark:hover:bg-[#152340]'
                 }`}
               >
                 <div>
@@ -2176,31 +2172,19 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
             {/* Tampilan Penjelasan & 7 Manfaat Premium (BAGIAN 1B) */}
             {bodyCompTrack === 'premium_deep_analysis' && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F7FA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-amber-500/30 dark:border-[#F5C451]/30 space-y-3.5 text-xs animate-fade-in">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F7FA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-amber-500/30 dark:border-[#F5C451]/30 space-y-2.5 text-xs animate-fade-in">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-500" />
                     <span className="font-bold text-[#202938] dark:text-[#F8FAFC]">
-                      {t('onboarding.premiumBenefitsTitle', '7 In-Depth Body Analysis Benefits (StartSehat Premium):')}
+                      {language === 'en' ? 'In-Depth Body Analysis Active' : 'Analisis Tubuh Mendalam Aktif'}
                     </span>
                   </div>
-                  <span className="text-xs text-[#315B96] dark:text-[#60A5FA] font-medium">
-                    {t('onboarding.openTestingMode', 'Open Testing Mode')}
-                  </span>
                 </div>
-
-                <ol className="grid sm:grid-cols-2 gap-2 text-xs text-[#202938] dark:text-[#F8FAFC] list-decimal pl-4 leading-relaxed">
-                  <li>{t('onboarding.benefit1', 'Estimasi persentase lemak tubuh menggunakan metode yang sesuai.')}</li>
-                  <li>{t('onboarding.benefit2', 'Perkiraan massa lemak dan massa bebas lemak jika datanya memadai.')}</li>
-                  <li>{t('onboarding.benefit3', 'Analisis lingkar dan proporsi tubuh.')}</li>
-                  <li>{t('onboarding.benefit4', 'Pemantauan perubahan ukuran tubuh dari waktu ke waktu.')}</li>
-                  <li>{t('onboarding.benefit5', 'Grafik perkembangan berat badan dan metrik komposisi tubuh yang tersedia.')}</li>
-                  <li>{t('onboarding.benefit6', 'Wawasan fitness berdasarkan tujuan dan hasil pengukuran.')}</li>
-                  <li className="sm:col-span-2">{t('onboarding.benefit7', 'Pilihan metode pengukuran lanjutan untuk pengguna yang memiliki peralatan yang sesuai.')}</li>
-                </ol>
-
-                <p className="text-xs text-[#687386] dark:text-[#8FA2BE] italic pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
-                  {t('onboarding.premiumMedicalNote', '*Note: We do not guarantee absolute clinical accuracy. Estimates are derived from validated anthropometric equations (U.S. Navy & Jackson-Pollock).')}
+                <p className="text-xs text-[#687386] dark:text-[#8FA2BE]">
+                  {language === 'en'
+                    ? 'Estimates via U.S. Navy & Jackson-Pollock equations (non-clinical reference).'
+                    : 'Estimasi menggunakan persamaan U.S. Navy & Jackson-Pollock (referensi non-medis).'}
                 </p>
               </div>
             )}
@@ -2213,7 +2197,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             )}
 
             {/* FORMULIR DATA BIOMETRIK DASAR (BERLAKU UNTUK KEDUA JALUR) */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] space-y-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] space-y-4">
               <span className="text-xs font-bold uppercase tracking-wider text-[#315B96] dark:text-[#60A5FA] block">
                 {t('onboarding.corePhysicalHeading', '1. Core Physical Data (Height, Weight, Age):')}
               </span>
@@ -2230,7 +2214,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition ${
                         gender === 'male'
                           ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#315B96] dark:border-[#3B82F6]'
-                          : 'bg-white dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#223457] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2B436B] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                       }`}
                     >
                       {t('onboarding.male', 'Male')}
@@ -2241,7 +2225,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`flex-1 py-2 text-xs font-semibold rounded-lg border transition ${
                         gender === 'female'
                           ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#315B96] dark:border-[#3B82F6]'
-                          : 'bg-white dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#223457] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2B436B] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                       }`}
                     >
                       {t('onboarding.female', 'Female')}
@@ -2261,7 +2245,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       setAge(e.target.value);
                       setBiometricsValidationError(null);
                     }}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
 
@@ -2278,7 +2262,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       setHeightCm(e.target.value);
                       setBiometricsValidationError(null);
                     }}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
 
@@ -2295,7 +2279,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       setWeightKg(e.target.value);
                       setBiometricsValidationError(null);
                     }}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
 
@@ -2309,14 +2293,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     placeholder={t('common.targetWeightPlaceholder', 'Target berat badan (kg)')}
                     value={targetWeightKg}
                     onChange={(e) => setTargetWeightKg(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
               </div>
             </div>
 
             {/* OPTIONAL COUNTRY OF ORIGIN & DIETARY PREFERENCES (NEVER AUTO-DETECTED) */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] space-y-3.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#315B96] dark:text-[#60A5FA]">
                   <Globe className="w-4 h-4" />
@@ -2328,8 +2312,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </span>
               </div>
 
-              <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                Your country of origin helps StartSehat recommend foods that match your local cuisine and dietary habits.
+              <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                {language === 'en' ? 'Matches food picks to your local cuisine.' : 'Menyesuaikan menu dengan kuliner lokal.'}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -2351,7 +2335,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   <select
                     value={foodBudget}
                     onChange={(e) => setFoodBudget(e.target.value as FoodBudgetTier)}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   >
                     <option value="economy">
                       {language === 'en' ? 'Economy (Budget Local Staples)' : 'Ekonomis (Bahan Lokal Hemat)'}
@@ -2374,7 +2358,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     value={dislikedFoodsInput}
                     onChange={(e) => setDislikedFoodsInput(e.target.value)}
                     placeholder={language === 'en' ? 'e.g. fish, broccoli, oats' : 'Contoh: ikan, brokoli, oat'}
-                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                   />
                 </div>
               </div>
@@ -2410,7 +2394,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition cursor-pointer ${
                           active
                             ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
-                            : 'bg-[#F5F7FA] dark:bg-[#081020] border-[#E4E8EF] dark:border-[#24385E] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50'
+                            : 'bg-[#F5F7FA] dark:bg-[#081020] border-[#C8D3E2] dark:border-[#2E4873] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50'
                         }`}
                       >
                         {active ? '✓ ' : ''}
@@ -2448,7 +2432,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between ${
                         selectedBodyCompMethod === 'practical_circumference'
                           ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-xs ring-1 ring-[#315B96] dark:ring-[#3B82F6]'
-                          : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
                       }`}
                     >
                       <div>
@@ -2477,7 +2461,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between ${
                         selectedBodyCompMethod === 'skinfold_caliper'
                           ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-xs ring-1 ring-[#315B96] dark:ring-[#3B82F6]'
-                          : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
                       }`}
                     >
                       <div>
@@ -2506,7 +2490,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       className={`p-3.5 rounded-xl border text-left transition flex flex-col justify-between ${
                         selectedBodyCompMethod === 'athlete_tracking'
                           ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-xs ring-1 ring-[#315B96] dark:ring-[#3B82F6]'
-                          : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
+                          : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
                       }`}
                     >
                       <div>
@@ -2529,7 +2513,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
                 {/* FORM INPUTS FOR METODE 1: U.S. NAVY */}
                 {selectedBodyCompMethod === 'practical_circumference' && (
-                  <div className="space-y-3 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] animate-fade-in">
+                  <div className="space-y-3 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] animate-fade-in">
                     <div className="grid sm:grid-cols-3 gap-3 text-xs">
                       <div>
                         <label className="font-semibold text-[#202938] dark:text-[#F8FAFC] block mb-1">
@@ -2541,7 +2525,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder={language === 'en' ? 'e.g. 82' : 'Contoh: 82'}
                           value={premiumWaistCm}
                           onChange={(e) => setPremiumWaistCm(e.target.value)}
-                          className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                         <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                           {gender === 'male' ? t('onboarding.waistMaleHint', 'At navel level horizontally') : t('onboarding.waistFemaleHint', 'At narrowest waist point')}
@@ -2558,7 +2542,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder={language === 'en' ? 'e.g. 38' : 'Contoh: 38'}
                           value={premiumNeckCm}
                           onChange={(e) => setPremiumNeckCm(e.target.value)}
-                          className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                         <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                           {t('onboarding.neckHint', 'Just below Adams apple / larynx')}
@@ -2576,7 +2560,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder={language === 'en' ? 'e.g. 94' : 'Contoh: 94'}
                             value={premiumHipCm}
                             onChange={(e) => setPremiumHipCm(e.target.value)}
-                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                           <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                             {t('onboarding.hipFemaleHint', 'Widest point around glutes')}
@@ -2593,7 +2577,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder={language === 'en' ? 'Optional (male)' : 'Opsional pria'}
                             value={premiumHipCm}
                             onChange={(e) => setPremiumHipCm(e.target.value)}
-                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                           <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                             {t('onboarding.hipMaleHint', 'For waist-to-hip proportion')}
@@ -2606,7 +2590,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
                 {/* FORM INPUTS FOR METODE 2: JACKSON & POLLOCK CALIPER */}
                 {selectedBodyCompMethod === 'skinfold_caliper' && (
-                  <div className="space-y-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] animate-fade-in">
+                  <div className="space-y-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] animate-fade-in">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                         {language === 'en' ? 'Protocol Selection:' : 'Pilih Protokol Caliper:'}
@@ -2618,7 +2602,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
                             skinfoldProtocol === 'jackson_pollock_3'
                               ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#315B96] dark:border-[#3B82F6]'
-                              : 'bg-white dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE] border-[#E4E8EF] dark:border-[#223457] dark:hover:bg-[#152340]'
+                              : 'bg-white dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE] border-[#C8D3E2] dark:border-[#2B436B] dark:hover:bg-[#152340]'
                           }`}
                         >
                           {language === 'en' ? '3-Site (Standard)' : '3-Titik (Standar)'}
@@ -2629,7 +2613,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
                             skinfoldProtocol === 'jackson_pollock_7'
                               ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#315B96] dark:border-[#3B82F6]'
-                              : 'bg-white dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE] border-[#E4E8EF] dark:border-[#223457] dark:hover:bg-[#152340]'
+                              : 'bg-white dark:bg-[#0B1426] text-[#687386] dark:text-[#8FA2BE] border-[#C8D3E2] dark:border-[#2B436B] dark:hover:bg-[#152340]'
                           }`}
                         >
                           {language === 'en' ? '7-Site (Comprehensive)' : '7-Titik (Lengkap)'}
@@ -2651,7 +2635,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 placeholder="mm"
                                 value={skinfoldChestMm}
                                 onChange={(e) => setSkinfoldChestMm(e.target.value)}
-                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                               />
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                                 {language === 'en' ? 'Diagonal, midpoint between armpit & nipple' : 'Diagonal tengah antara ketiak & puting'}
@@ -2667,7 +2651,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 placeholder="mm"
                                 value={skinfoldAbdomenMm}
                                 onChange={(e) => setSkinfoldAbdomenMm(e.target.value)}
-                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                               />
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                                 {language === 'en' ? 'Vertical, 2 cm lateral to navel' : 'Vertikal, 2 cm samping pusar'}
@@ -2683,7 +2667,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 placeholder="mm"
                                 value={skinfoldThighMm}
                                 onChange={(e) => setSkinfoldThighMm(e.target.value)}
-                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                               />
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                                 {language === 'en' ? 'Vertical, midpoint of front thigh' : 'Vertikal, tengah paha depan'}
@@ -2702,7 +2686,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 placeholder="mm"
                                 value={skinfoldTricepsMm}
                                 onChange={(e) => setSkinfoldTricepsMm(e.target.value)}
-                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                               />
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                                 {language === 'en' ? 'Vertical, midpoint back of arm' : 'Vertikal, tengah lengan belakang'}
@@ -2718,7 +2702,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 placeholder="mm"
                                 value={skinfoldSuprailiacMm}
                                 onChange={(e) => setSkinfoldSuprailiacMm(e.target.value)}
-                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                               />
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                                 {language === 'en' ? 'Diagonal, above hip bone crest' : 'Diagonal, di atas tulang pinggul'}
@@ -2734,7 +2718,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                 placeholder="mm"
                                 value={skinfoldThighMm}
                                 onChange={(e) => setSkinfoldThighMm(e.target.value)}
-                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                                className="w-full px-3 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                               />
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block mt-1">
                                 {language === 'en' ? 'Vertical, midpoint of front thigh' : 'Vertikal, tengah paha depan'}
@@ -2755,7 +2739,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldChestMm}
                             onChange={(e) => setSkinfoldChestMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                         <div>
@@ -2768,7 +2752,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldMidaxillaryMm}
                             onChange={(e) => setSkinfoldMidaxillaryMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                         <div>
@@ -2781,7 +2765,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldTricepsMm}
                             onChange={(e) => setSkinfoldTricepsMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                         <div>
@@ -2794,7 +2778,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldSubscapularMm}
                             onChange={(e) => setSkinfoldSubscapularMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                         <div>
@@ -2807,7 +2791,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldAbdomenMm}
                             onChange={(e) => setSkinfoldAbdomenMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                         <div>
@@ -2820,7 +2804,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldSuprailiacMm}
                             onChange={(e) => setSkinfoldSuprailiacMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                         <div>
@@ -2833,7 +2817,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             placeholder="mm"
                             value={skinfoldThighMm}
                             onChange={(e) => setSkinfoldThighMm(e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                            className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                           />
                         </div>
                       </div>
@@ -2843,7 +2827,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
                 {/* FORM INPUTS FOR METODE 3: ANTROPOMETRI PROPORSI & BIA */}
                 {selectedBodyCompMethod === 'athlete_tracking' && (
-                  <div className="space-y-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] animate-fade-in">
+                  <div className="space-y-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] animate-fade-in">
                     <p className="text-xs text-[#687386] dark:text-[#8FA2BE]">
                       {language === 'en'
                         ? 'Track muscle circumferences for symmetry and optionally integrate your smart scale BIA data.'
@@ -2861,7 +2845,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder="cm"
                           value={athleteArmCm}
                           onChange={(e) => setAthleteArmCm(e.target.value)}
-                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                       </div>
                       <div>
@@ -2874,7 +2858,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder="cm"
                           value={athleteChestCm}
                           onChange={(e) => setAthleteChestCm(e.target.value)}
-                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                       </div>
                       <div>
@@ -2887,7 +2871,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder="cm"
                           value={athleteThighCm}
                           onChange={(e) => setAthleteThighCm(e.target.value)}
-                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                       </div>
                       <div>
@@ -2900,7 +2884,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder="cm"
                           value={athleteCalfCm}
                           onChange={(e) => setAthleteCalfCm(e.target.value)}
-                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                       </div>
                       <div>
@@ -2913,7 +2897,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder="cm"
                           value={premiumWaistCm}
                           onChange={(e) => setPremiumWaistCm(e.target.value)}
-                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                       </div>
                       <div>
@@ -2926,13 +2910,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                           placeholder="cm"
                           value={premiumNeckCm}
                           onChange={(e) => setPremiumNeckCm(e.target.value)}
-                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                          className="w-full px-2.5 py-2 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                         />
                       </div>
                     </div>
 
                     {/* Optional BIA smart scale checkbox */}
-                    <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2">
+                    <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-2">
                       <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#202938] dark:text-[#F8FAFC]">
                         <input
                           type="checkbox"
@@ -2955,7 +2939,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                               placeholder={language === 'en' ? 'e.g. 18.5' : 'Contoh: 18.5'}
                               value={biaBodyFatPercent}
                               onChange={(e) => setBiaBodyFatPercent(e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                             />
                           </div>
                           <div>
@@ -2968,7 +2952,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                               placeholder="kg"
                               value={biaMuscleMassKg}
                               onChange={(e) => setBiaMuscleMassKg(e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                             />
                           </div>
                           <div>
@@ -2980,7 +2964,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                               placeholder={language === 'en' ? 'e.g. Mi Scale / InBody' : 'Contoh: Mi Scale / InBody'}
                               value={biaBrand}
                               onChange={(e) => setBiaBrand(e.target.value)}
-                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#24385E] rounded-lg text-xs dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2E4873] rounded-lg text-xs dark:text-[#F8FAFC]"
                             />
                           </div>
                         </div>
@@ -3044,7 +3028,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               </div>
             )}
 
-            <div className="p-3.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] flex items-start gap-2.5 text-xs text-[#687386] dark:text-[#B0C0D8]">
+            <div className="p-3.5 bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] flex items-start gap-2.5 text-xs text-[#687386] dark:text-[#B0C0D8]">
               <Info className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
               <span>
                 {bodyCompTrack === 'premium_deep_analysis'
@@ -3160,16 +3144,16 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-athletic-heading tracking-tight">
                   {isEn ? 'YOUR COMPREHENSIVE FITNESS & NUTRITION AUDIT' : 'AUDIT KONSULTASI & STRATEGI LATIHAN ANDA'}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] mt-1 max-w-xl mx-auto leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] mt-1 max-w-xl mx-auto">
                   {isEn
-                    ? 'Based on your 6-step consultation, StartSehat structured your optimal training curriculum, body growth strategy, in-depth body composition, BMR/TDEE energy expenditure, and personalized daily nutrition targets:'
-                    : 'Berdasarkan audit 6 langkah personalisasi, berikut susunan lengkap kurikulum latihan, strategi pertumbuhan tubuh, analisis komposisi tubuh, estimasi BMR/TDEE, dan target nutrisi terukur untuk Anda:'}
+                    ? 'Your tailored training split, strategy, body metrics, and daily targets:'
+                    : 'Program latihan, strategi tubuh, metrik fisik, dan target harian Anda:'}
                 </p>
 
                 {/* Free vs Premium Plan Status Pill / Upgrade Button */}
                 <div className="mt-3 flex items-center justify-center gap-2">
                   {isPremiumUnlockedState ? (
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border-[#E6C775]/60 dark:border-[#F5C451]/35 text-[#92600A] dark:text-[#F5C451]">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border-[#D8B454]/70 dark:border-[#F5C451]/35 text-[#92600A] dark:text-[#F5C451]">
                       <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451]" />
                       <span>{isEn ? "Plan: StartSehat PREMIUM (Active)" : "Status Akses: StartSehat PREMIUM (Aktif)"}</span>
                     </div>
@@ -3193,7 +3177,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* 1. RINGKASAN HASIL KONSULTASI */}
               {/* ------------------------------------------------------------- */}
               <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border-2 border-[#315B96] dark:border-[#3B82F6] shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white flex items-center justify-center font-bold text-xs">
                       1
@@ -3214,7 +3198,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {/* Primary Program Card Preview */}
-                <div className="p-4 sm:p-5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] dark:border dark:border-[#1E2F50] space-y-2.5">
+                <div className="p-4 sm:p-5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] dark:border dark:border-[#243B61] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#315B96] dark:text-[#60A5FA]">
                       {activeProgram.badge} · {activeProgram.recommendedDaysPerWeek} {isEn ? 'Days/Week' : 'Hari/Minggu'} · {activeProgram.recommendedDuration}
@@ -3239,7 +3223,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {/* 4-Grid Key Parameter Verification Summary */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] border-y border-[#E4E8EF] dark:border-[#1E2F50] py-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] border-y border-[#C8D3E2] dark:border-[#243B61] py-3 text-xs">
                   {/* Goal & Level */}
                   <div className="py-2 sm:py-0 sm:pr-4 space-y-1">
                     <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] block">
@@ -3324,7 +3308,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* 2. REKOMENDASI STRATEGI PEMBENTUKAN TUBUH */}
               {/* ------------------------------------------------------------- */}
               <div className="p-5 sm:p-6 rounded-2xl bg-[#F8FAFD] dark:bg-[#111D35] border-2 border-[#315B96] dark:border-[#3B82F6] shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white flex items-center justify-center font-bold text-xs">
                       2
@@ -3375,7 +3359,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         className={`p-3 rounded-xl border text-center transition ${
                           isSelected
                             ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#315B96] dark:border-[#3B82F6] shadow-sm ring-2 ring-[#315B96]/30 dark:ring-[#3B82F6]/30'
-                            : 'bg-white dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#223457] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                            : 'bg-white dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2B436B] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                         }`}
                       >
                         {isAi && (
@@ -3453,7 +3437,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] py-3 border-y border-[#E4E8EF] dark:border-[#1E2F50]">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] py-3 border-y border-[#C8D3E2] dark:border-[#243B61]">
                     <div className="py-2 sm:py-0 sm:pr-4">
                       <span className="text-xs font-medium text-[#687386] dark:text-[#8FA2BE] block">
                         {t('onboarding.strategyTimeframe', 'Estimasi Rentang Waktu Realistis:')}
@@ -3494,8 +3478,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* ------------------------------------------------------------- */}
               {/* 3. REKOMENDASI WORKOUT SPLIT */}
               {/* ------------------------------------------------------------- */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white flex items-center justify-center font-bold text-xs">
                       3
@@ -3514,7 +3498,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {/* AI Program Recommendation Summary */}
-                <div className="p-3.5 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#0B1426] border border-[#BFDBFE] dark:border-[#24385E] space-y-2 text-xs">
+                <div className="p-3.5 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#0B1426] border border-[#BFDBFE] dark:border-[#2E4873] space-y-2 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-[#315B96] dark:text-[#60A5FA] flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
@@ -3559,7 +3543,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         className={`w-full p-4 rounded-xl border text-left transition relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
                           isSelected
                             ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] shadow-sm ring-1 ring-[#315B96] dark:ring-[#3B82F6]'
-                            : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
+                            : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
                         }`}
                       >
                         <div className="space-y-1 pr-2 flex-1">
@@ -3589,7 +3573,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             className={`w-5 h-5 rounded-full border flex items-center justify-center ${
                               isSelected
                                 ? 'bg-[#315B96] dark:bg-[#60A5FA] border-[#315B96] dark:border-[#60A5FA] text-white dark:text-[#081020]'
-                                : 'border-[#CBD5E1] dark:border-[#24385E]'
+                                : 'border-[#CBD5E1] dark:border-[#2E4873]'
                             }`}
                           >
                             {isSelected && <Check className="w-3.5 h-3.5" />}
@@ -3601,7 +3585,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {/* Schedule Days Preview for the active program */}
-                <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61]">
                   <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE] block mb-2.5">
                     {isEn ? 'Weekly Schedule Breakdown for Selected Split:' : 'Pembagian Sesi Mingguan untuk Split Terpilih:'}
                   </span>
@@ -3611,8 +3595,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         key={day.dayNumber}
                         className={`p-3 rounded-xl border text-xs ${
                           day.isRestDay
-                            ? 'bg-[#F5F7FA] dark:bg-[#081020] border-dashed border-[#CBD5E1] dark:border-[#223457] text-[#687386] dark:text-[#8FA2BE]'
-                            : 'bg-white dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#223457]'
+                            ? 'bg-[#F5F7FA] dark:bg-[#081020] border-dashed border-[#CBD5E1] dark:border-[#2B436B] text-[#687386] dark:text-[#8FA2BE]'
+                            : 'bg-white dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#2B436B]'
                         }`}
                       >
                         <div className="flex items-center justify-between text-xs font-bold text-[#315B96] dark:text-[#60A5FA] tabular-nums mb-0.5">
@@ -3631,8 +3615,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* ------------------------------------------------------------- */}
               {/* 4. ANALISIS KOMPOSISI TUBUH PREMIUM */}
               {/* ------------------------------------------------------------- */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E6C775]/65 dark:border-[#F5C451]/35 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#D8B454]/75 dark:border-[#F5C451]/35 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#0F172A] dark:bg-[#F5C451]/15 text-[#F5C451] border border-[#E6C775]/40 dark:border-[#F5C451]/35 flex items-center justify-center font-bold text-xs">
                       4
@@ -3668,9 +3652,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {!isPremiumUnlockedState ? (
-                  <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 space-y-3 text-xs">
+                  <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 space-y-3 text-xs">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 text-[#B8820D] dark:text-[#F5C451] flex items-center justify-center shrink-0 border border-[#E6C775]/60 dark:border-[#F5C451]/30">
+                      <div className="w-8 h-8 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 text-[#B8820D] dark:text-[#F5C451] flex items-center justify-center shrink-0 border border-[#D8B454]/70 dark:border-[#F5C451]/30">
                         <Lock className="w-4 h-4" />
                       </div>
                       <div>
@@ -3699,7 +3683,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 ) : currentBodyComp ? (
                   <div className="space-y-4">
                     {/* Method & Reference info */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-2 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-2 border-b border-[#C8D3E2] dark:border-[#243B61]">
                       <span className="text-[#687386] dark:text-[#B0C0D8]">
                         {isEn ? 'Method Used:' : 'Metode Digunakan:'}{' '}
                         <strong className="text-[#202938] dark:text-[#F8FAFC]">
@@ -3712,7 +3696,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </div>
 
                     {/* 4 Core Body Metrics */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] border-b border-[#E4E8EF] dark:border-[#1E2F50] pb-3 text-xs text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] border-b border-[#C8D3E2] dark:border-[#243B61] pb-3 text-xs text-center">
                       {/* Body Fat % */}
                       <div className="py-2 sm:py-0 sm:px-3">
                         <span className="text-xs text-[#687386] dark:text-[#B0C0D8] block font-medium">
@@ -3796,23 +3780,18 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     )}
 
                     {/* Scientific Limitations & Transparent Guardrail */}
-                    <div className="p-3 bg-amber-50/60 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-900/50 flex items-start gap-2.5 text-xs text-[#202938] dark:text-[#CBD5E1]">
-                      <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="font-semibold text-amber-800 dark:text-amber-300 block text-xs">
-                          {isEn ? 'Scientific Accuracy Notice:' : 'Transparansi & Batasan Ilmiah:'}
-                        </span>
-                        <p className="text-xs leading-relaxed text-[#687386] dark:text-[#B0C0D8]">
-                          {isEn
-                            ? 'These body composition figures are calculated using standardized anthropometric formulas (US Navy / Jackson & Pollock). They serve as excellent trend indicators for muscle growth and fat loss tracking, but do not replace definitive clinical scans (DEXA or hydrostatic weighing).'
-                            : 'Nilai komposisi tubuh di atas dihitung menggunakan formula antropometri terpublikasi (US Navy / Jackson & Pollock). Jadikan metrik ini sebagai pemantau tren pembentukan otot dan retensi jaringan aktif, bukan sebagai diagnosis medis mutlak seperti scan DEXA.'}
-                        </p>
-                      </div>
+                    <div className="p-3 bg-amber-50/60 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-900/50 flex items-center gap-2 text-xs text-[#687386] dark:text-[#B0C0D8]">
+                      <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <span>
+                        {isEn
+                          ? 'Calculated via US Navy / Jackson-Pollock equations (trend indicator, non-clinical).'
+                          : 'Dihitung dengan rumus US Navy / Jackson-Pollock (pemantau tren, bukan diagnosis medis).'}
+                      </span>
                     </div>
                   </div>
                 ) : (
                   /* Standard Free / Unmeasured preview state */
-                  <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-3 text-xs">
+                  <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-3 text-xs">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <span className="font-bold text-sm text-[#202938] dark:text-[#F8FAFC] block mb-1">
@@ -3829,7 +3808,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                       <button
                         type="button"
                         onClick={() => setIsBodyCompModalOpen(true)}
@@ -3846,8 +3825,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* ------------------------------------------------------------- */}
               {/* 5. ANALISIS BMR DAN TDEE PREMIUM */}
               {/* ------------------------------------------------------------- */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E6C775]/65 dark:border-[#F5C451]/35 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#D8B454]/75 dark:border-[#F5C451]/35 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#0F172A] dark:bg-[#F5C451]/15 text-[#F5C451] border border-[#E6C775]/40 dark:border-[#F5C451]/35 flex items-center justify-center font-bold text-xs">
                       5
@@ -3875,9 +3854,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {!isPremiumUnlockedState ? (
-                  <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 space-y-3 text-xs">
+                  <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 space-y-3 text-xs">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 text-[#B8820D] dark:text-[#F5C451] flex items-center justify-center shrink-0 border border-[#E6C775]/60 dark:border-[#F5C451]/30">
+                      <div className="w-8 h-8 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 text-[#B8820D] dark:text-[#F5C451] flex items-center justify-center shrink-0 border border-[#D8B454]/70 dark:border-[#F5C451]/30">
                         <Lock className="w-4 h-4" />
                       </div>
                       <div>
@@ -3906,7 +3885,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 ) : (
                   <>
                     {/* BMR & TDEE 2-Column Display */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] border-b border-[#E4E8EF] dark:border-[#1E2F50] pb-4 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] border-b border-[#C8D3E2] dark:border-[#243B61] pb-4 text-xs">
                       {/* BMR */}
                       <div className="py-2 sm:py-0 sm:pr-5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
@@ -3984,7 +3963,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                               className={`p-2.5 rounded-lg border text-center transition ${
                                 isSel
                                   ? 'bg-[#315B96] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#315B96] dark:border-[#3B82F6] shadow-xs font-semibold'
-                                  : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#223457] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
+                                  : 'bg-[#F5F7FA] dark:bg-[#0B1426] text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#315B96]/40 dark:hover:border-[#3B82F6]/50 dark:hover:bg-[#152340]'
                               }`}
                             >
                               <span className="block text-xs truncate">
@@ -4010,8 +3989,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* ------------------------------------------------------------- */}
               {/* 6. TARGET KALORI DAN MAKRONUTRIEN PREMIUM */}
               {/* ------------------------------------------------------------- */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E6C775]/65 dark:border-[#F5C451]/35 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#D8B454]/75 dark:border-[#F5C451]/35 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#0F172A] dark:bg-[#F5C451]/15 text-[#F5C451] border border-[#E6C775]/40 dark:border-[#F5C451]/35 flex items-center justify-center font-bold text-xs">
                       6
@@ -4047,9 +4026,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {!isPremiumUnlockedState ? (
-                  <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 space-y-3 text-xs">
+                  <div className="p-4 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 space-y-3 text-xs">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 text-[#B8820D] dark:text-[#F5C451] flex items-center justify-center shrink-0 border border-[#E6C775]/60 dark:border-[#F5C451]/30">
+                      <div className="w-8 h-8 rounded-lg bg-[#FEF0C7] dark:bg-[#F5C451]/15 text-[#B8820D] dark:text-[#F5C451] flex items-center justify-center shrink-0 border border-[#D8B454]/70 dark:border-[#F5C451]/30">
                         <Lock className="w-4 h-4" />
                       </div>
                       <div>
@@ -4094,7 +4073,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 ) : (
                   <>
                     {/* 4 Macro Metrics: Calories, Protein, Carbs, Fat */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] border-b border-[#E4E8EF] dark:border-[#1E2F50] pb-3 text-xs text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] border-b border-[#C8D3E2] dark:border-[#243B61] pb-3 text-xs text-center">
                       {/* Total Calories */}
                       <div className="py-2 sm:py-0 sm:px-3">
                         <span className="text-xs text-[#687386] dark:text-[#B0C0D8] block font-medium">
@@ -4219,8 +4198,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               {/* ------------------------------------------------------------- */}
               {/* 7. REKOMENDASI MAKANAN PREMIUM */}
               {/* ------------------------------------------------------------- */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E6C775]/65 dark:border-[#F5C451]/35 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#D8B454]/75 dark:border-[#F5C451]/35 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#0F172A] dark:bg-[#F5C451]/15 text-[#F5C451] border border-[#E6C775]/40 dark:border-[#F5C451]/35 flex items-center justify-center font-bold text-xs">
                       7
@@ -4245,9 +4224,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
 
                 {!isPremiumUnlockedState ? (
-                  <div className="p-6 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="p-6 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/30 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/30 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] shrink-0">
                         <Lock className="w-5 h-5" />
                       </div>
                       <div className="space-y-0.5">
@@ -4256,8 +4235,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                         </h4>
                         <p className="text-xs text-[#687386] dark:text-[#B0C0D8] max-w-xl">
                           {isEn
-                            ? 'Upgrade to StartSehat Premium to unlock curated whole-food sources, meal portion distributions, and customized dietary filters (High-Protein, Budget, Clean, Plant-Based).'
-                            : 'Tingkatkan ke StartSehat Premium untuk membuka katalog bahan makanan berkualitas, takaran porsi terukur harian, dan filter diet personal (Tinggi Protein, Ekonomis, Rendah Lemak, Nabati).'}
+                            ? 'Unlock food sources, scaled portions, and dietary filters.'
+                            : 'Buka katalog bahan makanan, takaran porsi, dan filter diet.'}
                         </p>
                       </div>
                     </div>
@@ -4276,7 +4255,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 ) : (
                   <>
                     {/* Country of Origin & Halal Context Strip */}
-                    <div className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2.5 text-xs">
+                    <div className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2 text-[#202938] dark:text-[#F8FAFC]">
                           <Globe className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA]" />
@@ -4303,7 +4282,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       </div>
 
                       {dailyMealPlanResult.needsCountryPrompt && (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                           <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
                             {isEn
                               ? 'Showing balanced international halal foods. Optionally select your Country of Origin (for Dietary Preferences) to prioritize local dishes:'
@@ -4354,7 +4333,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                       {(showFullFoodMenu ? filteredFoods : filteredFoods.slice(0, 6)).map((food) => (
                         <div
                           key={food.id}
-                          className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2.5 flex flex-col justify-between"
+                          className="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2.5 flex flex-col justify-between"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-1 mb-1">
@@ -4374,9 +4353,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             </span>
                           </div>
 
-                          <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                          <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                             {/* Macro stats */}
-                            <div className="grid grid-cols-3 divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-center text-xs tabular-nums">
+                            <div className="grid grid-cols-3 divide-x divide-[#D2DCE9] dark:divide-[#243B61] text-center text-xs tabular-nums">
                               <div>
                                 <span className="text-[#687386] dark:text-[#8FA2BE] mr-1">P</span>
                                 <span className="font-bold text-[#315B96] dark:text-[#60A5FA]">{food.proteinG}g</span>
@@ -4424,7 +4403,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     )}
 
                     {/* Dynamic Personalized Daily Meal Plan (3-5 Meals) */}
-                    <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 text-xs">
+                    <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5">
                           <Utensils className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA]" />
@@ -4491,7 +4470,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                             return (
                               <div
                                 key={mIdx}
-                                className="p-3.5 bg-[#F8FAFC] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#223457] space-y-2.5"
+                                className="p-3.5 bg-[#F8FAFC] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] space-y-2.5"
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="font-bold text-[#202938] dark:text-[#F8FAFC] text-xs">
@@ -4506,7 +4485,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                   {meal.timingRecommendation}
                                 </p>
 
-                                <div className="space-y-2 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                                <div className="space-y-2 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61]">
                                   {resolvedItems.map(({ activeEntry, originalFood, slotKey, chosenAltId }) => (
                                     <div key={slotKey} className="space-y-1 text-xs">
                                       <div className="flex items-start justify-between gap-2">
@@ -4565,7 +4544,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                                               className={`text-xs px-1.5 py-0.5 rounded border transition cursor-pointer ${
                                                 chosenAltId === alt.foodId
                                                   ? 'bg-[#315B96] text-white border-[#315B96]'
-                                                  : 'border-[#E4E8EF] dark:border-[#24385E] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50'
+                                                  : 'border-[#C8D3E2] dark:border-[#2E4873] text-[#687386] dark:text-[#B0C0D8] hover:border-[#315B96]/50'
                                               }`}
                                             >
                                               {alt.foodName} ({alt.portionDescription})
@@ -4584,18 +4563,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                     </div>
 
                     {/* Important Transparency Notice */}
-                    <div className="p-3.5 bg-blue-50/60 dark:bg-[#0E1E3B]/70 rounded-xl border border-blue-200 dark:border-[#25457A] flex items-start gap-2.5 text-xs text-[#202938] dark:text-[#CBD5E1]">
-                      <Info className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="font-semibold text-[#315B96] dark:text-[#60A5FA] block text-xs">
-                          {isEn ? 'Food Recommendation Notice:' : 'Catatan Pedoman Konsumsi:'}
-                        </span>
-                        <p className="text-xs leading-relaxed text-[#687386] dark:text-[#B0C0D8]">
-                          {isEn
-                            ? 'This section provides curated ingredient inspirations and realistic portion benchmarks to meet your daily energy and macro targets. It is a nutritional reference guideline, distinct from tracking actual daily intake. Adjust choices to your local pantry availability and dietary preferences.'
-                            : 'Bagian ini adalah kurasi inspirasi bahan makanan dan acuan porsi referensi untuk membantu Anda memenuhi target makronutrien dan kalori harian. Ini merupakan panduan referensi gizi, bukan pelacak konsumsi riil. Sesuaikan pilihan dengan ketersediaan bahan dapur, anggaran, dan kenyamanan tubuh Anda.'}
-                        </p>
-                      </div>
+                    <div className="p-3 bg-blue-50/60 dark:bg-[#0E1E3B]/70 rounded-xl border border-blue-200 dark:border-[#25457A] flex items-center gap-2 text-xs text-[#687386] dark:text-[#B0C0D8]">
+                      <Info className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0" />
+                      <span>
+                        {isEn
+                          ? 'Reference meal benchmarks—adjust portions to pantry availability and personal needs.'
+                          : 'Acuan referensi menu—sesuaikan porsi dengan bahan tersedia & kebutuhan Anda.'}
+                      </span>
                     </div>
                   </>
                 )}
@@ -4622,11 +4596,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         })()}
 
         {/* Bottom Navigation Buttons */}
-        <div className="mt-6 sm:mt-8 pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-between gap-3">
+        <div className="mt-6 sm:mt-8 pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleBack}
-            className="min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-[#E4E8EF] dark:border-[#223457] dark:bg-[#0B1426] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] hover:text-[#202938] dark:hover:text-[#F8FAFC] transition flex items-center gap-1.5 shrink-0"
+            className="min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] dark:bg-[#0B1426] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] hover:text-[#202938] dark:hover:text-[#F8FAFC] transition flex items-center gap-1.5 shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{currentStep === 1 ? t('common.cancel', 'Cancel') : t('common.back', 'Back')}</span>

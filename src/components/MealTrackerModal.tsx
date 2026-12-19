@@ -106,6 +106,8 @@ interface MealTrackerModalProps {
   targets: MacronutrientTargets;
   todayDateKey?: string;
   initialTab?: 'form' | 'camera' | 'list' | 'targets';
+  directCameraMode?: boolean;
+  cameraLaunchNonce?: number;
   onOpenUpgradeModal?: () => void;
 }
 
@@ -117,6 +119,8 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
   targets,
   todayDateKey,
   initialTab,
+  directCameraMode = false,
+  cameraLaunchNonce = 0,
   onOpenUpgradeModal,
 }) => {
   const { language, t } = useLanguage();
@@ -133,17 +137,17 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
   if (!isPremiumActive) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-        <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E6C775]/60 dark:border-[#F5C451]/35 rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto p-6 space-y-5 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/30 text-[#B8820D] dark:text-[#F5C451] mx-auto flex items-center justify-center">
+        <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#D8B454]/70 dark:border-[#F5C451]/35 rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto p-6 space-y-5 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/30 text-[#B8820D] dark:text-[#F5C451] mx-auto flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] inline-flex items-center gap-1.5 font-sport">
+            <span className="text-xs font-semibold font-sans uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] inline-flex items-center gap-1.5">
               <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451]" />
               <span>StartSehat PREMIUM</span>
             </span>
-            <h2 className="text-xl font-black text-[#0F172A] dark:text-white tracking-tight">
+            <h2 className="text-xl font-black font-display text-[#0F172A] dark:text-white tracking-tight">
               Pantauan Gizi & Makan
             </h2>
             <p className="text-xs text-slate-600 dark:text-[#B0C0D8] leading-relaxed max-w-md mx-auto">
@@ -157,7 +161,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 text-left space-y-2 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 text-left space-y-2 text-xs">
             <span className="font-bold text-[#92600A] dark:text-[#F5C451] block">
               Keuntungan Pantauan Gizi & Makan:
             </span>
@@ -173,7 +177,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition cursor-pointer"
+              className="flex-1 py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition cursor-pointer"
             >
               {isEn ? 'Close' : 'Tutup'}
             </button>
@@ -213,11 +217,15 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
   }, [todayStr]);
   const [isCalendarOpen, setIsCalendarOpen] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'form' | 'camera' | 'list' | 'targets'>(() => initialTab || 'form');
+  const [isDirectCameraView, setIsDirectCameraView] = useState<boolean>(() => Boolean(directCameraMode));
   useEffect(() => {
-    if (isOpen && initialTab) {
-      setActiveTab(initialTab);
+    if (isOpen) {
+      if (initialTab) {
+        setActiveTab(initialTab);
+      }
+      setIsDirectCameraView(Boolean(directCameraMode));
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, directCameraMode, cameraLaunchNonce]);
 
   // Friendly date display helper (e.g. 30 Okt 2026 / 30 Oct 2026)
   const formatFriendlyDate = (dateStr: string, isEnglish: boolean) => {
@@ -1092,11 +1100,80 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
     snack: { id: 'Camilan / Kudapan', en: 'Snack' },
   };
 
+  if (isDirectCameraView) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs">
+        <div
+          data-testid="direct-camera-modal"
+          className="relative w-full max-w-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-3xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden flex flex-col max-h-[92vh]"
+        >
+          <div
+            data-testid="direct-camera-header"
+            className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between gap-3 shrink-0 bg-white dark:bg-[#0B1426]/90"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                <Camera className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-lg font-bold font-display tracking-tight text-[#202938] dark:text-[#F8FAFC] leading-snug truncate">
+                  {isEn ? 'AI Camera Meal Scan' : 'Kamera Scan Gizi AI'}
+                </h2>
+                <p className="text-xs text-[#687386] dark:text-[#8FA2BE] truncate">
+                  {isEn
+                    ? 'Take a food photo to analyze nutrition and log to Meal Tracker'
+                    : 'Ambil foto makanan untuk analisis gizi AI ke Meal Tracker'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-10 h-10 rounded-xl bg-[#F8FAFC] dark:bg-[#152340] dark:border dark:border-[#2B436B] hover:bg-[#E4E8EF] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#8FA2BE] flex items-center justify-center transition cursor-pointer shrink-0"
+              aria-label={isEn ? 'Close modal' : 'Tutup modal'}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+            <CameraFoodScannerPanel
+              user={user}
+              selectedDate={selectedDate}
+              defaultMealType={mealType}
+              targets={targets}
+              safetyGuard={safetyGuard}
+              isEn={isEn}
+              autoStartCamera={true}
+              launchKey={cameraLaunchNonce}
+              onSavedSuccess={(updatedUser, count, totalCalories) => {
+                onUpdateUser(updatedUser);
+                setSaveSuccessMsg(
+                  isEn
+                    ? `Confirmed & saved ${count} item(s) (${totalCalories} kcal) to Meal Tracker`
+                    : `${count} komponen (${totalCalories} kkal) berhasil dikonfirmasi & disimpan ke Meal Tracker`
+                );
+                setTimeout(() => setSaveSuccessMsg(null), 4000);
+                setIsDirectCameraView(false);
+                setActiveTab('list');
+              }}
+              onCancelToManual={() => {
+                setIsDirectCameraView(false);
+                setActiveTab('form');
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs">
-      <div className="relative w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-3xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-3xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Compact Sticky Modal Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#E4E8EF] dark:border-[#1E2F50] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 bg-white dark:bg-[#0B1426]/90">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#C8D3E2] dark:border-[#243B61] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 bg-white dark:bg-[#0B1426]/90">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
               <Utensils className="w-4 h-4" />
@@ -1106,16 +1183,14 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                 {isEn ? 'Nutrition & Meal Tracking' : 'Pantauan Gizi & Makan'}
               </h2>
               <p className="text-xs text-[#687386] dark:text-[#8FA2BE] truncate">
-                {isEn
-                  ? 'Daily nutritional accounting calibrated with your TDEE'
-                  : 'Perhitungan gizi harian terkalibrasi dengan target TDEE'}
+                {isEn ? 'Calories & macros' : 'Kalori & makro harian'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
             {/* Date Navigator & Interactive Calendar Picker Trigger */}
-            <div className="flex items-center bg-[#F8FAFC] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#1E2F50] rounded-xl p-1 text-xs">
+            <div className="flex items-center bg-[#F8FAFC] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#243B61] rounded-xl p-1 text-xs">
               <button
                 type="button"
                 onClick={() => handleChangeDate(-1)}
@@ -1166,7 +1241,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-10 h-10 rounded-xl bg-[#F8FAFC] dark:bg-[#152340] dark:border dark:border-[#223457] hover:bg-[#E4E8EF] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#8FA2BE] flex items-center justify-center transition cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-xl bg-[#F8FAFC] dark:bg-[#152340] dark:border dark:border-[#2B436B] hover:bg-[#E4E8EF] dark:hover:bg-[#1B2D52] text-[#687386] dark:text-[#8FA2BE] flex items-center justify-center transition cursor-pointer shrink-0"
               aria-label={isEn ? 'Close modal' : 'Tutup modal'}
             >
               <X className="w-5 h-5" />
@@ -1207,7 +1282,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
           )}
 
           {/* Unified Calorie & Macro Circular Progress Summary */}
-          <div className="pb-5 border-b border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+          <div className="pb-5 border-b border-[#C8D3E2] dark:border-[#243B61] space-y-4">
             <NutritionProgressCircle
               progress={progress}
               variant="modal"
@@ -1362,7 +1437,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
               };
 
               return (
-                <div className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] space-y-2.5 text-xs">
+                <div className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
                       <span className="font-bold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5">
@@ -1397,7 +1472,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         </span>
                       )}
                       {!goalFoodRec.isPaused && !targets.isPaused && (
-                        <div className="inline-flex rounded-lg border border-[#E4E8EF] dark:border-[#223457] overflow-hidden">
+                        <div className="inline-flex rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] overflow-hidden">
                           <button
                             type="button"
                             onClick={() => setShowDailyPlanView(false)}
@@ -1436,10 +1511,8 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           : 'Rekomendasi makanan berbasis target dijeda sampai data biometrik profil lengkap dan valid.')}
                     </p>
                   ) : dailyPlan.isRemainingBudgetMet || goalFoodRec.remainingCalories <= 40 ? (
-                    <p className="text-xs text-emerald-700 dark:text-emerald-400 leading-relaxed">
-                      {isEn
-                        ? "Today's calorie budget has been fulfilled based on your logged items. Focus on hydration and sleep recovery."
-                        : 'Target kalori harian Anda hari ini telah terpenuhi dari catatan makan Anda. Fokus pada kecukupan air minum dan pemulihan.'}
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                      {isEn ? 'Daily calorie target met.' : 'Target kalori hari ini terpenuhi.'}
                     </p>
                   ) : !showDailyPlanView ? (
                     <div className="grid sm:grid-cols-3 gap-2">
@@ -1455,7 +1528,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         return (
                           <div
                             key={item.food.id}
-                            className="p-2.5 rounded-xl border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#111D35] flex flex-col justify-between gap-2"
+                            className="p-2.5 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#111D35] flex flex-col justify-between gap-2"
                           >
                             <button
                               type="button"
@@ -1482,7 +1555,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                                 </span>
                               )}
                             </button>
-                            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E4E8EF]/70 dark:border-[#1E2F50]/80">
+                            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#DCE3ED] dark:border-[#243B61]">
                               <span className="text-xs text-[#687386] dark:text-[#8FA2BE]">
                                 {item.nutritionSource || item.food.nutritionSource || 'TKPI/USDA'}
                               </span>
@@ -1532,7 +1605,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           return (
                             <div
                               key={mIdx}
-                              className="p-2.5 rounded-xl border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#111D35] space-y-1.5"
+                              className="p-2.5 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#111D35] space-y-1.5"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-bold text-[#202938] dark:text-[#F8FAFC] text-xs">
@@ -1542,7 +1615,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                                   {meal.totalMealCalories} kkal
                                 </span>
                               </div>
-                              <div className="space-y-1.5 pt-1 border-t border-[#E4E8EF]/70 dark:border-[#1E2F50]">
+                              <div className="space-y-1.5 pt-1 border-t border-[#DCE3ED] dark:border-[#243B61]">
                                 {meal.suggestedFoods.map((f, fIdx) => {
                                   const altKey = `${mIdx}_${fIdx}`;
                                   const selectedAlt = selectedMealAltMap[altKey]
@@ -1627,7 +1700,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                                               className={`text-xs px-1.5 py-0.5 rounded border cursor-pointer ${
                                                 selectedMealAltMap[altKey] === alt.foodId
                                                   ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                                                  : 'border-[#E4E8EF] dark:border-[#24385E] text-[#687386] dark:text-[#B0C0D8]'
+                                                  : 'border-[#C8D3E2] dark:border-[#2E4873] text-[#687386] dark:text-[#B0C0D8]'
                                               }`}
                                             >
                                               {alt.foodName} ({alt.portionDescription})
@@ -1651,7 +1724,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
           </div>
 
           {/* View Mode Navigation Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#E4E8EF] dark:border-[#1E2F50] overflow-x-auto">
+          <div className="flex items-center gap-2 border-b border-[#C8D3E2] dark:border-[#243B61] overflow-x-auto">
             <button
               onClick={() => setActiveTab('form')}
               className={`min-h-[44px] pb-2.5 px-3 text-xs font-semibold border-b-2 transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
@@ -1714,9 +1787,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     <Camera className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
                     <span className="text-[#202938] dark:text-[#E2EAF6] font-medium truncate">
-                      {isEn
-                        ? 'Prefer scanning a plate photo instead of typing?'
-                        : 'Ingin mencatat cepat dengan foto makanan di piring?'}
+                      {isEn ? 'Quick log via camera' : 'Catat cepat dengan foto'}
                     </span>
                   </div>
                   <button
@@ -1725,7 +1796,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                     className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <Camera className="w-3.5 h-3.5" />
-                    <span>{isEn ? 'Scan Meal Photo (AI)' : 'Scan Foto Makanan (AI)'}</span>
+                    <span>{isEn ? 'Scan Meal Photo (AI)' : 'Scan Foto (AI)'}</span>
                   </button>
                 </div>
               )}
@@ -1754,7 +1825,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                     className={`min-h-[44px] py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
                       itemKind === 'food'
                         ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                        : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
+                        : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
                     }`}
                   >
                     <Utensils className="w-4 h-4" />
@@ -1773,7 +1844,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                     className={`min-h-[44px] py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer ${
                       itemKind === 'beverage'
                         ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                        : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
+                        : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
                     }`}
                   >
                     <Droplets className="w-4 h-4 text-sky-500" />
@@ -1797,7 +1868,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                       className={`min-h-[40px] p-2.5 rounded-xl border text-xs font-semibold text-center transition cursor-pointer ${
                         mealType === m
                           ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                          : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
+                          : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
                       }`}
                     >
                       {isEn ? mealTypeLabels[m].en : mealTypeLabels[m].id}
@@ -1861,7 +1932,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           ? 'e.g., cooked white rice, fried chicken breast, stir-fried greens...'
                           : 'Contoh: nasi putih matang, dada ayam goreng tepung, kangkung tumis...'
                       }
-                      className="flex-1 min-h-[44px] py-2.5 px-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-sm text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] transition"
+                      className="flex-1 min-h-[44px] py-2.5 px-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-sm text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] transition"
                     />
                     <button
                       type="button"
@@ -1883,7 +1954,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
 
                   {/* Live Database Variant Autocomplete Dropdown */}
                   {dbSuggestions.length > 0 && showDbSuggestions && !isQueryAnalyzed && (
-                    <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-[#0F1B33] border border-[#E4E8EF] dark:border-[#24385E] shadow-xl overflow-hidden divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] max-h-64 overflow-y-auto">
+                    <div className="absolute z-30 left-0 right-0 mt-1.5 rounded-2xl bg-white dark:bg-[#0F1B33] border border-[#C8D3E2] dark:border-[#2E4873] shadow-xl overflow-hidden divide-y divide-[#D2DCE9] dark:divide-[#243B61] max-h-64 overflow-y-auto">
                       {dbSuggestions.map((opt) => (
                         <button
                           key={opt.foodKey}
@@ -2036,7 +2107,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         className={`py-1 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                           manualBasisMode === 'perServing'
                             ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                            : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#223457] text-[#687386] dark:text-[#8FA2BE]'
+                            : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2B436B] text-[#687386] dark:text-[#8FA2BE]'
                         }`}
                       >
                         {isEn ? 'Per Serving Label' : 'Per Takaran Saji Kemasan'}
@@ -2047,7 +2118,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         className={`py-1 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${
                           manualBasisMode === 'per100'
                             ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                            : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#223457] text-[#687386] dark:text-[#8FA2BE]'
+                            : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2B436B] text-[#687386] dark:text-[#8FA2BE]'
                         }`}
                       >
                         {isEn ? `Per 100${itemKind === 'beverage' ? 'ml' : 'g'}` : `Per 100${itemKind === 'beverage' ? 'ml' : 'g'}`}
@@ -2062,7 +2133,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                             step="any"
                             value={manualServingSizeStr}
                             onChange={(e) => setManualServingSizeStr(e.target.value)}
-                            className="w-20 px-2 py-1 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] text-right tabular-nums"
+                            className="w-20 px-2 py-1 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] text-right tabular-nums"
                           />
                           <span className="text-xs text-[#687386] dark:text-[#8FA2BE]">
                             {itemKind === 'beverage' ? 'ml' : 'g'}
@@ -2080,7 +2151,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           value={manualCaloriesStr}
                           onChange={(e) => setManualCaloriesStr(e.target.value)}
                           placeholder="150"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                         />
                       </div>
                       <div>
@@ -2091,7 +2162,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           value={manualProteinStr}
                           onChange={(e) => setManualProteinStr(e.target.value)}
                           placeholder="7"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                         />
                       </div>
                       <div>
@@ -2102,7 +2173,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           value={manualCarbsStr}
                           onChange={(e) => setManualCarbsStr(e.target.value)}
                           placeholder="22"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                         />
                       </div>
                       <div>
@@ -2113,7 +2184,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           value={manualFatStr}
                           onChange={(e) => setManualFatStr(e.target.value)}
                           placeholder="3.5"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                         />
                       </div>
                       <div className="col-span-2 sm:col-span-1">
@@ -2124,7 +2195,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           value={manualFiberStr}
                           onChange={(e) => setManualFiberStr(e.target.value)}
                           placeholder="0"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] tabular-nums"
                         />
                       </div>
                     </div>
@@ -2183,7 +2254,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                               setFormError(null);
                               handleAnalyzeFoodQuery(s.query);
                             }}
-                            className="py-1.5 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#163063] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] transition flex items-center gap-1 cursor-pointer"
+                            className="py-1.5 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#163063] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] transition flex items-center gap-1 cursor-pointer"
                           >
                             <span>{isEn ? s.labelEn : s.labelId}</span>
                           </button>
@@ -2199,7 +2270,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                               setFormError(null);
                               handleAnalyzeFoodQuery(s.query);
                             }}
-                            className="py-1.5 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#163063] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] transition cursor-pointer"
+                            className="py-1.5 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#163063] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] transition cursor-pointer"
                           >
                             {isEn ? s.labelEn : s.labelId}
                           </button>
@@ -2302,7 +2373,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                             className={`p-2 rounded-xl text-center border transition cursor-pointer ${
                               beverageUnit === u.id
                                 ? 'bg-sky-600 text-white border-sky-600'
-                                : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#223457] text-[#687386] dark:text-[#8FA2BE]'
+                                : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2B436B] text-[#687386] dark:text-[#8FA2BE]'
                             }`}
                           >
                             <div className="text-xs font-bold uppercase">{u.label}</div>
@@ -2321,7 +2392,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                             setFormError(null);
                           }}
                           placeholder={beverageUnit === 'ml' ? 'Volume (ml)' : `Jumlah ${beverageUnit}`}
-                          className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-sm text-[#202938] dark:text-[#F8FAFC] font-semibold tabular-nums"
+                          className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-sm text-[#202938] dark:text-[#F8FAFC] font-semibold tabular-nums"
                         />
                         <span className="text-xs text-[#687386] dark:text-[#8FA2BE] font-medium">
                           {beverageUnit === 'scoop'
@@ -2346,7 +2417,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         value={brandOrLabel}
                         onChange={(e) => setBrandOrLabel(e.target.value)}
                         placeholder={isEn ? "e.g. Optimum Nutrition, Muscle First, Ultra Milk" : "Contoh: Evolene, Optimum Nutrition, Ultra Milk"}
-                        className="w-full min-h-[40px] py-2.5 px-3 rounded-xl bg-white dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC]"
+                        className="w-full min-h-[40px] py-2.5 px-3 rounded-xl bg-white dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC]"
                       />
                       <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
                         {isEn
@@ -2377,7 +2448,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           setFormError(null);
                         }}
                         placeholder={isEn ? 'Enter weight in grams (e.g. 150)' : 'Berat makanan (misal: 150 gram)'}
-                        className="w-full min-h-[42px] py-2.5 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-sm text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] transition font-medium tabular-nums"
+                        className="w-full min-h-[42px] py-2.5 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-sm text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] transition font-medium tabular-nums"
                       />
                       <div className="flex gap-1.5 pt-0.5">
                         {[50, 100, 150, 200, 250].map((w) => (
@@ -2391,7 +2462,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                             className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer tabular-nums ${
                               weightGramsStr === String(w)
                                 ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                                : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE]'
+                                : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE]'
                             }`}
                           >
                             {w}g
@@ -2418,7 +2489,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           setFormError(null);
                         }}
                         placeholder={isEn ? 'e.g. 1 or 1.5' : 'Misal: 1 atau 1.5 porsi'}
-                        className="w-full min-h-[40px] py-2 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] transition"
+                        className="w-full min-h-[40px] py-2 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] transition"
                       />
                     </div>
                   </div>
@@ -2434,7 +2505,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         className={`min-h-[42px] p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                           weightState === 'cooked'
                             ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                            : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE]'
+                            : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE]'
                         }`}
                       >
                         <Check className={`w-3.5 h-3.5 ${weightState === 'cooked' ? 'opacity-100' : 'opacity-0'}`} />
@@ -2447,21 +2518,17 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         className={`min-h-[42px] p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                           weightState === 'raw'
                             ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                            : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE]'
+                            : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE]'
                         }`}
                       >
                         <Check className={`w-3.5 h-3.5 ${weightState === 'raw' ? 'opacity-100' : 'opacity-0'}`} />
                         <span>{isEn ? 'Weighed Raw' : 'Ditimbang Mentah'}</span>
                       </button>
                     </div>
-                    <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
+                    <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
                       {weightState === 'raw'
-                        ? isEn
-                          ? 'Uses raw food density & calculates moisture cooking shrinkage.'
-                          : 'Dihitung dengan kepadatan bahan mentah (beras sebelum dimasak / daging segar).'
-                        : isEn
-                        ? 'Uses ready-to-eat cooked density (cooked rice, boiled egg, roasted meat).'
-                        : 'Dihitung dari berat siap santap (nasi putih matang, ayam matang).'}
+                        ? isEn ? 'Raw weight basis' : 'Basis berat bahan mentah'
+                        : isEn ? 'Cooked weight basis' : 'Basis berat siap santap'}
                     </p>
                   </div>
                 </div>
@@ -2499,7 +2566,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
                             isSelected
                               ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                              : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
+                              : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
                           }`}
                         >
                           <span className="text-xs font-semibold block truncate">
@@ -2545,14 +2612,14 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         className={`p-2.5 rounded-xl border text-left transition flex items-start gap-2 cursor-pointer ${
                           isChecked
                             ? 'bg-[#EAF1FB] dark:bg-[#163063] border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                            : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
+                            : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61] text-[#687386] dark:text-[#8FA2BE] hover:border-[#2563EB]/40'
                         }`}
                       >
                         <div
                           className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
                             isChecked
                               ? 'bg-[#2563EB] dark:bg-[#3B82F6] border-transparent text-white'
-                              : 'border-[#E4E8EF] dark:border-[#24385E]'
+                              : 'border-[#C8D3E2] dark:border-[#2E4873]'
                           }`}
                         >
                           {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -2571,7 +2638,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                 </div>
 
                 {selectedExtras.length > 0 && (
-                  <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2 mt-2">
+                  <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-2 mt-2">
                     <span className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] block">
                       {isEn ? 'Customize Quantity for Selected Extras:' : 'Sesuaikan Takaran Bahan Tambahan Terpilih:'}
                     </span>
@@ -2584,7 +2651,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         return (
                           <div
                             key={extra.id}
-                            className="flex items-center justify-between py-2 border-b border-[#E4E8EF] dark:border-[#1E2F50] gap-2"
+                            className="flex items-center justify-between py-2 border-b border-[#C8D3E2] dark:border-[#243B61] gap-2"
                           >
                             <span className="text-xs font-medium truncate text-[#202938] dark:text-[#F8FAFC]">
                               {extra.name}
@@ -2599,7 +2666,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                                   setExtraCustomGrams((prev) => ({ ...prev, [extra.id]: val }));
                                 }}
                                 placeholder={isEn ? "Grams" : "Gram"}
-                                className="w-16 px-2 py-1 text-xs text-right rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-[#F8FAFC] dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] tabular-nums"
+                                className="w-16 px-2 py-1 text-xs text-right rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-[#F8FAFC] dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC] focus:outline-none focus:border-[#2563EB] tabular-nums"
                               />
                               <span className="text-xs font-semibold text-[#687386] dark:text-[#8FA2BE]">g</span>
                             </div>
@@ -2612,7 +2679,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
               </div>
 
               {/* Unified Verified Calculation Preview */}
-              <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+              <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
@@ -2653,7 +2720,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                 </div>
 
                 {analysisStatus === 'loading' ? (
-                  <div className="p-4 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#0B1426] border border-[#BFDBFE] dark:border-[#24385E] flex items-center justify-center gap-2.5 text-xs text-[#1E3A8A] dark:text-[#CBD5E1]">
+                  <div className="p-4 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#0B1426] border border-[#BFDBFE] dark:border-[#2E4873] flex items-center justify-center gap-2.5 text-xs text-[#1E3A8A] dark:text-[#CBD5E1]">
                     <Loader2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] animate-spin shrink-0" />
                     <span className="font-semibold">
                       {isEn ? 'Searching external database & estimating nutrition with AI...' : 'Mencari di database eksternal & menganalisis estimasi nutrisi AI...'}
@@ -2681,7 +2748,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                     </button>
                   </div>
                 ) : !isQueryAnalyzed ? (
-                  <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-dashed border-[#D5DCE6] dark:border-[#24385E] flex items-center justify-between gap-3 text-xs text-[#687386] dark:text-[#B0C0D8]">
+                  <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-dashed border-[#D5DCE6] dark:border-[#2E4873] flex items-center justify-between gap-3 text-xs text-[#687386] dark:text-[#B0C0D8]">
                     <div className="flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
                       <span>
@@ -2731,7 +2798,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                   <>
                     {/* Transparent Difference Notice & Preserved Attributes */}
                     {(aiResult?.exactMatchNotFound || formatFoodAttributeBadges(aiResult?.foodAttributes, isEn).length > 0) && (
-                      <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2 text-xs">
+                      <div className="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2 text-xs">
                         {aiResult?.exactMatchNotFound && aiResult?.differenceNotice && (
                           <div className="flex items-start gap-2 text-[#475569] dark:text-[#CBD5E1]">
                             <Info className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
@@ -2770,7 +2837,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                       </div>
                     )}
 
-                    <div className="border-y border-[#E4E8EF] dark:border-[#1E2F50] grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-center">
+                    <div className="border-y border-[#C8D3E2] dark:border-[#243B61] grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] text-center">
                       <div className="p-3">
                         <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">{isEn ? 'Calories' : 'Kalori'}</span>
                         <span className="text-base font-bold font-display text-[#2563EB] dark:text-[#60A5FA] tabular-nums">
@@ -2852,7 +2919,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                         resetAnalysisState();
                         setSelectedExtras([]);
                       }}
-                      className="min-h-[44px] py-3 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition cursor-pointer"
+                      className="min-h-[44px] py-3 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition cursor-pointer"
                     >
                       {isEn ? 'Cancel Edit' : 'Batal Edit'}
                     </button>
@@ -2888,7 +2955,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
           {activeTab === 'list' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#687386] dark:text-[#8FA2BE]">
+                <h3 className="text-xs font-semibold font-sans uppercase tracking-wider text-[#687386] dark:text-[#8FA2BE]">
                   {isEn
                     ? `Logged Meals for ${selectedDate === todayStr ? 'Today' : ''} (${formatFriendlyDate(selectedDate, true)})`
                     : `Catatan Makanan untuk ${selectedDate === todayStr ? 'Hari Ini' : ''} (${formatFriendlyDate(selectedDate, false)})`}
@@ -2901,20 +2968,15 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
               </div>
 
               {dayMealLog.items.length === 0 ? (
-                <div className="py-10 px-4 text-center border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2.5">
+                <div className="py-10 px-4 text-center border-t border-[#C8D3E2] dark:border-[#243B61] space-y-2.5">
                   <div className="w-10 h-10 rounded-full bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] mx-auto flex items-center justify-center">
                     <Utensils className="w-5 h-5" />
                   </div>
                   <h4 className="text-base font-semibold text-[#202938] dark:text-[#F8FAFC]">
                     {isEn
-                      ? `No food items logged for ${formatFriendlyDate(selectedDate, true)}`
-                      : `Belum ada makanan dicatat untuk tanggal ${formatFriendlyDate(selectedDate, false)}`}
+                      ? `No meals logged (${formatFriendlyDate(selectedDate, true)})`
+                      : `Belum ada catatan (${formatFriendlyDate(selectedDate, false)})`}
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] max-w-sm mx-auto">
-                    {isEn
-                      ? 'Click the "Log Food Form" tab to enter your breakfast, lunch, dinner, or snacks for this date.'
-                      : 'Buka tab "Form Catat Makanan" untuk mencatat sarapan, makan siang, makan malam, atau camilan untuk tanggal ini.'}
-                  </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab('form')}
@@ -2935,7 +2997,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                     return (
                       <div
                         key={mType}
-                        className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50]"
+                        className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61]"
                       >
                         <div className="pb-2 flex items-center justify-between">
                           <span className="text-sm font-semibold text-[#202938] dark:text-[#F8FAFC]">
@@ -2946,7 +3008,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                           </span>
                         </div>
 
-                        <div className="divide-y divide-[#E4E8EF] dark:divide-[#1E2F50]">
+                        <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61]">
                           {itemsInMeal.map((item: LoggedFoodItem) => {
                             const isBev = item.itemKind === 'beverage' || item.category === 'beverage' || item.isWaterHydration;
                             const measureLabel = isBev
@@ -3028,7 +3090,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleEditItem(item)}
-                                    className="min-h-[38px] min-w-[38px] p-2 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition flex items-center justify-center cursor-pointer"
+                                    className="min-h-[38px] min-w-[38px] p-2 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition flex items-center justify-center cursor-pointer"
                                     title={isEn ? 'Edit Item' : 'Edit Makanan'}
                                   >
                                     <Edit2 className="w-4 h-4" />
@@ -3107,7 +3169,7 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="border-y border-[#E4E8EF] dark:border-[#1E2F50] grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50]">
+                <div className="border-y border-[#C8D3E2] dark:border-[#243B61] grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61]">
                   <div className="py-4 sm:pr-4 space-y-1">
                     <span className="text-xs text-[#687386] dark:text-[#8FA2BE] block">
                       {isEn ? 'Target Daily Calories' : 'Target Kalori Harian (TDEE)'}
@@ -3158,14 +3220,14 @@ export const MealTrackerModal: React.FC<MealTrackerModalProps> = ({
                 </div>
               )}
 
-              <div className="text-xs text-[#687386] dark:text-[#B0C0D8] flex items-start gap-2.5">
-                <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB] dark:text-[#60A5FA]" />
-                <p className="text-xs leading-relaxed">
+              <p className="text-xs text-[#687386] dark:text-[#B0C0D8] flex items-center gap-2">
+                <Info className="w-4 h-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
+                <span>
                   {isEn
-                    ? 'All food logs are persistently stored on your device via browser local storage and synced with your account. You can backup or restore your history anytime using JSON Backup.'
-                    : 'Semua catatan makanan Anda tersimpan secara persisten dan dapat dicadangkan atau dipulihkan kapan saja melalui fitur Backup JSON di Manajemen Data.'}
-                </p>
-              </div>
+                    ? 'Meals are saved on your device & synced to your account.'
+                    : 'Catatan makanan tersimpan aman & dapat di-backup lewat JSON.'}
+                </span>
+              </p>
             </div>
           )}
         </div>

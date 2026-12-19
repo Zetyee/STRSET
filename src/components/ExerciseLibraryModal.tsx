@@ -6,7 +6,7 @@ import {
 import { getExerciseVisual, ExerciseVisualItem } from '../data/exerciseVisualRegistry';
 import { ExerciseIllustration } from './ExerciseIllustration';
 import { useLanguage } from '../i18n/LanguageContext';
-import { X, Search, Sparkles } from 'lucide-react';
+import { X, Search } from 'lucide-react';
 
 interface ExerciseLibraryModalProps {
   isOpen: boolean;
@@ -101,7 +101,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-5 sm:p-7 max-h-[92vh] flex flex-col text-[#202938] dark:text-[#F8FAFC] transition-colors">
+      <div className="relative w-full max-w-4xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] p-5 sm:p-7 max-h-[92vh] flex flex-col text-[#202938] dark:text-[#F8FAFC] transition-colors">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -112,22 +112,16 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
 
         {/* Header */}
         <div className="mb-4 pr-8">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-1">
-            <Sparkles className="w-4 h-4" />
-            <span>{t('library.badge', 'StartSehat Movement Guide & Visual Library')}</span>
-          </div>
           <h2 className="text-xl sm:text-2xl font-bold font-athletic-heading tracking-wide text-[#202938] dark:text-[#F8FAFC]">
-            {t('library.title', 'StartSehat Exercise Library & Movement Guide')}
+            {t('library.title', 'Exercise Library')}
           </h2>
-          <p className="text-xs text-[#687386] dark:text-[#B0C0D8] mt-0.5">
-            {isEn
-              ? `Comprehensive biomechanics and technique guides across all ${itemsList.length} official StartSehat movements.`
-              : `Panduan teknik dan biomekanika lengkap untuk seluruh ${itemsList.length} gerakan resmi StartSehat.`}
+          <p className="text-xs text-[#687386] dark:text-[#B0C0D8] mt-0.5 tabular-nums">
+            {itemsList.length} {isEn ? 'official movements' : 'gerakan resmi'}
           </p>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="grid sm:grid-cols-3 gap-2.5 mb-4 text-xs">
+        <div className="ss-divider-b pb-4 mb-4 grid sm:grid-cols-3 gap-2.5 text-xs">
           {/* Search bar */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[#687386] dark:text-[#8FA2BE]" />
@@ -136,7 +130,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('library.searchPlaceholder', 'Search movement (e.g., squat, push-up, curl)...')}
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
             />
           </div>
 
@@ -144,7 +138,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
           <select
             value={selectedMuscle}
             onChange={(e) => setSelectedMuscle(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+            className="w-full px-3 py-2 rounded-xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
           >
             <option value="all">{t('library.allMuscles', 'All Muscle Groups')}</option>
             <option value="chest">{t('assessment.cat.chest', 'Chest')}</option>
@@ -161,7 +155,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
           <select
             value={selectedEquipment}
             onChange={(e) => setSelectedEquipment(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#E4E8EF] dark:border-[#223457] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+            className="w-full px-3 py-2 rounded-xl bg-[#F5F7FA] dark:bg-[#081020] border border-[#C8D3E2] dark:border-[#2B436B] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
           >
             <option value="all">{t('library.allEquipment', 'All Equipment')}</option>
             <option value="bodyweight">{t('equipment.bodyweight', 'No Equipment (Bodyweight)')}</option>
@@ -183,7 +177,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
             </span>
 
             {filteredItems.length === 0 ? (
-              <div className="p-6 text-center bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-[#687386] dark:text-[#8FA2BE]">
+              <div className="p-6 text-center bg-[#F5F7FA] dark:bg-[#0B1426] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] text-xs text-[#687386] dark:text-[#8FA2BE]">
                 {isEn ? 'Movement not available.' : 'Gerakan belum tersedia.'}
               </div>
             ) : (
@@ -196,7 +190,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
                     className={`w-full p-3 rounded-xl text-left border transition flex flex-col gap-1 cursor-pointer ${
                       isSelected
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] shadow-xs'
-                        : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:bg-[#1B2D52]'
+                        : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] hover:border-[#315B96]/40 dark:hover:bg-[#1B2D52]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -224,7 +218,7 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
               <>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2 py-0.5 rounded font-semibold bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border border-[#E4E8EF] dark:border-[#3B82F6]/35">
+                    <span className="px-2 py-0.5 rounded font-semibold bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] border border-[#C8D3E2] dark:border-[#3B82F6]/35">
                       {t('workout.toolLabel', 'Equipment: {tool}', { tool: activeItem.definition.equipmentLabel })}
                     </span>
                     <span className="text-[#687386] dark:text-[#8FA2BE]">
@@ -250,37 +244,9 @@ export const ExerciseLibraryModal: React.FC<ExerciseLibraryModalProps> = ({
                   onGenderChange={(g) => setCharGender(g)}
                   mode="interactive"
                 />
-
-                {/* Side-by-side Dual Phase Comparison Container */}
-                <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] overflow-hidden text-xs">
-                  <div className="px-3.5 py-2.5 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
-                    <span className="font-semibold text-[#202938] dark:text-[#F8FAFC] block">
-                      {t('library.comparisonTitle', 'Two-Phase Movement Form Comparison:')}
-                    </span>
-                  </div>
-                  <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50]">
-                    <div className="p-3.5 space-y-1">
-                      <span className="font-semibold text-[#315B96] dark:text-[#60A5FA] block">
-                        {t('library.phase1Title', 'Phase 1: Starting Position')}
-                      </span>
-                      <p className="text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                        {activeItem.visual.step1.bodyStance}
-                      </p>
-                    </div>
-
-                    <div className="p-3.5 space-y-1">
-                      <span className="font-semibold text-emerald-700 dark:text-emerald-400 block">
-                        {t('library.phase2Title', 'Phase 2: Execution / Peak Movement')}
-                      </span>
-                      <p className="text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                        {activeItem.visual.step2.bodyStance}
-                      </p>
-                    </div>
-                  </div>
-                </div>
               </>
             ) : (
-              <div className="p-8 text-center rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] text-xs text-[#687386] dark:text-[#8FA2BE]">
+              <div className="p-8 text-center rounded-xl bg-[#F5F7FA] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-xs text-[#687386] dark:text-[#8FA2BE]">
                 {isEn ? 'Movement not available.' : 'Gerakan belum tersedia.'}
               </div>
             )}

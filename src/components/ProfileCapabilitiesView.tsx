@@ -23,6 +23,7 @@ import { EditProfileModal } from './EditProfileModal';
 import { CapabilityRecordModal } from './CapabilityRecordModal';
 import { DifficultyFlameRating } from './DifficultyFlameRating';
 import { ExerciseVisualMedia } from './ExerciseIllustration';
+import { ExerciseGuideModal, ExerciseGuideInput } from './ExerciseGuideModal';
 import {
   extractEquipmentInventoryFromProfile,
   formatInventoryChips,
@@ -69,6 +70,7 @@ import {
   Crown,
   Lock,
   ArrowRight,
+  BookOpen,
 } from 'lucide-react';
 
 interface ProfileCapabilitiesViewProps {
@@ -103,6 +105,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
   const [selectedDefinitionForModal, setSelectedDefinitionForModal] =
     useState<ExerciseCapabilityDefinition | null>(null);
   const [editingDataForModal, setEditingDataForModal] = useState<any>(null);
+  const [guideExercise, setGuideExercise] = useState<ExerciseGuideInput | null>(null);
 
   // Server-synchronized 1-second live clock for real-time countdown (zero Firestore tick writes)
   const [liveNowMs, setLiveNowMs] = useState<number>(() => getSynchronizedNowMs());
@@ -529,7 +532,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastNotice && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-50 p-4 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium shadow-lg flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 max-w-sm">
+        <div className="fixed bottom-24 right-4 sm:right-6 z-50 p-4 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium shadow-lg flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 max-w-sm">
           <CheckCircle2 className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0" />
           <span>{toastNotice}</span>
         </div>
@@ -554,7 +557,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setShowRecalibrateBanner(false)}
-              className="px-3 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] text-xs font-medium text-[#687386] dark:text-[#B0C0D8] hover:bg-white dark:hover:bg-[#152340] transition"
+              className="px-3 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] text-xs font-medium text-[#687386] dark:text-[#B0C0D8] hover:bg-white dark:hover:bg-[#152340] transition"
             >
               {language === 'en' ? 'Close' : 'Tutup'}
             </button>
@@ -597,8 +600,8 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
         </div>
       )}
 
-      {/* Header Bar (Open, borderless) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Header Bar */}
+      <div className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] p-5 sm:p-6 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06),0_10px_24px_-16px_rgba(2,6,23,0.7)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
             <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC]">
@@ -610,11 +613,11 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
               </span>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
+          <h1 className="text-xl sm:text-3xl font-extrabold italic uppercase font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
             {t('profile.title', 'Profile & Capabilities')}
           </h1>
-          <p className="text-sm text-[#64748B] dark:text-[#B0C0D8] mt-1 max-w-2xl leading-relaxed">
-            {t('profile.subtitle', 'View, add, and update your physical performance records anytime without re-taking Day 1 Assessment.')}
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#B0C0D8] mt-1">
+            {isEn ? 'Manage profile, equipment, and movement records.' : 'Kelola profil, peralatan, dan catatan kemampuan.'}
           </p>
         </div>
 
@@ -633,7 +636,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
 
           <button
             onClick={() => setIsEditProfileOpen(true)}
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
           >
             <Edit2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
             <span>{t('profile.editBaseProfile', 'Edit Base Profile')}</span>
@@ -653,8 +656,8 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
         </div>
       </div>
 
-      {/* Unified Open Summary Strip */}
-      <div className="border-y border-[#E4E8EF] dark:border-[#223457] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#223457] py-4">
+      {/* Unified Summary Strip */}
+      <div className="ss-card-secondary rounded-2xl bg-white dark:bg-[#111D35] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] px-4 sm:px-5 py-3">
         <div className="py-2 sm:pr-5">
           <span className="text-xs text-[#64748B] dark:text-[#B0C0D8] block font-medium">
             {t('profile.recordedMovements', 'Recorded Movements')}
@@ -715,7 +718,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
       </div>
 
       {/* SECTION 0: STATUS MEMBERSHIP & MASA AKTIF (Real-time Server-Synced Countdown + Access Toggle) */}
-      <div className="pb-6 border-b border-[#E4E8EF] dark:border-[#223457] space-y-4">
+      <div className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             {resolvedMembership.hasActivePremiumMembership ? (
@@ -751,7 +754,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
         </div>
 
         {resolvedMembership.hasActivePremiumMembership ? (
-          <div className="rounded-2xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:via-[#17223A] dark:to-[#1F2438] border border-[#E6C775]/65 dark:border-[#F5C451]/35 p-5 space-y-4">
+          <div className="rounded-2xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:via-[#17223A] dark:to-[#1F2438] border border-[#D8B454]/75 dark:border-[#F5C451]/35 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] block">
@@ -808,14 +811,14 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                     </span>
                   </span>
                 </div>
-                <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#B0C0D8]">
                   {resolvedMembership.isPremiumAccessEnabled
                     ? isEn
-                      ? 'All Premium features are enabled. Turning this OFF temporarily locks Premium features without stopping your 30-day countdown.'
-                      : 'Seluruh fitur Premium dapat digunakan. Mematikan tombol ini akan mengunci fitur Premium sementara tanpa menghentikan countdown 30 hari.'
+                      ? 'All Premium features are active.'
+                      : 'Seluruh fitur Premium aktif.'
                     : isEn
-                    ? 'Your Premium membership has not ended. Feature access is temporarily disabled while your 30-day active countdown continues running.'
-                    : 'Membership Premium Anda belum berakhir. Akses fitur dikunci sementara, dan masa aktif 30 hari tetap berjalan hingga tanggal kedaluwarsa.'}
+                    ? 'Premium features paused · 30-day timer continues.'
+                    : 'Fitur dijeda sementara · Masa aktif tetap berjalan.'}
                 </p>
               </div>
 
@@ -911,8 +914,8 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
               )}
               <span>
                 {isEn
-                  ? 'Toggling access ON/OFF never extends, pauses, or resets the 30-day countdown.'
-                  : 'Mengubah toggle ON/OFF tidak memperpanjang, menjeda, atau mengatur ulang countdown 30 hari.'}
+                  ? 'Toggle does not pause or extend active period.'
+                  : 'Toggle tidak mengubah masa aktif 30 hari.'}
               </span>
             </div>
           </div>
@@ -930,23 +933,23 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
               <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-[#F5C451]">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>
-                  {isEn ? 'Premium Active Period Has Ended' : 'Masa Aktif Premium Telah Berakhir'}
+                  {isEn ? 'Premium Expired' : 'Masa Aktif Premium Berakhir'}
                 </span>
               </div>
             </div>
 
             {/* Disabled Toggle State for Expired Membership */}
-            <div className="rounded-xl border border-amber-300/70 dark:border-[#24385E] bg-white/70 dark:bg-[#0B1426] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl border border-amber-300/70 dark:border-[#2E4873] bg-white/70 dark:bg-[#0B1426] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 text-xs">
                 <span className="font-bold text-[#111827] dark:text-[#F8FAFC] block">
                   {isEn
-                    ? 'Premium access toggle unavailable (Countdown: 0)'
-                    : 'Toggle akses Premium dinonaktifkan (Countdown: 0)'}
+                    ? 'Premium access locked (0 days left)'
+                    : 'Akses Premium terkunci (0 hari tersisa)'}
                 </span>
                 <p className="text-[#64748B] dark:text-[#B0C0D8]">
                   {isEn
-                    ? 'Your 30-day Premium period has expired. Purchase a new Premium membership to re-enable access.'
-                    : 'Masa aktif telah habis. Dapatkan membership Premium baru untuk memperoleh akses kembali.'}
+                    ? 'Renew Premium to re-enable access.'
+                    : 'Perpanjang Premium untuk membuka fitur kembali.'}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0 opacity-60">
@@ -961,7 +964,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                   disabled={true}
                   aria-label={isEn ? 'Premium Access Unavailable' : 'Tombol Akses Premium Tidak Tersedia'}
                   data-testid="premium-access-toggle"
-                  className="relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border bg-slate-200 border-slate-300 dark:bg-[#152340] dark:border-[#24385E] cursor-not-allowed"
+                  className="relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border bg-slate-200 border-slate-300 dark:bg-[#152340] dark:border-[#2E4873] cursor-not-allowed"
                 >
                   <span className="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm translate-x-1" />
                 </button>
@@ -970,24 +973,20 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
 
             {(resolvedMembership.expiredAt || resolvedMembership.expiresAt) && (
               <p className="text-xs text-[#64748B] dark:text-[#B0C0D8]">
-                {isEn ? 'Ended on:' : 'Berakhir pada:'}{' '}
+                {isEn ? 'Ended:' : 'Berakhir:'}{' '}
                 <strong className="text-[#111827] dark:text-[#F8FAFC] tabular-nums">
                   {formatMembershipExpiryDate(
                     resolvedMembership.expiredAt || resolvedMembership.expiresAt,
                     language
                   )}
                 </strong>
+                {' · '}
+                {isEn ? 'All workout & nutrition logs saved.' : 'Semua riwayat latihan & gizi tetap tersimpan.'}
               </p>
             )}
-
-            <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
-              {isEn
-                ? 'Your account has returned to Regular. All workout logs, streaks, hydration, nutrition logs, and body measurements remain safely preserved. Upgrade anytime to unlock Premium tools for another 30 days.'
-                : 'Akun Anda kini kembali menggunakan paket Reguler. Seluruh riwayat latihan, streak, hidrasi, catatan nutrisi, dan pengukuran tubuh tetap tersimpan aman. Upgrade kembali untuk membuka fitur Premium selama 30 hari.'}
-            </p>
           </div>
         ) : (
-          <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] p-5 space-y-3">
+          <div className="rounded-2xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] block">
@@ -1006,17 +1005,17 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
             </div>
 
             {/* Disabled Toggle State for Regular/Free User */}
-            <div className="rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#111D35] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#111D35] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5 text-xs">
                 <span className="font-bold text-[#111827] dark:text-[#F8FAFC] block">
                   {isEn
-                    ? 'Premium access toggle unavailable (Countdown: 0)'
-                    : 'Toggle akses Premium tidak aktif (Countdown: 0)'}
+                    ? 'Premium Access: OFF'
+                    : 'Akses Premium: NONAKTIF'}
                 </span>
                 <p className="text-[#64748B] dark:text-[#B0C0D8]">
                   {isEn
-                    ? 'Requires an active StartSehat Premium membership.'
-                    : 'Memerlukan membership StartSehat Premium yang aktif untuk mengaktifkan kontrol akses.'}
+                    ? 'Unlock Nutrition AI, Body Analysis, Overload & Weekly Insights.'
+                    : 'Buka AI Nutrisi, Analisis Tubuh, Overload & Evaluasi Mingguan.'}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0 opacity-60">
@@ -1031,25 +1030,19 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                   disabled={true}
                   aria-label={isEn ? 'Premium Access Unavailable' : 'Tombol Akses Premium Tidak Tersedia'}
                   data-testid="premium-access-toggle"
-                  className="relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border bg-slate-200 border-slate-300 dark:bg-[#152340] dark:border-[#24385E] cursor-not-allowed"
+                  className="relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border bg-slate-200 border-slate-300 dark:bg-[#152340] dark:border-[#2E4873] cursor-not-allowed"
                 >
                   <span className="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm translate-x-1" />
                 </button>
               </div>
             </div>
-
-            <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
-              {isEn
-                ? 'Upgrade to StartSehat Premium (30-day access) to unlock Deep Body Analysis, Nutrition & Meal Tracking, Food Recommendations, Calorie/Macro Targets, Progressive Overload, and Weekly Evaluation.'
-                : 'Upgrade ke StartSehat Premium (masa aktif 30 hari) untuk membuka Analisis Tubuh Mendalam, Pantauan Gizi & Makan, Saran Makanan, Target Kalori/Makro, Progressive Overload, dan Evaluasi Mingguan.'}
-            </p>
           </div>
         )}
       </div>
 
-      {/* SECTION 1: DATA PROFIL DASAR (Open section, no wrapper card) */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* SECTION 1: DATA PROFIL DASAR */}
+      <div className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06)]">
+        <div className="ss-divider-b pb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <User className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
             <h2 className="text-lg font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
@@ -1171,7 +1164,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                   const updated = StorageService.dismissPendingGoalProgramAdjustment();
                   if (updated) onUpdateUser(updated);
                 }}
-                className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-[#24385E] bg-white dark:bg-[#152340] text-xs font-semibold cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-[#2E4873] bg-white dark:bg-[#152340] text-xs font-semibold cursor-pointer"
               >
                 {language === 'en' ? 'Keep Current' : 'Pertahankan'}
               </button>
@@ -1190,19 +1183,14 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
         )}
       </div>
 
-      {/* SECTION 1.5: PERALATAN LATIHAN SAYA (Open hairline-separated section) */}
-      <div className="pt-6 border-t border-[#E4E8EF] dark:border-[#223457] space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* SECTION 1.5: PERALATAN LATIHAN SAYA */}
+      <div className="ss-card-secondary rounded-2xl bg-white dark:bg-[#111D35] p-5 sm:p-6 space-y-3">
+        <div className="ss-divider-b pb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold font-display text-[#111827] dark:text-[#F8FAFC] flex items-center gap-2">
               <Dumbbell className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
               <span>{language === 'en' ? 'My Training Equipment' : 'Peralatan Latihan Saya'}</span>
             </h2>
-            <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5">
-              {language === 'en'
-                ? 'Update equipment inventory anytime without resetting workout progress.'
-                : 'Tambah, ubah, atau hapus peralatan latihan kapan saja tanpa mereset progres.'}
-            </p>
           </div>
           {onOpenEquipmentManager && (
             <button
@@ -1243,8 +1231,9 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
         )}
       </div>
 
-      {/* SECTION 2: BAGIAN KHUSUS DATA KEMAMPUAN GERAKAN (Open header + grid without outer wrapper box) */}
-      <div className="pt-6 border-t border-[#E4E8EF] dark:border-[#223457] space-y-5">
+      {/* SECTION 2: BAGIAN KHUSUS DATA KEMAMPUAN GERAKAN */}
+      <div className="space-y-4">
+        <div className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] p-5 sm:p-6 space-y-4 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -1305,7 +1294,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={language === 'en' ? 'Search exercise or muscle...' : 'Cari gerakan atau otot...'}
-              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#111827] dark:text-[#F8FAFC] placeholder:dark:text-[#8FA2BE] focus:outline-hidden focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#111827] dark:text-[#F8FAFC] placeholder:dark:text-[#8FA2BE] focus:outline-hidden focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
             />
             {searchQuery && (
               <button
@@ -1320,8 +1309,8 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
         </div>
 
         {/* Categories Tabs & Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#E4E8EF] dark:border-[#223457]">
-          <div className="flex items-center gap-1 p-1 bg-[#F8FAFC] dark:bg-[#081020] rounded-xl border border-[#E4E8EF] dark:border-[#1E2F50] overflow-x-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#C8D3E2] dark:border-[#2B436B]">
+          <div className="flex items-center gap-1 p-1 bg-[#F8FAFC] dark:bg-[#081020] rounded-xl border border-[#C8D3E2] dark:border-[#243B61] overflow-x-auto">
             <button
               type="button"
               data-testid="capabilities-tab-all"
@@ -1375,7 +1364,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
           {/* Status Segmented Filter */}
           <div className="flex items-center gap-2 text-xs">
             <span className="text-xs text-[#687386] dark:text-[#B0C0D8] hidden sm:inline">Status:</span>
-            <div className="flex items-center gap-1 p-0.5 bg-[#F8FAFC] dark:bg-[#081020] rounded-lg border border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="flex items-center gap-1 p-0.5 bg-[#F8FAFC] dark:bg-[#081020] rounded-lg border border-[#C8D3E2] dark:border-[#243B61]">
               <button
                 onClick={() => setStatusFilter('all')}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition cursor-pointer ${
@@ -1409,18 +1398,16 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
             </div>
           </div>
         </div>
+        </div>
 
         {/* Exercises Cards Grid */}
         {filteredExercises.length === 0 ? (
-          <div className="p-8 text-center bg-[#F8FAFC] dark:bg-[#0B1426] rounded-2xl border border-[#E4E8EF] dark:border-[#223457] space-y-3">
+          <div className="p-8 text-center bg-[#F8FAFC] dark:bg-[#0B1426] rounded-2xl border border-[#C8D3E2] dark:border-[#2B436B] space-y-3">
             <Info className="w-6 h-6 text-[#687386] dark:text-[#B0C0D8] mx-auto" />
             <div className="space-y-1">
               <h3 className="text-base font-semibold text-[#202938] dark:text-[#F8FAFC]">
-                Tidak ada gerakan yang sesuai dengan kriteria filter
+                {isEn ? 'No matching movements' : 'Tidak ada gerakan yang cocok'}
               </h3>
-              <p className="text-xs text-[#687386] dark:text-[#B0C0D8] max-w-md mx-auto">
-                Coba ubah kata kunci pencarian atau aktifkan opsi "Tampilkan Semua Alat". Anda juga dapat memasukkan gerakan baru melalui tombol Tambah Data Gerakan.
-              </p>
             </div>
             <button
               onClick={() => {
@@ -1428,7 +1415,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                 setStatusFilter('all');
                 setFilterMyEquipmentOnly(false);
               }}
-              className="px-4 py-2 rounded-lg bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] cursor-pointer"
             >
               Reset Filter
             </button>
@@ -1461,8 +1448,8 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                   data-exercise-group={def.registryGroup || 'main_workout'}
                   className={`p-5 rounded-2xl border transition flex flex-col justify-between gap-3 ${
                     hasData
-                      ? 'bg-white dark:bg-[#111D35] border-[#E4E8EF] dark:border-[#223457] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/50 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]'
-                      : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1D2D4C]'
+                      ? 'bg-white dark:bg-[#111D35] border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/50 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]'
+                      : 'bg-[#F8FAFC] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61]'
                   }`}
                 >
                   <div className="space-y-3">
@@ -1520,7 +1507,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
 
                     {/* Capability Metrics Readout (Flat, Unboxed) */}
                     {hasData ? (
-                      <div className="pt-3 border-t border-[#E4E8EF]/70 dark:border-[#223457] space-y-1.5 text-xs">
+                      <div className="pt-3 border-t border-[#DCE3ED] dark:border-[#2B436B] space-y-1.5 text-xs">
                         {isBw && bwRecord ? (
                           <>
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1629,77 +1616,98 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
                         ) : null}
                       </div>
                     ) : (
-                      <p className="pt-3 border-t border-[#E4E8EF]/60 dark:border-[#1D2D4C] text-xs text-[#687386] dark:text-[#B0C0D8]">
+                      <p className="pt-3 border-t border-[#DCE3ED] dark:border-[#243B61] text-xs text-[#687386] dark:text-[#B0C0D8]">
                         Belum ada catatan repetisi atau beban untuk gerakan ini.
                       </p>
                     )}
                   </div>
 
                   {/* Action Buttons Row */}
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E4E8EF]/70 dark:border-[#223457]/70 text-xs">
-                    {hasData ? (
-                      <>
-                        <button
-                          onClick={() => {
-                            setDeleteTarget({
-                              type: isBw ? 'bodyweight' : 'resistance',
-                              id: isBw ? bwRecord!.id : resRecord!.id,
-                              name: def.name,
-                            });
-                          }}
-                          className="min-h-[38px] px-3 py-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Hapus Data</span>
-                        </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#DCE3ED] dark:border-[#243B61] text-xs">
+                    <button
+                      type="button"
+                      data-testid="lihat-panduan-btn"
+                      onClick={() =>
+                        setGuideExercise({
+                          id: def.id,
+                          canonicalId: def.id,
+                          capabilityExerciseId: def.id,
+                          name: def.name,
+                          targetMuscle: def.targetMuscleGroup,
+                          equipment: def.equipmentLabel,
+                        })
+                      }
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#DBEAFE] dark:hover:bg-[#1D3E7E] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                      <span>Lihat Panduan</span>
+                    </button>
 
+                    <div className="flex items-center gap-2 ml-auto">
+                      {hasData ? (
+                        <>
+                          <button
+                            onClick={() => {
+                              setDeleteTarget({
+                                type: isBw ? 'bodyweight' : 'resistance',
+                                id: isBw ? bwRecord!.id : resRecord!.id,
+                                name: def.name,
+                              });
+                            }}
+                            className="min-h-[38px] px-3 py-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus Data</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              setSelectedDefinitionForModal(def);
+                              if (isBw && bwRecord) {
+                                setEditingDataForModal({
+                                  isBodyweight: true,
+                                  reps: bwRecord.reps,
+                                  durationSeconds: bwRecord.durationSeconds,
+                                  variation: bwRecord.movementVariation,
+                                  difficultyRating: bwRecord.difficultyRating,
+                                  notes: bwRecord.notes,
+                                  exerciseName: def.name,
+                                });
+                              } else if (resRecord) {
+                                setEditingDataForModal({
+                                  isBodyweight: false,
+                                  weightKg: resRecord.weightKg,
+                                  reps: resRecord.reps,
+                                  sets: resRecord.sets,
+                                  loadType: resRecord.loadType,
+                                  notes: resRecord.notes,
+                                  exerciseName: def.name,
+                                  category: def.category,
+                                  equipmentType: resRecord.equipmentType,
+                                });
+                              }
+                              setIsCapabilityModalOpen(true);
+                            }}
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2E4873] hover:border-[#2563EB] dark:hover:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
+                            <span>Edit</span>
+                          </button>
+                        </>
+                      ) : (
                         <button
                           onClick={() => {
                             setSelectedDefinitionForModal(def);
-                            if (isBw && bwRecord) {
-                              setEditingDataForModal({
-                                isBodyweight: true,
-                                reps: bwRecord.reps,
-                                durationSeconds: bwRecord.durationSeconds,
-                                variation: bwRecord.movementVariation,
-                                difficultyRating: bwRecord.difficultyRating,
-                                notes: bwRecord.notes,
-                                exerciseName: def.name,
-                              });
-                            } else if (resRecord) {
-                              setEditingDataForModal({
-                                isBodyweight: false,
-                                weightKg: resRecord.weightKg,
-                                reps: resRecord.reps,
-                                sets: resRecord.sets,
-                                loadType: resRecord.loadType,
-                                notes: resRecord.notes,
-                                exerciseName: def.name,
-                                category: def.category,
-                                equipmentType: resRecord.equipmentType,
-                              });
-                            }
+                            setEditingDataForModal(null);
                             setIsCapabilityModalOpen(true);
                           }}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#24385E] hover:border-[#2563EB] dark:hover:border-[#3B82F6] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
-                          <span>Edit</span>
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Catat Kemampuan</span>
                         </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => {
-                          setSelectedDefinitionForModal(def);
-                          setEditingDataForModal(null);
-                          setIsCapabilityModalOpen(true);
-                        }}
-                        className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] dark:hover:from-[#3B82F6] dark:hover:to-[#2563EB] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Catat Kemampuan</span>
-                      </button>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -1713,27 +1721,15 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
               <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>
                 {language === 'en'
-                  ? `Performance Logs Flagged for Audit (${unmappedAuditItems.length})`
-                  : `Catatan Gerakan Ditandai untuk Audit (${unmappedAuditItems.length})`}
+                  ? `Unmapped Logs (${unmappedAuditItems.length})`
+                  : `Catatan Menunggu Audit (${unmappedAuditItems.length})`}
               </span>
             </div>
-            <p className="text-xs text-amber-800/90 dark:text-amber-200/90 leading-relaxed">
-              {language === 'en'
-                ? 'Combined superset pairs or unrecognized movements remain safely stored in Progressive Overload history without being merged blindly into single Registry entries:'
-                : 'Gerakan superset gabungan atau gerakan khusus yang tidak dapat dipetakan 1:1 tetap aman tersimpan di riwayat Progressive Overload tanpa digabung sembarangan ke Registry:'}
-            </p>
             <ul className="space-y-1 text-xs text-amber-900 dark:text-amber-200 pl-4 list-disc">
               {unmappedAuditItems.map((item) => (
                 <li key={item.exerciseId}>
                   <strong>{item.exerciseName}</strong> · {item.logsCount}{' '}
-                  {language === 'en' ? 'logs' : 'catatan'} ({item.latestDate}) —{' '}
-                  {item.reason === 'combined_superset'
-                    ? language === 'en'
-                      ? 'Combined superset (audit)'
-                      : 'Superset gabungan (audit)'
-                    : language === 'en'
-                    ? 'Needs movement mapping audit'
-                    : 'Perlu audit pemetaan gerakan'}
+                  {language === 'en' ? 'logs' : 'catatan'} ({item.latestDate})
                 </li>
               ))}
             </ul>
@@ -1743,22 +1739,17 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
 
       {/* SECTION 3: RIWAYAT SNAPSHOT ADAPTASI PROGRAM (Open hairline section) */}
       {(user.programAdaptationHistory || []).length > 0 && (
-        <div className="pt-6 border-t border-[#E4E8EF] dark:border-[#223457] space-y-4">
+        <div className="pt-6 border-t border-[#C8D3E2] dark:border-[#2B436B] space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold font-display text-[#111827] dark:text-[#F8FAFC] flex items-center gap-2">
                 <History className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-                <span>{language === 'en' ? 'Program Adaptation Snapshots' : 'Riwayat Snapshot Program'}</span>
+                <span>{language === 'en' ? 'Program History' : 'Riwayat Snapshot Program'}</span>
               </h2>
-              <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5">
-                {language === 'en'
-                  ? 'Archived schedules saved before each equipment adaptation so all past training sessions remain traceable.'
-                  : 'Arsip jadwal sebelum setiap adaptasi peralatan agar riwayat sesi dan progres masa lalu tetap dapat ditelusuri.'}
-              </p>
             </div>
           </div>
 
-          <div className="divide-y divide-[#E4E8EF] dark:divide-[#223457] border-t border-[#E4E8EF] dark:border-[#223457]">
+          <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61] border-t border-[#C8D3E2] dark:border-[#2B436B]">
             {(user.programAdaptationHistory || [])
               .slice()
               .reverse()
@@ -1793,7 +1784,7 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
       {/* Confirmation Dialog for Deleting Capability Record */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-sm bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_20px_48px_-12px_rgba(2,6,23,0.85)] space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
@@ -1808,14 +1799,16 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
               </div>
             </div>
 
-            <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-              Data kemampuan untuk <strong>{deleteTarget.name}</strong> akan dikembalikan ke status "Belum ada data". Riwayat sesi latihan Anda yang sudah selesai tidak akan terpengaruh.
+            <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+              {isEn
+                ? `Reset capability for ${deleteTarget.name}? Session logs remain safe.`
+                : `Reset kemampuan ${deleteTarget.name}? Riwayat sesi tetap aman.`}
             </p>
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setDeleteTarget(null)}
-                className="px-3.5 py-2 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
+                className="px-3.5 py-2 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
               >
                 Batal
               </button>
@@ -1867,6 +1860,12 @@ export const ProfileCapabilitiesView: React.FC<ProfileCapabilitiesViewProps> = (
           onConfirmUpgrade={() => setIsLocalUpgradeOpen(false)}
         />
       )}
+
+      <ExerciseGuideModal
+        isOpen={Boolean(guideExercise)}
+        onClose={() => setGuideExercise(null)}
+        exercise={guideExercise}
+      />
     </div>
   );
 };

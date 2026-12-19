@@ -537,12 +537,12 @@ export const EXERCISE_IMAGE_REGISTRY: Record<string, ExerciseImageRegistryEntry>
 
   seated_leg_curl: defineExerciseImage(
     'seated_leg_curl',
-    '/assets/aistudio/Panduan_Leg_Curl_Duduk_dan_Kontraksi_Hamstring_451e8284.png',
+    '/assets/aistudio/super_resolution_20261217231450763_99251b88.jpeg',
     {
       captionTitle: 'Seated Leg Curl',
       subtitle: 'Hamstrings (Biceps Femoris · Semitendinosus) · Mesin Seated Leg Curl',
       imageAlt:
-        'Ilustrasi anatomi dan teknik Seated Leg Curl pada mesin leg curl duduk dua posisi (posisi awal duduk dengan tungkai lurus di atas bantalan kaki dan posisi puncak menekuk lutut ke bawah kursi) dengan fokus otot Hamstrings.',
+        'Ilustrasi anatomi dan teknik Seated Leg Curl pada mesin leg curl duduk dua posisi (posisi awal duduk tegak dengan bantalan pengunci paha dan tungkai lurus di atas roller betis, serta posisi puncak menekuk lutut ke bawah dengan sorotan otot Hamstrings).',
       matcher: isSeatedLegCurlExercise,
     }
   ),

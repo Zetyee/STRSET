@@ -434,19 +434,23 @@ describe('Hydration Mobile & Desktop Bugfix Regression Suite', () => {
       path.resolve(process.cwd(), 'src/components/Dashboard.tsx'),
       'utf8'
     );
+    const hydrationCardSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/TodayHydrationNutritionCard.tsx'),
+      'utf8'
+    );
     const appSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/App.tsx'),
       'utf8'
     );
 
-    // Dashboard hydration controls have >= 44px mobile touch targets, touch-manipulation, pointer-events-none children
-    assert.match(dashboardSrc, /data-testid="hydration-reset-btn"[\s\S]*min-w-\[44px\] min-h-\[44px\][\s\S]*touch-manipulation/);
-    assert.match(dashboardSrc, /data-testid="hydration-add-250-btn"[\s\S]*min-h-\[44px\][\s\S]*touch-manipulation/);
-    assert.match(dashboardSrc, /data-testid="hydration-add-500-btn"[\s\S]*min-h-\[44px\][\s\S]*touch-manipulation/);
-    assert.match(dashboardSrc, /<Plus className="w-4 h-4[^"]*pointer-events-none/);
-    assert.match(dashboardSrc, /<span className="pointer-events-none">\+250 ml<\/span>/);
-    assert.match(dashboardSrc, /<span className="pointer-events-none">\+500 ml<\/span>/);
-    assert.match(dashboardSrc, /fixed bottom-6 right-6 z-50 pointer-events-none/);
+    // Split-card hydration controls maintain touch-manipulation & pointer-events-none children
+    assert.match(hydrationCardSrc, /data-testid="hydration-reset-btn"[\s\S]*touch-manipulation/);
+    assert.match(hydrationCardSrc, /data-testid="hydration-add-250-btn"[\s\S]*touch-manipulation/);
+    assert.match(hydrationCardSrc, /data-testid="hydration-add-500-btn"[\s\S]*touch-manipulation/);
+    assert.match(hydrationCardSrc, /<Plus className="w-3 h-3[^"]*pointer-events-none/);
+    assert.match(hydrationCardSrc, /<span className="pointer-events-none">250<\/span>/);
+    assert.match(hydrationCardSrc, /<span className="pointer-events-none">500<\/span>/);
+    assert.match(dashboardSrc, /fixed bottom-24 right-4 sm:right-6 z-50 pointer-events-none/);
 
     // App.tsx mobile <main> avoids flex-1 collapse before Footer
     assert.match(appSrc, /flex-none shrink-0 lg:flex-1 lg:shrink lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden/);

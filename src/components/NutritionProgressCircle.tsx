@@ -234,7 +234,7 @@ export const NutritionProgressCircle: React.FC<NutritionProgressCircleProps> = (
           showFiber ? 'grid-cols-4' : 'grid-cols-3'
         } gap-3 sm:gap-4 pt-3 ${
           variant === 'modal' ? 'md:pt-0 md:pl-5 md:border-l' : 'sm:pt-0 sm:pl-5 sm:border-l'
-        } border-t sm:border-t-0 border-[#E4E8EF] dark:border-[#1E2F50] flex-1`}
+        } border-t sm:border-t-0 border-[#C8D3E2] dark:border-[#243B61] flex-1`}
       >
         {macroItems.map((item) => (
           <MacroMiniRing key={item.label} {...item} />

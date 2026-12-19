@@ -63,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="shrink-0 z-40 w-full border-b border-[#E4E8EF] dark:border-[#1D2D4C] bg-white/95 dark:bg-[#0B1426]/95 backdrop-blur-sm transition-colors shadow-xs dark:shadow-[0_4px_20px_-8px_rgba(2,6,23,0.7)]">
+    <header className="shrink-0 z-40 w-full border-b border-[#C8D3E2] dark:border-[#2B436B] bg-white/95 dark:bg-[#0B1426]/95 backdrop-blur-sm transition-colors shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_20px_-8px_rgba(2,6,23,0.75)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Brand Logo & Desktop Navigation */}
@@ -74,12 +74,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-2 sm:gap-2.5 text-left group transition-opacity shrink-0"
               aria-label="StartSehat Home"
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#2563EB] dark:from-[#1D4ED8] dark:to-[#3B82F6] flex items-center justify-center text-white font-display font-extrabold text-base sm:text-lg tracking-tight shrink-0 shadow-xs">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#2563EB] dark:from-[#1D4ED8] dark:to-[#3B82F6] flex items-center justify-center text-white font-display font-extrabold italic text-base sm:text-lg tracking-tight shrink-0 shadow-xs">
                 <span className="select-none">S</span>
               </div>
               <div className="flex flex-col justify-center min-w-0">
                 <div className="flex items-center gap-2 leading-none">
-                  <span className="font-display font-extrabold text-lg sm:text-xl tracking-tight text-[#111827] dark:text-[#F8FAFC]">
+                  <span className="font-display font-extrabold italic uppercase text-lg sm:text-xl tracking-tight text-[#111827] dark:text-[#F8FAFC]">
                     Start<span className="text-[#2563EB] dark:text-[#60A5FA]">Sehat</span>
                   </span>
                 </div>
@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleToggleLanguage}
-              className="px-2.5 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition flex items-center justify-center gap-1.5 text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition flex items-center justify-center gap-1.5 text-xs font-semibold"
               title={language === 'en' ? 'Beralih ke Bahasa Indonesia' : 'Switch to English'}
               aria-label="Toggle language"
             >
@@ -131,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="p-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition flex items-center justify-center cursor-pointer"
+              className="p-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition flex items-center justify-center cursor-pointer"
               title={theme === 'dark' ? t('nav.lightMode', 'Light') : t('nav.darkMode', 'Dark')}
               aria-label={theme === 'dark' ? t('nav.lightMode', 'Light') : t('nav.darkMode', 'Dark')}
             >
@@ -150,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={`p-2 rounded-lg border transition flex items-center justify-center text-xs ${
                   isDotsMenuOpen
                     ? 'border-[#315B96] dark:border-[#3B82F6] bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA]'
-                    : 'border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52]'
+                    : 'border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#152340] text-[#687386] dark:text-[#B0C0D8] hover:text-[#202938] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52]'
                 }`}
                 title={t('nav.settings', 'Pengaturan')}
                 aria-label={t('nav.settings', 'Pengaturan')}
@@ -165,8 +165,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="fixed inset-0 z-40"
                     onClick={() => setIsDotsMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-64 p-4 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_16px_36px_-10px_rgba(2,6,23,0.85)] z-50 animate-fade-in space-y-3">
-                    <div className="flex items-center justify-between pb-2.5 border-b border-[#E4E8EF] dark:border-[#223457]">
+                  <div className="absolute right-0 mt-2 w-64 p-4 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] shadow-xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_16px_36px_-10px_rgba(2,6,23,0.85)] z-50 animate-fade-in space-y-3">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-[#C8D3E2] dark:border-[#2B436B]">
                       <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC]">
                         {t('nav.settings', 'Pengaturan')}
                       </span>
@@ -191,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-1 p-1 bg-[#F5F7FA] dark:bg-[#081020] rounded-lg border border-[#E4E8EF] dark:border-[#1E2F50]">
+                      <div className="grid grid-cols-3 gap-1 p-1 bg-[#F5F7FA] dark:bg-[#081020] rounded-lg border border-[#C8D3E2] dark:border-[#243B61]">
                         {[
                           { id: 'small', label: t('nav.textSizeSmall', 'Kecil') },
                           { id: 'medium', label: t('nav.textSizeMedium', 'Sedang') },
@@ -224,7 +224,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {user ? (
               <div className="flex items-center gap-2.5">
                 {/* User Account Indicator */}
-                <div className="flex items-center gap-2 pl-1.5 pr-3 py-1 bg-white dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] rounded-full max-w-[240px]">
+                <div className="flex items-center gap-2 pl-1.5 pr-3 py-1 bg-white dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] rounded-full max-w-[240px]">
                   <div className="w-6 h-6 rounded-full bg-[#2563EB] dark:bg-gradient-to-br dark:from-[#3B82F6] dark:to-[#1D4ED8] text-white flex items-center justify-center text-xs font-bold shrink-0">
                     {(user.name || user.email || 'M').trim().charAt(0).toUpperCase()}
                   </div>
@@ -276,7 +276,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleToggleLanguage}
-              className="h-9 px-2 text-xs font-bold text-[#687386] dark:text-[#B0C0D8] bg-white dark:bg-[#152340] rounded-xl border border-[#E4E8EF] dark:border-[#223457] flex items-center justify-center gap-1 hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition active:scale-[0.98]"
+              className="h-9 px-2 text-xs font-bold text-[#687386] dark:text-[#B0C0D8] bg-white dark:bg-[#152340] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] flex items-center justify-center gap-1 hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition active:scale-[0.98]"
               title="Toggle Language"
               aria-label="Toggle Language"
             >
@@ -288,7 +288,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="w-9 h-9 text-[#687386] dark:text-[#B0C0D8] bg-white dark:bg-[#152340] rounded-xl border border-[#E4E8EF] dark:border-[#223457] flex items-center justify-center hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition active:scale-[0.98]"
+              className="w-9 h-9 text-[#687386] dark:text-[#B0C0D8] bg-white dark:bg-[#152340] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] flex items-center justify-center hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition active:scale-[0.98]"
               title={theme === 'dark' ? t('nav.lightMode', 'Light') : t('nav.darkMode', 'Dark')}
               aria-label="Toggle Theme"
             >
@@ -314,7 +314,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Hamburger Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="w-9 h-9 text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] rounded-xl border border-[#E4E8EF] dark:border-[#223457] flex items-center justify-center transition active:scale-[0.98]"
+              className="w-9 h-9 text-[#202938] dark:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] flex items-center justify-center transition active:scale-[0.98]"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -325,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile menu dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#E4E8EF] dark:border-[#1D2D4C] bg-white dark:bg-[#0B1426] px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
+        <div className="md:hidden border-b border-[#C8D3E2] dark:border-[#243B61] bg-white dark:bg-[#0B1426] px-4 pt-3 pb-5 space-y-3 max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
           <div className="flex flex-col gap-1">
             {user && StorageService.hasCompletedAssessment(user) && (
               <button
@@ -347,7 +347,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
 
             {/* Mobile Text Size Setting */}
-            <div className="mt-2 p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#111D35] dark:border dark:border-[#223457] space-y-2">
+            <div className="mt-2 p-3 rounded-xl bg-[#F5F7FA] dark:bg-[#111D35] dark:border dark:border-[#2B436B] space-y-2">
               <div className="flex items-center justify-between text-xs font-medium text-[#202938] dark:text-[#F8FAFC]">
                 <span className="flex items-center gap-1.5">
                   <Type className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
@@ -361,7 +361,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : t('nav.textSizeMedium', 'Sedang')}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#081020] rounded-lg border border-[#E4E8EF] dark:border-[#1E2F50]">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#081020] rounded-lg border border-[#C8D3E2] dark:border-[#243B61]">
                 {[
                   { id: 'small', label: t('nav.textSizeSmall', 'Kecil') },
                   { id: 'medium', label: t('nav.textSizeMedium', 'Sedang') },
@@ -388,10 +388,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1D2D4C]">
+          <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61]">
             {user ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between px-3 py-2 bg-[#F5F7FA] dark:bg-[#111D35] dark:border dark:border-[#223457] rounded-lg">
+                <div className="flex items-center justify-between px-3 py-2 bg-[#F5F7FA] dark:bg-[#111D35] dark:border dark:border-[#2B436B] rounded-lg">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <p className="text-xs font-semibold text-[#202938] dark:text-[#F8FAFC] truncate">
@@ -423,7 +423,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onLogout();
                       setMobileMenuOpen(false);
                     }}
-                    className="px-3 py-2 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] border border-[#E4E8EF] dark:border-[#223457] text-[#687386] dark:text-[#B0C0D8] text-xs font-medium"
+                    className="px-3 py-2 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] border border-[#C8D3E2] dark:border-[#2B436B] text-[#687386] dark:text-[#B0C0D8] text-xs font-medium"
                   >
                     {t('nav.logout', 'Log Out')}
                   </button>

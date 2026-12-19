@@ -62,16 +62,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           StartSehat · {t('landing.badge', 'StartSehat Personal Coaching')}
         </p>
 
-        <h1 className="font-sport text-3xl sm:text-5xl lg:text-6xl font-black italic tracking-tighter text-[#111827] dark:text-[#F8FAFC] leading-[1.02] sm:leading-[0.98] uppercase">
+        <h1 className="font-sport text-3xl sm:text-5xl lg:text-6xl font-extrabold italic tracking-tight text-[#111827] dark:text-[#F8FAFC] leading-[1.04] sm:leading-[1.0] uppercase">
           {t('landing.hero1', 'STOP GUESSING.')} <br className="hidden sm:inline" />
           <span className="text-[#2563EB] dark:text-[#60A5FA]">{t('landing.hero2', 'START MOVING.')}</span>
         </h1>
 
-        <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-[#687386] dark:text-[#B0C0D8] max-w-2xl mx-auto leading-relaxed font-sans">
-          {t(
-            'landing.heroSubtitle',
-            'Platform AI personal workout coach berbasis sains untuk pembentukan otot (hypertrophy) terstruktur. Disesuaikan dengan kapasitas fisik, alat latihan nyata, dan ketersediaan waktu Anda.'
-          )}
+        <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-[#687386] dark:text-[#B0C0D8] max-w-xl mx-auto font-sans">
+          {language === 'en'
+            ? 'AI hypertrophy coach matched to your body, gear, and schedule.'
+            : 'Pelatih AI untuk hypertrophy sesuai tubuh, alat, dan waktu Anda.'}
         </p>
 
         {/* Action Buttons */}
@@ -97,7 +96,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         {/* Trust Badges */}
-        <div className="mt-12 pt-8 border-t border-[#E4E8EF] dark:border-[#1D2D4C] flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs text-[#687386] dark:text-[#B0C0D8]">
+        <div className="mt-12 pt-8 border-t border-[#C8D3E2] dark:border-[#243B61] flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs text-[#687386] dark:text-[#B0C0D8]">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
             <span>{t('landing.trust1', 'Algoritma Ramah Sendi & Biomekanika Aman')}</span>
@@ -123,7 +122,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* PENGENALAN WEBSITE & NILAI UTAMA STARTSET */}
       <section id="about-startset" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
-        <div className="p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_32px_-12px_rgba(2,6,23,0.75)]">
+        <div className="p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_32px_-12px_rgba(2,6,23,0.75)]">
           {/* Header intro */}
           <div className="max-w-3xl mb-8 sm:mb-10">
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA] mb-2.5">
@@ -136,35 +135,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 'Pelatih Pribadi AI untuk Pembentukan Otot & Hypertrophy Terstruktur'
               )}
             </h2>
-            <p className="mt-4 text-sm sm:text-base text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-              {t(
-                'landing.introP1',
-                'StartSehat adalah platform AI personal workout coach yang berfokus pada hypertrophy (pembentukan dan penguatan otot). Kami menggantikan kebingungan memilih latihan acak di gym atau rumah dengan kurikulum ilmiah yang menghitung volume, frekuensi, dan progressive overload sesuai data tubuh Anda.'
-              )}
-            </p>
-            <p className="mt-2.5 text-sm sm:text-base text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-              {t(
-                'landing.introP2',
-                'Filosofi kami berakar pada dua prinsip: START (titik awal yang terukur dan realistis dari Day 1 Assessment) serta SET (set demi set latihan dengan beban, repetisi, dan istirahat terpandu). Konsistensi dan adaptasi bertahap mengalahkan latihan ekstrem tanpa arah.'
-              )}
+            <p className="mt-3 text-sm sm:text-base text-[#687386] dark:text-[#B0C0D8]">
+              {language === 'en'
+                ? 'Structured hypertrophy programs calibrated from your Day 1 Assessment, equipment, and recovery.'
+                : 'Program hipertrofi terstruktur dari asesmen awal, alat tersedia, dan kapasitas pemulihan.'}
             </p>
           </div>
 
           {/* 3 Core Pillars (Clean Hairline-Separated Columns) */}
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8 pt-8 border-t border-[#E4E8EF] dark:border-[#223457] mb-8">
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8 pt-8 border-t border-[#C8D3E2] dark:border-[#2B436B] mb-8">
             {/* Pillar 1: 5 Hypertrophy Splits */}
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-[#163063] dark:border dark:border-[#3B82F6]/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-3.5">
                 <Layers className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] mb-2">
+              <h3 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] mb-1.5">
                 {t('landing.introPillar1Title', '5 Pilihan Workout Split Hypertrophy')}
               </h3>
-              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                {t(
-                  'landing.introPillar1Desc',
-                  'Katalog dan konsultasi disinkronkan secara presisi: Full Body (3 hari), Upper/Lower (4 hari), Body Part (5 hari), Push/Pull/Legs (6 hari), atau AI Recommended dinamis.'
-                )}
+              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8]">
+                {language === 'en'
+                  ? 'Full Body, Upper/Lower, Body Part, PPL, or AI Recommended.'
+                  : 'Full Body, Upper/Lower, Body Part, PPL, atau Rekomendasi AI.'}
               </p>
             </div>
 
@@ -173,14 +164,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 dark:border dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3.5">
                 <TrendingUp className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] mb-2">
+              <h3 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] mb-1.5">
                 {t('landing.introPillar2Title', 'Progressive Overload Berbasis Data')}
               </h3>
-              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                {t(
-                  'landing.introPillar2Desc',
-                  'Pencatatan repetisi aktual, rekomendasi kenaikan beban dumbbell/mesin, dan evaluasi mingguan otomatis untuk memastikan pertumbuhan otot tanpa plateau.'
-                )}
+              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8]">
+                {language === 'en'
+                  ? 'Track reps, load increases, and weekly progress.'
+                  : 'Catat repetisi, kenaikan beban, dan evaluasi mingguan.'}
               </p>
             </div>
 
@@ -189,23 +179,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-10 h-10 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-3.5">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] mb-2">
+              <h3 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] mb-1.5">
                 {t('landing.introPillar3Title', 'Biomekanika & Keamanan Sendi')}
               </h3>
-              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                {t(
-                  'landing.introPillar3Desc',
-                  'Filter sensitivitas lutut, bahu, dan pinggang. AI menggantikan gerakan berisiko tinggi dengan variasi aman tanpa mengurangi rangsangan hipertrofi.'
-                )}
+              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8]">
+                {language === 'en'
+                  ? 'Auto-swaps high-stress exercises for joint-safe alternatives.'
+                  : 'Ganti gerakan berisiko ke variasi aman secara otomatis.'}
               </p>
             </div>
           </div>
 
           {/* Interactive CTAs in Introduction */}
-          <div className="pt-6 border-t border-[#E4E8EF] dark:border-[#223457] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-6 border-t border-[#C8D3E2] dark:border-[#2B436B] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-[#687386] dark:text-[#B0C0D8]">
               <Target className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
-              <span>{t('landing.introFooterNote', 'Konsultasi hanya 2 menit · Tersedia opsi Rumah (Dumbbell) & Full Gym')}</span>
+              <span>{language === 'en' ? '2-min setup · Home & Gym' : 'Konsultasi 2 menit · Rumah & Gym'}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
@@ -218,7 +207,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
               <a
                 href="#curriculum-catalog"
-                className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium transition flex items-center justify-center gap-1.5"
+                className="flex-1 sm:flex-initial min-h-[44px] px-4 py-2.5 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium transition flex items-center justify-center gap-1.5"
               >
                 <span>{t('landing.introCtaSplits', 'Jelajahi 5 Pilihan Split')}</span>
               </a>
@@ -236,8 +225,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-display tracking-tight">
             {t('landing.whyTitle', 'Mengapa Memilih StartSehat?')}
           </h2>
-          <p className="text-sm text-[#687386] dark:text-[#B0C0D8] mt-2 max-w-lg mx-auto">
-            {t('landing.whySubtitle', 'Stop guessing. Arah latihan jelas, volume terhitung ilmiah, dan panduan set-by-set yang terukur.')}
+          <p className="text-sm text-[#687386] dark:text-[#B0C0D8] mt-1.5 max-w-md mx-auto">
+            {language === 'en' ? 'Clear plan, measured volume, guided sets.' : 'Arah jelas, volume terukur, set terpandu.'}
           </p>
         </div>
 
@@ -245,22 +234,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {[
             {
               title: t('landing.adv1Title', 'Arah Jelas: Stop Guessing'),
-              desc: t('landing.adv1Desc', 'Bukan tebakan acak. Profil Anda dicocokkan dengan biomekanika, kapasitas fisik, dan waktu pemulihan terukur.'),
+              desc: language === 'en' ? 'Matched to your strength & recovery.' : 'Sesuai kapasitas fisik & pemulihan.',
               icon: Layers,
             },
             {
               title: t('landing.adv2Title', 'Ramah Sendi & Tanpa Hentakan'),
-              desc: t('landing.adv2Desc', 'Memiliki keluhan lutut atau pinggang? StartSehat menyediakan alternatif gerakan tanpa beban kompresi berbahaya.'),
+              desc: language === 'en' ? 'Safe low-impact movement swaps.' : 'Alternatif aman untuk sendi sensitif.',
               icon: ShieldCheck,
             },
             {
               title: t('landing.adv3Title', 'Split Fleksibel (3–6 Hari)'),
-              desc: t('landing.adv3Desc', 'Sesuaikan dengan jadwal dan recovery. Dari Full Body 3 hari hingga Push/Pull/Legs 6 hari.'),
+              desc: language === 'en' ? 'Full Body to Push/Pull/Legs.' : 'Dari Full Body hingga Push/Pull/Legs.',
               icon: Clock,
             },
             {
               title: t('landing.adv4Title', 'Interactive Checklist & Rest Timer'),
-              desc: t('landing.adv4Desc', 'Panduan set-demi-set dengan countdown waktu istirahat otomatis dan petunjuk posisi sendi yang presisi.'),
+              desc: language === 'en' ? 'Set tracking with auto rest countdown.' : 'Checklist set & timer istirahat otomatis.',
               icon: Activity,
             },
           ].map((item, idx) => {
@@ -268,7 +257,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             return (
               <div
                 key={idx}
-                className="p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/50 transition-colors shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#2563EB]/40 dark:hover:border-[#3B82F6]/50 transition-colors shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] flex flex-col justify-between"
               >
                 <div>
                   <div className="w-10 h-10 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-4">
@@ -293,11 +282,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-display tracking-tight">
               {t('landing.catalogTitle', '5 Workout Split StartSehat untuk Hypertrophy')}
             </h2>
-            <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] mt-1.5 max-w-2xl">
-              {t(
-                'landing.catalogSubtitle',
-                'Disinkronkan dengan 5 pilihan split pada Konsultasi & Personalisasi: Full Body, Upper/Lower, Body Part Split, Push/Pull/Legs (PPL), dan rekomendasi dinamis AI.'
-              )}
+            <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] mt-1 max-w-xl">
+              {language === 'en'
+                ? 'Full Body, Upper/Lower, Body Part, PPL, and AI Recommended.'
+                : 'Full Body, Upper/Lower, Body Part, PPL, & Rekomendasi AI.'}
             </p>
           </div>
           {!hasCompletedAssessment ? (
@@ -330,7 +318,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     ? 'border-[#2563EB] dark:border-[#3B82F6]/70 ring-1 ring-[#2563EB]/40 dark:ring-[#3B82F6]/30 bg-gradient-to-b from-blue-50/40 to-transparent dark:from-[#163063]/55 dark:via-[#111D35] dark:to-[#111D35]'
                     : isActive
                     ? 'border-emerald-500 dark:border-emerald-400/70 ring-1 ring-emerald-500/40'
-                    : 'border-[#E4E8EF] dark:border-[#223457] hover:border-[#2563EB]/50 dark:hover:border-[#3B82F6]/50'
+                    : 'border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#2563EB]/50 dark:hover:border-[#3B82F6]/50'
                 }`}
               >
                 <div>
@@ -367,7 +355,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                   {/* Schedule Preview */}
                   {item.schedulePreview && item.schedulePreview.length > 0 && (
-                    <div className="mt-3.5 pt-3 border-t border-[#E4E8EF] dark:border-[#223457]">
+                    <div className="mt-3.5 pt-3 border-t border-[#C8D3E2] dark:border-[#2B436B]">
                       <p className="text-xs font-semibold text-[#687386] dark:text-[#B0C0D8] mb-1.5">
                         {t('landing.schedulePreview', 'Jadwal Hari Latihan')}
                       </p>
@@ -385,7 +373,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   )}
 
                   {/* Meta Stats */}
-                  <div className="my-4 pt-3 border-t border-[#E4E8EF] dark:border-[#223457] space-y-1.5 text-xs text-[#687386] dark:text-[#B0C0D8]">
+                  <div className="my-4 pt-3 border-t border-[#C8D3E2] dark:border-[#2B436B] space-y-1.5 text-xs text-[#687386] dark:text-[#B0C0D8]">
                     <div className="flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
                       <span>{item.durationLabel}</span>
@@ -401,7 +389,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {!hasCompletedAssessment ? (
                   <button
                     onClick={onStartOnboarding}
-                    className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#2563EB] hover:text-white dark:hover:bg-[#2563EB] dark:hover:text-white text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition border border-[#E4E8EF] dark:border-[#24385E] hover:border-[#2563EB] flex items-center justify-center gap-1.5 mt-2"
+                    className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#2563EB] hover:text-white dark:hover:bg-[#2563EB] dark:hover:text-white text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition border border-[#C8D3E2] dark:border-[#2E4873] hover:border-[#2563EB] flex items-center justify-center gap-1.5 mt-2"
                   >
                     <span>{t('landing.selectProgram', 'Pilih Split Ini')}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -414,7 +402,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
                         : item.isAiRecommended
                         ? 'bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] text-white border-[#2563EB]'
-                        : 'bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#2563EB] hover:text-white text-[#202938] dark:text-[#F8FAFC] border-[#E4E8EF] dark:border-[#24385E]'
+                        : 'bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#2563EB] hover:text-white text-[#202938] dark:text-[#F8FAFC] border-[#C8D3E2] dark:border-[#2E4873]'
                     }`}
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
@@ -442,31 +430,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] divide-y divide-[#E4E8EF] dark:divide-[#223457] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+        <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] divide-y divide-[#D2DCE9] dark:divide-[#243B61] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
           {[
             {
               q: t('landing.faq1Q', 'Saya belum pernah latihan angkat beban, apakah StartSehat aman untuk saya?'),
-              a: t('landing.faq1A', 'Sangat aman. Algoritma kami memulai dari Day 1 Assessment untuk menentukan batas beban awal, mengajarkan teknik dasar tanpa risiko cedera sendi.'),
+              a: language === 'en' ? 'Yes. Day 1 Assessment sets safe starting loads and foundational form.' : 'Aman. Day 1 Assessment menetapkan beban awal dan teknik dasar.',
             },
             {
               q: t('landing.faq2Q', 'Apakah saya wajib memiliki peralatan gym lengkap?'),
-              a: t('landing.faq2A', 'Tidak. Anda bisa memilih mode Rumah dengan Dumbbell saja, Bodyweight, atau Full Commercial Gym. AI akan mengadaptasi seluruh gerakan sesuai alat yang Anda centang.'),
+              a: language === 'en' ? 'No. Works with Bodyweight, Home Dumbbells, or Full Gym.' : 'Tidak. Mendukung Bodyweight, Dumbbell Rumah, atau Full Gym.',
             },
             {
               q: t('landing.faq3Q', 'Bagaimana jika saya memiliki keluhan sendi (lutut/pinggang/bahu)?'),
-              a: t('landing.faq3A', 'Pilih riwayat sensitivitas saat konsultasi. StartSehat secara otomatis memfilter latihan yang memberikan stres kompresi berlebih dan menggantinya dengan variasi joint-friendly.'),
+              a: language === 'en' ? 'Log joint sensitivities and AI auto-swaps risky exercises.' : 'Catat keluhan sendi; sistem otomatis mengganti gerakan berisiko.',
             },
             {
               q: t('landing.faq4Q', 'Bagaimana AI Recommended menentukan split terbaik?'),
-              a: t('landing.faq4A', 'AI menganalisis ketersediaan hari mingguan Anda, pengalaman latihan, kapasitas pemulihan, dan target otot untuk memilih antara Full Body (3 hari), Upper/Lower (4 hari), Body Part (5 hari), atau PPL (6 hari).'),
+              a: language === 'en' ? 'Matches your weekly days, experience, and recovery capacity.' : 'Menyesuaikan hari tersedia, pengalaman, dan kapasitas pemulihan.',
             },
           ].map((faq, i) => (
-            <div key={i} className="p-5 sm:px-6 space-y-1.5">
+            <div key={i} className="p-5 sm:px-6 space-y-1">
               <h3 className="text-sm font-semibold text-[#202938] dark:text-[#F8FAFC] flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
                 <span>{faq.q}</span>
               </h3>
-              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] leading-relaxed pl-6">{faq.a}</p>
+              <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] pl-6">{faq.a}</p>
             </div>
           ))}
         </div>
@@ -474,15 +462,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* BOTTOM CTA BANNER */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="p-8 sm:p-10 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_32px_-12px_rgba(2,6,23,0.75)] text-center">
+        <div className="p-8 sm:p-10 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] shadow-sm dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_32px_-12px_rgba(2,6,23,0.75)] text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA] mb-3">
             StartSehat · {t('brand.by', 'Personal Coaching')}
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#202938] dark:text-[#F8FAFC] font-display max-w-lg mx-auto">
             {t('landing.readyTitle', 'Siap Memulai Transformasi Otot Anda Bersama StartSehat?')}
           </h2>
-          <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] max-w-md mx-auto mt-2 mb-6 leading-relaxed">
-            {t('landing.readySubtitle', 'Stop Guessing. Start Moving. Cukup 2 menit konsultasi untuk mendapatkan kurikulum hypertrophy yang terbukti dan aman.')}
+          <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] max-w-md mx-auto mt-2 mb-6">
+            {language === 'en' ? '2-minute setup for your personalized plan.' : '2 menit konsultasi untuk program latihan Anda.'}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             {!hasCompletedAssessment ? (
@@ -505,7 +493,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             )}
             <button
               onClick={onOpenTestingGuide}
-              className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium transition"
+              className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium transition"
             >
               {t('nav.testingGuide', 'Panduan Pengujian')}
             </button>

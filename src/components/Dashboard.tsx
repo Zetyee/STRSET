@@ -35,7 +35,7 @@ import {
   isDayOneInitialAssessmentSlot,
   isAssessmentOnlyWorkoutRecord,
 } from '../services/storageService';
-import { formatDisplayDate } from '../services/dateService';
+import { formatDisplayDate, shiftLocalDate } from '../services/dateService';
 import { getCountryDisplayName, resolveUserCountryOfOrigin } from '../data/countries';
 import { useAutoDateRollover } from '../hooks/useAutoDateRollover';
 import { auth, saveUserProfileToFirestoreStrict } from '../services/firebase';
@@ -45,7 +45,6 @@ import { WorkoutPlayerModal } from './WorkoutPlayerModal';
 import { FitnessAssessmentModal } from './FitnessAssessmentModal';
 import { BodyCompositionModal } from './BodyCompositionModal';
 import { MealTrackerModal } from './MealTrackerModal';
-import { NutritionProgressCircle } from './NutritionProgressCircle';
 import { ProfileCapabilitiesView } from './ProfileCapabilitiesView';
 import { EditProfileModal } from './EditProfileModal';
 import { WeeklyWorkoutEvaluationCard } from './WeeklyWorkoutEvaluationCard';
@@ -55,6 +54,7 @@ import { ProgressiveOverloadModal } from './ProgressiveOverloadModal';
 import { EquipmentManagerModal } from './EquipmentManagerModal';
 import { AdaptiveProgramProposalModal } from './AdaptiveProgramProposalModal';
 import { ExerciseVisualMedia } from './ExerciseIllustration';
+import { ExerciseGuideModal, ExerciseGuideInput } from './ExerciseGuideModal';
 import {
   getSynchronizedNowMs,
   parseTimestampMs,
@@ -63,6 +63,10 @@ import {
 } from '../services/membershipService';
 import { WinRateView } from './WinRateView';
 import { BottomNavBar } from './BottomNavBar';
+import { ProgressOverviewView } from './ProgressOverviewView';
+import { WeeklyScheduleSection, WeeklyScheduleItemState } from './WeeklyScheduleSection';
+import { TodayHydrationNutritionCard } from './TodayHydrationNutritionCard';
+import { TodayVisualAsset } from './TodayVisualAsset';
 import { calculateWinRateSummary, formatWinRatePercent, WinRatePeriod } from '../services/winRateEngine';
 import {
   Flame,
@@ -102,6 +106,9 @@ import {
   Eye,
   Crown,
   Camera,
+  Moon,
+  Clock,
+  BookOpen,
 } from 'lucide-react';
 
 interface DashboardProps {
@@ -172,11 +179,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
     return todaySchedule.scheduledDay.dayNumber;
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+  const [hasStartedTodayWorkout, setHasStartedTodayWorkout] = useState<boolean>(false);
   const [playerInitialTab, setPlayerInitialTab] = useState<'warmup' | 'workout'>('warmup');
   const [isAssessmentModalOpen, setIsAssessmentModalOpen] = useState(false);
   const [isBodyCompModalOpen, setIsBodyCompModalOpen] = useState(false);
   const [isMealTrackerOpen, setIsMealTrackerOpen] = useState(false);
   const [mealTrackerInitialTab, setMealTrackerInitialTab] = useState<'form' | 'camera' | 'list' | 'targets'>('form');
+  const [mealTrackerDirectCamera, setMealTrackerDirectCamera] = useState(false);
+  const [mealTrackerLaunchNonce, setMealTrackerLaunchNonce] = useState(0);
   const [isProgressiveOverloadOpen, setIsProgressiveOverloadOpen] = useState(false);
   const [isPremiumUpgradeOpen, setIsPremiumUpgradeOpen] = useState(false);
   const [premiumFeatureFocus, setPremiumFeatureFocus] = useState<string | undefined>(undefined);
@@ -190,11 +200,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [activeAdaptiveProposal, setActiveAdaptiveProposal] = useState<AdaptiveProgramProposal | null>(null);
   const [isStatusAuditOpen, setIsStatusAuditOpen] = useState<boolean>(false);
   const [isBiometricModalOpen, setIsBiometricModalOpen] = useState<boolean>(false);
+  const [guideExercise, setGuideExercise] = useState<ExerciseGuideInput | null>(null);
 
-  // Sidebar navigation state (Workout Program, Profile & Capabilities, or Win Rate)
-  const [activeSidebarMenu, setActiveSidebarMenu] = useState<'workout' | 'capabilities' | 'win_rate'>(() => {
+  // Sidebar navigation state (Workout Program, Progress Overview, Profile & Capabilities, or Win Rate)
+  const [activeSidebarMenu, setActiveSidebarMenu] = useState<'workout' | 'progress_overview' | 'capabilities' | 'win_rate'>(() => {
     try {
       const saved = localStorage.getItem('eazyfit_dashboard_tab');
+      if (saved === 'progress_overview') return 'progress_overview';
       if (saved === 'capabilities') return 'capabilities';
       if (saved === 'win_rate') return 'win_rate';
     } catch (e) {}
@@ -206,10 +218,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // Progressive disclosure: hide exercise list until user requests via "Lihat Menu Latihan"
   const [isExerciseMenuOpen, setIsExerciseMenuOpen] = useState<boolean>(false);
 
-  // Responsive mobile navigation tab ('today' | 'quick_access' | 'capabilities' | 'win_rate')
-  const [mobileTab, setMobileTab] = useState<'today' | 'quick_access' | 'capabilities' | 'win_rate'>(() => {
+  // Responsive mobile navigation tab ('today' | 'quick_access' | 'progress_overview' | 'capabilities' | 'win_rate')
+  const [mobileTab, setMobileTab] = useState<'today' | 'quick_access' | 'progress_overview' | 'capabilities' | 'win_rate'>(() => {
     try {
       const saved = localStorage.getItem('eazyfit_dashboard_tab');
+      if (saved === 'progress_overview') return 'progress_overview';
       if (saved === 'capabilities') return 'capabilities';
       if (saved === 'win_rate') return 'win_rate';
     } catch (e) {}
@@ -245,7 +258,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
   // Keep selectedDayNumber synced to today's calendar day when program or calendar date changes
   React.useEffect(() => {
     setSelectedDayNumber(todaySchedule.scheduledDay.dayNumber);
-  }, [user.activeProgramId, todayStr, todaySchedule.scheduledDay.dayNumber]);
+    const activeDraft = StorageService.getActiveWorkoutSession(user.id);
+    const matchesTodayDraft = Boolean(
+      activeDraft &&
+        activeDraft.programId === activeProgram.id &&
+        activeDraft.dayNumber === todaySchedule.scheduledDay.dayNumber
+    );
+    setHasStartedTodayWorkout(matchesTodayDraft);
+  }, [user.id, user.activeProgramId, activeProgram.id, todayStr, todaySchedule.scheduledDay.dayNumber]);
 
   const currentDaySchedule: WorkoutDay =
     activeProgram.schedule.find((s) => s.dayNumber === selectedDayNumber) ||
@@ -297,6 +317,113 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const currentWeekNumber = evaluationLifecycle.evaluationWeek;
   const weekCompletionStatus = evaluationLifecycle.completionStatus;
   const isCurrentWeekEvalSubmitted = evaluationLifecycle.isCurrentCycleEvalSubmitted;
+
+  const isTodayWorkoutDone =
+    todaySchedule.isCompletedOnDate ||
+    (isTodayDayOneAssessmentSlot && hasCompletedFitnessAssessment);
+
+  const isTodayWorkoutInProgress =
+    !isTodayWorkoutDone &&
+    !nextWorkoutDay.isRestDay &&
+    ((isTodayDayOneAssessmentSlot && Boolean(user.draftAssessmentState)) ||
+      (isPlayerOpen && selectedDayNumber === nextWorkoutDay.dayNumber) ||
+      hasStartedTodayWorkout);
+
+  const shouldShowSelectedDayDetail =
+    isExerciseMenuOpen ||
+    selectedDayNumber !== nextWorkoutDay.dayNumber ||
+    selectedDayNumber === 7;
+
+  const weeklyScheduleItems: WeeklyScheduleItemState[] = useMemo(() => {
+    const fallbackMinutes =
+      user.assessment?.preferredDuration === '20_30_min'
+        ? 25
+        : user.assessment?.preferredDuration === '45_60_min'
+        ? 50
+        : 40;
+
+    return activeProgram.schedule.map((day, scheduleIndex) => {
+      const isSelected = selectedDayNumber === day.dayNumber;
+      const isTodaySlot = day.dayNumber === todaySchedule.scheduledDay.dayNumber;
+      const isPastSlotInCycle = scheduleIndex < todaySchedule.dayIndex;
+      const isDayOneAssessmentSlot = isDayOneInitialAssessmentSlot(
+        day.dayNumber,
+        activeScheduleWeek,
+        hasCompletedFitnessAssessment,
+        day.isAssessmentDay
+      );
+      const isDaySeven = day.dayNumber === 7;
+      const isDoneInCycle = isDayCompletedInCycleRange(
+        activeProgram.id,
+        day.dayNumber,
+        user.completedWorkouts,
+        todaySchedule.cycleStartDateKey,
+        todaySchedule.cycleEndDateKey,
+        { excludeAssessmentOnly: !isDayOneAssessmentSlot }
+      );
+      const isDoneTodaySlot = StorageService.isDayCompletedToday(
+        activeProgram.id,
+        day.dayNumber,
+        user.completedWorkouts,
+        todayStr,
+        { excludeAssessmentOnly: !isDayOneAssessmentSlot }
+      );
+      const isDone = isDayOneAssessmentSlot
+        ? hasCompletedFitnessAssessment || isDoneInCycle
+        : isDaySeven
+        ? isCurrentWeekEvalSubmitted || isDoneInCycle
+        : isDoneInCycle;
+
+      const displayTitle = isDayOneAssessmentSlot
+        ? 'Assessment Baseline'
+        : isDaySeven
+        ? language === 'en'
+          ? 'Weekly Evaluation & Active Recovery'
+          : 'Evaluasi Mingguan & Pemulihan Aktif'
+        : day.isRestDay
+        ? t('dashboard.statusRest', 'Istirahat & Pemulihan')
+        : formatShortWorkoutTitle(day.title);
+
+      const dateKey = todaySchedule.cycleStartDateKey
+        ? shiftLocalDate(todaySchedule.cycleStartDateKey, scheduleIndex)
+        : undefined;
+
+      return {
+        day,
+        dateKey,
+        displayTitle,
+        isSelected,
+        isTodaySlot,
+        isPastSlotInCycle,
+        isDone,
+        isDoneToday: isDoneTodaySlot,
+        isDayOneAssessmentSlot,
+        isDaySeven,
+        isDetailExpanded: isSelected && shouldShowSelectedDayDetail,
+        estimatedMinutes: day.estimatedMinutes ?? fallbackMinutes,
+      };
+    });
+  }, [
+    activeProgram,
+    selectedDayNumber,
+    todaySchedule,
+    activeScheduleWeek,
+    hasCompletedFitnessAssessment,
+    user.completedWorkouts,
+    user.assessment?.preferredDuration,
+    todayStr,
+    isCurrentWeekEvalSubmitted,
+    shouldShowSelectedDayDetail,
+    language,
+    t,
+  ]);
+
+  const weeklyCompletedDaysCount = useMemo(
+    () => weeklyScheduleItems.filter((item) => item.isDone).length,
+    [weeklyScheduleItems]
+  );
+
+  const weeklyScheduleSectionRef = useRef<HTMLDivElement | null>(null);
 
   // User verified tools with full user profile context (preserves pull up test & equipment)
   const userTools = getUserEquippedTools(user.assessment, user);
@@ -562,6 +689,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       todayStr
     );
     if (updated) {
+      setHasStartedTodayWorkout(false);
       onUpdateUser(updated);
       setBackupNotice(t('dashboard.saveSessionSuccess', 'Workout session saved successfully! History and program progress have been updated.'));
       setTimeout(() => setBackupNotice(null), 4000);
@@ -752,712 +880,388 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   return (
-    <div className="w-full lg:min-h-0 lg:h-full lg:flex-1 py-6 sm:py-8 lg:py-0 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col lg:flex-row lg:gap-6 lg:items-stretch lg:overflow-hidden">
+    <div className="w-full lg:min-h-0 lg:h-full lg:flex-1 py-4 sm:py-6 lg:py-0 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex flex-col lg:overflow-hidden">
       {/* Toast Notification */}
       {backupNotice && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-50 pointer-events-none p-4 rounded-xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#24385E] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium shadow-lg dark:shadow-[0_14px_30px_-10px_rgba(2,6,23,0.8)] flex items-center gap-2.5">
+        <div className="fixed bottom-24 right-4 sm:right-6 z-50 pointer-events-none p-4 rounded-xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2E4873] text-[#202938] dark:text-[#F8FAFC] text-xs font-medium shadow-lg dark:shadow-[0_14px_30px_-10px_rgba(2,6,23,0.8)] flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-[#315B96] dark:text-[#60A5FA] shrink-0" />
           <span>{backupNotice}</span>
         </div>
       )}
 
-      {/* Permanent Desktop Sidebar Column (Open Flat Layout + Independent Scroll Container) */}
-      <div className="hidden lg:flex lg:flex-col w-68 xl:w-72 shrink-0 lg:h-full lg:min-h-0 lg:border-r lg:border-[#E4E8EF] dark:lg:border-[#1D2D4C] dark:lg:bg-[#0A1324]">
-        <aside
-          aria-label={t('sidebar.mainNav', 'Navigasi Utama')}
-          className="w-full h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain pt-6 pb-24 pr-5 flex flex-col justify-between gap-6 transition-colors"
-        >
-          <div className="space-y-6">
-            {/* Compact Win Rate Entry (Directly below StartSehat logo area and above Main Navigation) */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveSidebarMenu('win_rate');
-                setMobileTab('win_rate');
-              }}
-              aria-current={activeSidebarMenu === 'win_rate' ? 'page' : undefined}
-              className={`w-full p-3 rounded-xl border text-left transition flex items-center justify-between gap-3 cursor-pointer ${
-                activeSidebarMenu === 'win_rate'
-                  ? 'bg-[#EAF1FB] dark:bg-gradient-to-r dark:from-[#163063] dark:to-[#12254C] border-[#2563EB]/35 dark:border-[#3B82F6]/45 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
-                  : 'bg-[#F8FAFC] dark:bg-[#111D35] border-[#E4E8EF] dark:border-[#1E2F50] hover:border-[#2563EB]/35 dark:hover:border-[#3B82F6]/45 hover:bg-[#EAF1FB]/60 dark:hover:bg-[#152340]'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-                  <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
-                    <circle
-                      cx="28"
-                      cy="28"
-                      r="22"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      className="text-[#E4E8EF] dark:text-[#1C2D4F]"
-                    />
-                    {winRateSummary.overallScore !== null && winRateSummary.overallScore > 0 && (
-                      <circle
-                        cx="28"
-                        cy="28"
-                        r="22"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeDasharray={`${2 * Math.PI * 22}`}
-                        strokeDashoffset={`${2 * Math.PI * 22 * (1 - winRateSummary.overallScore / 100)}`}
-                        className="text-[#2563EB] dark:text-[#60A5FA] transition-all duration-500 motion-reduce:transition-none"
-                      />
-                    )}
-                  </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums text-[#111827] dark:text-[#F8FAFC]">
-                    {winRateSummary.overallScore !== null
-                      ? formatWinRatePercent(winRateSummary.overallScore, language)
-                      : '—'}
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC] block truncate leading-tight">
-                    Win Rate
-                  </span>
-                  <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] block truncate mt-0.5">
-                    Overall Performance
-                  </span>
-                  <span className="text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] block truncate mt-0.5">
-                    {language === 'en' ? 'View Details' : 'Lihat Rincian'}
-                  </span>
-                </div>
-              </div>
-
-              <ChevronRight
-                className={`w-4 h-4 shrink-0 ${
-                  activeSidebarMenu === 'win_rate'
-                    ? 'text-[#2563EB] dark:text-[#60A5FA]'
-                    : 'text-[#94A3B8] dark:text-[#6B82A6]'
-                }`}
-              />
-            </button>
-
-            {/* Primary Navigation */}
-            <div className="space-y-1">
-              <span className="text-xs font-medium text-[#64748B] dark:text-[#8FA2BE] px-3 block mb-2">
-                {t('sidebar.mainNav', 'Navigasi Utama')}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSidebarMenu('workout');
-                  setMobileTab('today');
-                }}
-                className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-sm transition cursor-pointer ${
-                  activeSidebarMenu === 'workout'
-                    ? 'bg-[#EAF1FB] dark:bg-gradient-to-r dark:from-[#163063] dark:to-[#12254C] dark:border dark:border-[#3B82F6]/40 text-[#2563EB] dark:text-[#60A5FA] font-semibold dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
-                    : 'font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Dumbbell className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{t('sidebar.workoutProgram', 'Program Latihan')}</span>
-                </div>
-                <ChevronRight
-                  className={`w-4 h-4 shrink-0 ${
-                    activeSidebarMenu === 'workout' ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-[#94A3B8] dark:text-[#6B82A6]'
-                  }`}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSidebarMenu('capabilities');
-                  setMobileTab('capabilities');
-                }}
-                className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-sm transition cursor-pointer ${
-                  activeSidebarMenu === 'capabilities'
-                    ? 'bg-[#EAF1FB] dark:bg-gradient-to-r dark:from-[#163063] dark:to-[#12254C] dark:border dark:border-[#3B82F6]/40 text-[#2563EB] dark:text-[#60A5FA] font-semibold dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
-                    : 'font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340]'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <ClipboardList className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{t('sidebar.profileCapabilities', 'Profil & Data Kemampuan')}</span>
-                </div>
-                <ChevronRight
-                  className={`w-4 h-4 shrink-0 ${
-                    activeSidebarMenu === 'capabilities' ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-[#94A3B8] dark:text-[#6B82A6]'
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Quick Access & Tools (Icon + Name only) */}
-            <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1D2D4C] space-y-1">
-              <span className="text-xs font-medium text-[#64748B] dark:text-[#8FA2BE] px-3 block mb-2">
-                {t('sidebar.quickAccessLabel', 'Akses Cepat')}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => handleProtectedAction('Progressive Overload Tracking', () => setIsProgressiveOverloadOpen(true))}
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <TrendingUp className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                  <span className="truncate">Progressive Overload</span>
-                </div>
-                <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451] shrink-0" aria-label="Premium" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  handleProtectedAction('Pantauan Gizi & Makan', () => {
-                    setMealTrackerInitialTab('form');
-                    setIsMealTrackerOpen(true);
-                  })
-                }
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Utensils className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                  <span className="truncate">{t('sidebar.nutritionShort', 'Pantauan Gizi')}</span>
-                </div>
-                <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451] shrink-0" aria-label="Premium" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsStatusAuditOpen(true)}
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Shield className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                  <span className="truncate">{t('sidebar.statusAuditShort', 'Status Audit')}</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleProtectedAction('Analisis Tubuh Mendalam', () => setIsBodyCompModalOpen(true))}
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Sparkles className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                  <span className="truncate">{t('sidebar.bodyAnalysis', 'Analisis Tubuh')}</span>
-                </div>
-                <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451] shrink-0" aria-label="Premium" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsBiometricModalOpen(true)}
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Scale className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                  <span className="truncate">{t('sidebar.biometricsShort', 'Profil Biometrik')}</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setProgramExplorerOpen(true)}
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Layers className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                  <span className="truncate">{t('sidebar.programCatalog', 'Katalog Program')}</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsDiagnosticModalOpen(true)}
-                className="w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Activity className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                  <span className="truncate">{t('sidebar.diagnostic', 'Inspeksi Diagnostik')}</span>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Minimal Account & Data Actions */}
-          <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1D2D4C] space-y-1">
-            <button
-              type="button"
-              onClick={() => setIsEditProfileModalOpen(true)}
-              className="w-full min-h-[40px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-[#111827] dark:text-[#E2EAF6] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-            >
-              <User className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-              <span className="truncate">{t('sidebar.editProfile', 'Edit Profil')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportData}
-              className="w-full min-h-[40px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-[#64748B] dark:text-[#B0C0D8] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F5F7FA] dark:hover:bg-[#152340] transition cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-              <span className="truncate">{t('sidebar.backupJson', 'Cadangkan Data (JSON)')}</span>
-            </button>
-          </div>
-        </aside>
-      </div>
-
-      {/* Right Main Content Column (Independent Scroll Container on Desktop, Natural Flow on Mobile/Tablet) */}
+      {/* Main Content Column (Full width without left sidebar; Bottom Navigation is primary nav) */}
       <div
         ref={mainContentScrollRef}
-        className="w-full min-w-0 lg:flex-1 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-y-contain pb-24 lg:pt-6 lg:pb-24 lg:pl-2 lg:pr-1 space-y-7"
+        className="w-full min-w-0 lg:flex-1 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-y-contain pb-24 lg:pt-5 lg:pb-24 space-y-2.5 sm:space-y-3"
       >
-        {/* 1. Banner Status Premium yang sederhana (single location on Workout Overview) */}
+        {/* Overview: 1. Greeting Card, 2. Today Information Card, Notifications, 3. Your Workout Card */}
         {activeSidebarMenu === 'workout' && mobileTab === 'today' && (
-          isPremiumActive ? (
-            <div className="rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 dark:shadow-[inset_0_1px_0_0_rgba(245,196,81,0.12)]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Crown className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                <p className="text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC] truncate">
-                  {language === 'en'
-                    ? 'StartSehat Premium Active · Full body analysis, nutrition & overload access.'
-                    : 'StartSehat Premium Aktif · Akses penuh analisis tubuh, gizi, & overload.'}
-                </p>
-              </div>
-              <span className="px-2.5 py-0.5 rounded-md bg-[#FEF0C7] dark:bg-[#F5C451]/15 dark:border dark:border-[#F5C451]/30 text-xs font-semibold text-[#92600A] dark:text-[#F5C451] shrink-0 tabular-nums">
-                {language === 'en'
-                  ? `Premium · ${resolvedMembership.countdown.days}d ${resolvedMembership.countdown.hours}h left`
-                  : `Premium · Sisa ${resolvedMembership.countdown.days}h ${resolvedMembership.countdown.hours}j`}
-              </span>
-            </div>
-          ) : resolvedMembership.isPremiumPaused ? (
-            <div className="rounded-xl bg-amber-50/90 dark:bg-[#141E34] border border-amber-300/80 dark:border-[#F5C451]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Crown className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                <p className="text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#E2EAF6]">
-                  {language === 'en'
-                    ? 'Premium access is temporarily paused · Active period countdown continues running.'
-                    : 'Akses Premium dinonaktifkan sementara · Countdown masa aktif tetap berjalan.'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="px-2.5 py-0.5 rounded-md bg-[#FEF0C7] dark:bg-[#F5C451]/15 dark:border dark:border-[#F5C451]/30 text-xs font-semibold text-[#92600A] dark:text-[#F5C451] tabular-nums">
-                  {language === 'en'
-                    ? `${resolvedMembership.countdown.days}d ${resolvedMembership.countdown.hours}h left`
-                    : `Sisa ${resolvedMembership.countdown.days}h ${resolvedMembership.countdown.hours}j`}
+          <div className="space-y-2.5 sm:space-y-3.5">
+            {/* 1. GREETING CARD — User greeting only */}
+            <header
+              data-testid="dashboard-welcome-section"
+              className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] px-4 py-2.5 sm:px-5 sm:py-3.5 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06),0_10px_24px_-16px_rgba(2,6,23,0.7)]"
+            >
+              <h1 className="text-xl sm:text-3xl font-extrabold italic uppercase font-display tracking-tight text-[#111827] dark:text-[#F8FAFC] leading-tight truncate">
+                {t('dashboard.hello', 'Halo, {name}', { name: user.name || 'Member' })}!
+              </h1>
+            </header>
+
+            {/* 2. TODAY INFORMATION CARD — Compact dynamic local date + membership indicator */}
+            <div
+              data-testid="today-information-card"
+              className="ss-card-secondary rounded-xl bg-white dark:bg-[#111D35] px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2"
+            >
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span className="font-sans text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA] shrink-0">
+                  {language === 'en' ? 'Today' : 'Hari Ini'}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveSidebarMenu('capabilities');
-                    setMobileTab('capabilities');
-                  }}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <span>{language === 'en' ? 'Manage in Profile' : 'Atur di Profil'}</span>
-                </button>
+                <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334E7D] shrink-0">
+                  ·
+                </span>
+                <span className="font-sans text-xs sm:text-sm font-medium text-[#111827] dark:text-[#F8FAFC] truncate tabular-nums">
+                  {formatDisplayDate(todayStr, language)}
+                </span>
               </div>
-            </div>
-          ) : (
-            <div className="rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-r dark:from-[#141E34] dark:via-[#18223A] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 dark:shadow-[inset_0_1px_0_0_rgba(245,196,81,0.12)]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Crown className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                <p className="text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#E2EAF6]">
-                  {resolvedMembership.hasPreviouslyExpired
-                    ? (language === 'en'
-                        ? 'Your 30-day Premium period has ended · Returned to Regular (all history kept).'
-                        : 'Masa aktif Premium berakhir · Beralih ke Reguler (riwayat tetap tersimpan).')
-                    : (language === 'en'
-                        ? 'Regular Plan · Upgrade to Premium for body analysis, nutrition & overload tracking.'
-                        : 'Paket Reguler · Upgrade ke StartSehat Premium untuk analisis tubuh, gizi, & overload.')}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setPremiumFeatureFocus(undefined);
-                  setIsPremiumUpgradeOpen(true);
-                }}
-                className="px-3.5 py-1.5 rounded-lg bg-[#E5AD24] hover:bg-[#D49B18] dark:bg-gradient-to-r dark:from-[#F5C451] dark:to-[#E5AD24] dark:hover:from-[#F9D06B] dark:hover:to-[#F0B832] text-[#0F172A] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 dark:shadow-sm"
-              >
-                <Crown className="w-3.5 h-3.5" />
-                <span>{language === 'en' ? 'Upgrade to Premium' : 'Upgrade ke Premium'}</span>
-              </button>
-            </div>
-          )
-        )}
 
-        {/* Overview: 2. Greeting & Active Program, 3. Next Workout, 4. Progress & Streak */}
-        {activeSidebarMenu === 'workout' && mobileTab === 'today' && (
-          <div className="space-y-8">
-            {/* 2. Sapaan pengguna, username unik, dan nama program aktif */}
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight text-[#111827] dark:text-[#F8FAFC] leading-tight">
-                  {t('dashboard.hello', 'Halo, {name}', { name: user.name || 'Member' })}
-                </h1>
-                {(user.usernameNormalized || user.username) && (
-                  <span className="text-sm sm:text-base font-semibold text-[#64748B] dark:text-[#8FA2BE]">
-                    @{user.usernameNormalized || user.username}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm sm:text-base font-medium text-[#2563EB] dark:text-[#60A5FA]">
-                {activeProgram.title}
-              </p>
-            </div>
-
-            {/* 3. Program Hari Ini (Sinkron Kalender Harian) */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#12203B] dark:to-[#0E182D] dark:border dark:border-[#253B63] shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_14px_30px_-14px_rgba(2,6,23,0.85)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                  <span className="text-[#2563EB] dark:text-[#60A5FA] inline-flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>
+              <div className="shrink-0">
+                {isPremiumActive ? (
+                  <div
+                    title="Premium"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-[#FDF8EA] dark:bg-[#192238] border border-[#D8B454]/65 dark:border-[#F5C451]/35 text-[11px] font-semibold text-[#92600A] dark:text-[#F5C451] tabular-nums"
+                  >
+                    <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
+                    <span className="whitespace-nowrap">
+                      <span className="hidden sm:inline">Premium · </span>
                       {language === 'en'
-                        ? `Today · ${formatDisplayDate(todayStr, 'en')}`
-                        : `Hari Ini · ${formatDisplayDate(todayStr, 'id')}`}
+                        ? `${resolvedMembership.countdown.days}d ${resolvedMembership.countdown.hours}h`
+                        : `${resolvedMembership.countdown.days}h ${resolvedMembership.countdown.hours}j`}
                     </span>
-                  </span>
-                  <span className="text-[#CBD5E1] dark:text-[#4E648A]">·</span>
-                  <span className="text-[#64748B] dark:text-[#8FA2BE]">
-                    {language === 'en' ? `Week ${todaySchedule.cycleWeek}` : `Minggu ${todaySchedule.cycleWeek}`}
-                  </span>
-                  {todaySchedule.isCompletedOnDate && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{language === 'en' ? 'Completed Today' : 'Selesai Hari Ini'}</span>
-                    </span>
-                  )}
-                  {todaySchedule.isRestDay && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#152340] text-[#64748B] dark:text-[#B0C0D8] text-xs font-semibold">
-                      {language === 'en' ? 'Scheduled Rest Day' : 'Istirahat Terjadwal'}
-                    </span>
-                  )}
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold font-display text-[#111827] dark:text-[#F8FAFC] leading-snug">
-                  {!isProgramReady || isTodayDayOneAssessmentSlot
-                    ? `${t('common.dayNumber', 'Hari {number}', { number: 1 })} · Assessment Baseline`
-                    : `${t('common.dayNumber', 'Hari {number}', { number: nextWorkoutDay.dayNumber })} · ${formatShortWorkoutTitle(nextWorkoutDay.title)}`}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isProgramReady || !hasCompletedFitnessAssessment) {
-                    setIsAssessmentModalOpen(true);
-                  } else if (isTodayDayOneAssessmentSlot) {
-                    setSelectedDayNumber(1);
-                    setIsExerciseMenuOpen(true);
-                  } else {
-                    setSelectedDayNumber(nextWorkoutDay.dayNumber);
-                    setIsExerciseMenuOpen(false);
-                    if (nextWorkoutDay.isRestDay) return;
-                    if (todaySchedule.isCompletedOnDate) {
-                      setShowDashboardRepeatDialog(true);
-                    } else {
-                      setPlayerInitialTab('workout');
-                      setIsPlayerOpen(true);
-                    }
-                  }
-                }}
-                className={`min-h-[48px] px-7 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 shrink-0 cursor-pointer ${
-                  todaySchedule.isCompletedOnDate
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                    : todaySchedule.isRestDay
-                    ? 'bg-[#F1F5F9] dark:bg-[#152340] text-[#64748B] dark:text-[#B0C0D8] border border-[#E4E8EF] dark:border-[#24385E]'
-                    : 'bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] dark:hover:from-[#3B82F6] dark:hover:to-[#2563EB] text-white dark:shadow-[0_8px_20px_-6px_rgba(37,99,235,0.65)]'
-                }`}
-              >
-                {todaySchedule.isCompletedOnDate ? (
-                  <CheckCircle2 className="w-4 h-4" />
-                ) : (
-                  <Play className="w-4 h-4 fill-current" />
-                )}
-                <span>
-                  {!isProgramReady || !hasCompletedFitnessAssessment
-                    ? t('dashboard.startAssessment', 'Mulai Asesmen')
-                    : isTodayDayOneAssessmentSlot
-                    ? (language === 'en' ? 'Completed Today · Review' : 'Selesai Hari Ini · Review')
-                    : nextWorkoutDay.isRestDay
-                    ? language === 'en'
-                      ? 'Scheduled Rest Day'
-                      : 'Hari Istirahat'
-                    : todaySchedule.isCompletedOnDate
-                    ? language === 'en'
-                      ? 'Completed Today · Review'
-                      : 'Selesai Hari Ini · Review'
-                    : t('dashboard.startWorkout', 'Mulai Latihan')}
-                </span>
-              </button>
-            </div>
-
-            {/* 4. Statistik progres latihan dan streak */}
-            <div className="grid grid-cols-2 divide-x divide-[#E4E8EF] dark:divide-[#1F3152] py-2 tabular-nums">
-              <div className="pr-4 sm:pr-8 flex items-center gap-4">
-                <svg className="w-11 h-11 -rotate-90 shrink-0" viewBox="0 0 44 44" aria-hidden="true">
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r="18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4.5"
-                    className="text-[#E4E8EF] dark:text-[#1C2D4F]"
-                  />
-                  <circle
-                    cx="22"
-                    cy="22"
-                    r="18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    strokeDasharray={`${2 * Math.PI * 18}`}
-                    strokeDashoffset={`${2 * Math.PI * 18 * (1 - programProgress.percent / 100)}`}
-                    className="text-[#2563EB] dark:text-[#3B82F6] transition-all duration-500"
-                  />
-                </svg>
-                <div className="min-w-0">
-                  <span className="text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] block truncate">
-                    {t('dashboard.workoutProgressLabel', 'Progres Program')}
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-bold font-display text-[#111827] dark:text-[#F8FAFC] leading-tight">
-                    {programProgress.percent}%
-                  </span>
-                </div>
-              </div>
-
-              <div className="pl-4 sm:pl-8 flex items-center gap-4">
-                <Flame className="w-7 h-7 text-orange-500 fill-current shrink-0" />
-                <div className="min-w-0">
-                  <span className="text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] block truncate">
-                    {t('sidebar.streakDiscipline', 'Day Streak')}
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-bold font-display text-[#111827] dark:text-[#F8FAFC] leading-tight">
-                    {liveStreakDays}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* 5. Widget Lingkaran Progres Gizi di Beranda (Eksklusif Premium) */}
-            {isPremiumActive && (
-              <section
-                aria-label={language === 'en' ? "Today's Nutrition Progress" : 'Progres Gizi Hari Ini'}
-                className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#12203B] dark:via-[#111D35] dark:to-[#181F36] border border-[#E6C775]/65 dark:border-[#F5C451]/35 p-4 sm:p-5 shadow-xs dark:shadow-[inset_0_1px_0_0_rgba(245,196,81,0.12),0_14px_30px_-14px_rgba(2,6,23,0.85)] space-y-3.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Crown className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451] shrink-0" />
-                    <h3 className="text-sm font-bold font-display text-[#111827] dark:text-[#F8FAFC] truncate">
-                      {language === 'en' ? "Today's Nutrition Progress" : 'Progres Gizi Hari Ini'}
-                    </h3>
-                    {safetyGuard.isProvisional && !safetyGuard.isCalculationPaused && (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-xs font-semibold text-amber-800 dark:text-amber-300 shrink-0">
-                        {language === 'en' ? 'Provisional' : 'Sementara'}
-                      </span>
-                    )}
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                ) : resolvedMembership.isPremiumPaused ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSidebarMenu('capabilities');
+                      setMobileTab('capabilities');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-[#141E34] border border-amber-300/80 dark:border-[#F5C451]/35 text-[11px] font-semibold text-[#92600A] dark:text-[#F5C451] transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  >
+                    <Crown className="w-3 h-3 shrink-0" />
+                    <span>{language === 'en' ? 'Paused' : 'Dijeda'}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPremiumFeatureFocus(undefined);
+                      setIsPremiumUpgradeOpen(true);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#E5AD24] hover:bg-[#D49B18] text-[#0F172A] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  >
+                    <Crown className="w-3 h-3 shrink-0" />
+                    <span>{language === 'en' ? 'Upgrade' : 'Premium'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* COMPACT ADAPTIVE NOTIFICATIONS (Goal & Equipment Changes) */}
+            {isProgramReady && user.pendingGoalProgramAdjustment && (
+              <div
+                data-testid="pending-goal-adjustment-banner"
+                className="p-4 rounded-2xl bg-[#F4F8FE] dark:bg-[#11203D] border border-[#BFDBFE] dark:border-[#3B82F6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                    <Target className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="text-sm font-bold text-[#111827] dark:text-[#F8FAFC]">
+                      {language === 'en'
+                        ? 'Goal Updated · Program Adjustment Ready'
+                        : 'Target Diperbarui · Penyesuaian Program Tersedia'}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#475569] dark:text-[#B0C0D8] leading-snug line-clamp-2">
+                      {user.pendingGoalProgramAdjustment.rationale}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleDismissPendingGoalProgramAdjustment}
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#2E4873] bg-white dark:bg-[#152340] text-xs font-semibold text-[#1E293B] dark:text-[#E2EAF6] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] transition cursor-pointer"
+                  >
+                    {language === 'en' ? 'Keep Current' : 'Pertahankan'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleApplyPendingGoalProgramAdjustment}
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer"
+                  >
+                    {language === 'en' ? 'Apply AI Program' : 'Terapkan Program'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {isProgramReady && user.pendingEquipmentAdaptation && (
+              <div
+                data-testid="adaptive-program-notification"
+                className="p-4 rounded-2xl bg-[#F4F8FE] dark:bg-[#11203D] border border-[#BFDBFE] dark:border-[#3B82F6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="text-sm font-bold text-[#111827] dark:text-[#F8FAFC]">
+                      {language === 'en'
+                        ? 'Equipment Changed · Adapted Schedule Ready'
+                        : 'Peralatan Diperbarui · Adaptasi Program Tersedia'}
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#475569] dark:text-[#B0C0D8] leading-snug">
+                      {language === 'en'
+                        ? 'Your exercise lineup matches your updated equipment.'
+                        : 'Latihan disesuaikan dengan peralatan terbaru.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleKeepCurrentProgramAdaptation}
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#2E4873] bg-white dark:bg-[#152340] text-xs font-semibold text-[#1E293B] dark:text-[#E2EAF6] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] transition cursor-pointer"
+                  >
+                    {language === 'en' ? 'Keep Current' : 'Keep Current'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveAdaptiveProposal(user.pendingEquipmentAdaptation?.proposal || null)
+                    }
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer"
+                  >
+                    {language === 'en' ? 'Review Program Adaptation' : 'Review Program Adaptation'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* B. TODAY'S WORKOUT HERO (Primary Focus with 3D Dumbbell Visual) */}
+            {isProgramReady && (
+              <section
+                aria-label={language === 'en' ? "Today's Workout" : 'Latihan Hari Ini'}
+                data-testid="today-workout-card"
+                className="relative overflow-hidden p-3.5 sm:px-5 sm:py-4 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#12203B] dark:to-[#0E182D] border border-[#2563EB]/35 dark:border-[#3B82F6]/45 shadow-[inset_0_1px_0_0_rgba(37,99,235,0.06),0_2px_10px_-4px_rgba(37,99,235,0.12)] dark:shadow-[inset_0_1px_0_0_rgba(96,165,250,0.1),0_14px_30px_-14px_rgba(2,6,23,0.85)] space-y-2.5"
+              >
+                <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-5">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    {/* Explicit 4-state workout status */}
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs font-semibold">
+                      {isTodayWorkoutDone ? (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                          <span>{language === 'en' ? 'Completed' : 'Selesai'}</span>
+                        </span>
+                      ) : nextWorkoutDay.isRestDay && !isTodayDayOneAssessmentSlot ? (
+                        <span className="inline-flex items-center gap-1 text-[#64748B] dark:text-[#9FB2CE]">
+                          <Moon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{language === 'en' ? 'Rest Day' : 'Istirahat'}</span>
+                        </span>
+                      ) : isTodayWorkoutInProgress ? (
+                        <span className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA]">
+                          <Clock className="w-3.5 h-3.5 shrink-0" />
+                          <span>{language === 'en' ? 'In Progress' : 'Berlangsung'}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[#2563EB] dark:text-[#60A5FA]">
+                          <Zap className="w-3.5 h-3.5 shrink-0" />
+                          <span>{language === 'en' ? 'Not Started' : 'Belum Dimulai'}</span>
+                        </span>
+                      )}
+
+                      <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334E7D]">
+                        ·
+                      </span>
+                      <span className="text-[#64748B] dark:text-[#8FA2BE] font-medium">
+                        {t('common.dayNumber', 'Hari {number}', { number: nextWorkoutDay.dayNumber })}
+                      </span>
+
+                      {!nextWorkoutDay.isRestDay && !isTodayDayOneAssessmentSlot && (
+                        <>
+                          <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334E7D]">
+                            ·
+                          </span>
+                          <span className="text-[#64748B] dark:text-[#8FA2BE] font-medium tabular-nums">
+                            {nextWorkoutDay.exercises.length}{' '}
+                            {language === 'en' ? 'exercises' : 'gerakan'} · ~
+                            {nextWorkoutDay.estimatedMinutes ??
+                              (user.assessment?.preferredDuration === '20_30_min'
+                                ? 25
+                                : user.assessment?.preferredDuration === '45_60_min'
+                                ? 50
+                                : 40)}{' '}
+                            {language === 'en' ? 'min' : 'mnt'}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <h2 className="text-lg sm:text-2xl font-extrabold uppercase tracking-tight font-display text-[#111827] dark:text-[#F8FAFC] leading-tight break-words">
+                      {isTodayDayOneAssessmentSlot
+                        ? 'Assessment Baseline Day 1'
+                        : nextWorkoutDay.isRestDay
+                        ? language === 'en'
+                          ? 'Active Recovery & Rest'
+                          : 'Pemulihan Aktif & Istirahat'
+                        : formatShortWorkoutTitle(nextWorkoutDay.title)}
+                    </h2>
+
+                    <p className="font-sans text-[11px] sm:text-xs font-medium text-[#64748B] dark:text-[#8FA2BE] truncate">
+                      {activeProgram.title} ·{' '}
+                      {language === 'en'
+                        ? `Week ${todaySchedule.cycleWeek}`
+                        : `Minggu ${todaySchedule.cycleWeek}`}
+                    </p>
+                  </div>
+
+                  {/* Proportional 3D Dumbbell Hardware Visual (No text overlap) */}
+                  <TodayVisualAsset
+                    variant="dumbbell"
+                    className="w-20 h-20 sm:w-28 sm:h-28 -my-2 -mr-1 sm:-my-3 sm:mr-0 opacity-95"
+                  />
+                </div>
+
+                {/* Action Row: Single standout Primary CTA + Smaller Secondary Action */}
+                <div className="relative z-10 flex items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!hasCompletedFitnessAssessment) {
+                        setIsAssessmentModalOpen(true);
+                      } else if (isTodayDayOneAssessmentSlot) {
+                        setSelectedDayNumber(1);
+                        setIsExerciseMenuOpen(true);
+                      } else if (nextWorkoutDay.isRestDay) {
+                        if (nextWorkoutDay.dayNumber === 7) {
+                          setSelectedDayNumber(7);
+                          setIsExerciseMenuOpen(true);
+                        }
+                        weeklyScheduleSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+                      } else {
+                        setSelectedDayNumber(nextWorkoutDay.dayNumber);
+                        if (isTodayWorkoutDone) {
+                          setShowDashboardRepeatDialog(true);
+                        } else {
+                          setHasStartedTodayWorkout(true);
+                          setPlayerInitialTab('workout');
+                          setIsPlayerOpen(true);
+                        }
+                      }
+                    }}
+                    className={`flex-1 sm:flex-initial sm:min-w-[200px] min-h-[42px] sm:min-h-[44px] px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                      isTodayWorkoutDone
+                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                        : nextWorkoutDay.isRestDay && !isTodayDayOneAssessmentSlot
+                        ? 'bg-[#F1F5F9] dark:bg-[#152340] text-[#111827] dark:text-[#F8FAFC] border border-[#C8D3E2] dark:border-[#2E4873] hover:bg-[#E2E8F0] dark:hover:bg-[#1B2D52]'
+                        : 'bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] dark:hover:from-[#3B82F6] dark:hover:to-[#2563EB] text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.55)] dark:shadow-[0_8px_22px_-6px_rgba(37,99,235,0.7)]'
+                    }`}
+                  >
+                    {isTodayWorkoutDone ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    ) : nextWorkoutDay.isRestDay && !isTodayDayOneAssessmentSlot ? (
+                      <Moon className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <Play className="w-4 h-4 fill-current shrink-0" />
+                    )}
+                    <span>
+                      {!hasCompletedFitnessAssessment
+                        ? user.draftAssessmentState
+                          ? language === 'en'
+                            ? 'Resume Assessment'
+                            : 'Lanjutkan Asesmen'
+                          : t('dashboard.startAssessment', 'Mulai Asesmen')
+                        : isTodayDayOneAssessmentSlot
+                        ? language === 'en'
+                          ? 'Review Assessment'
+                          : 'Lihat Asesmen'
+                        : nextWorkoutDay.isRestDay
+                        ? nextWorkoutDay.dayNumber === 7
+                          ? language === 'en'
+                            ? 'Open Weekly Evaluation'
+                            : 'Buka Evaluasi Mingguan'
+                          : language === 'en'
+                          ? 'View Weekly Schedule'
+                          : 'Lihat Jadwal'
+                        : isTodayWorkoutDone
+                        ? language === 'en'
+                          ? 'Review Session'
+                          : 'Review Sesi'
+                        : isTodayWorkoutInProgress
+                        ? language === 'en'
+                          ? 'Resume Workout'
+                          : 'Lanjutkan Latihan'
+                        : t('dashboard.startWorkout', 'Mulai Latihan')}
+                    </span>
+                  </button>
+
+                  {!nextWorkoutDay.isRestDay && !isTodayDayOneAssessmentSlot && (
                     <button
                       type="button"
-                      onClick={() =>
-                        handleProtectedAction('Pantauan Gizi & Makan', () => {
-                          setMealTrackerInitialTab('camera');
-                          setIsMealTrackerOpen(true);
-                        })
-                      }
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] border border-[#BFDBFE] dark:border-[#3B82F6]/35 hover:bg-[#2563EB] hover:text-white dark:hover:bg-[#2563EB] text-[#2563EB] dark:text-[#60A5FA] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                      title={language === 'en' ? 'Scan meal photo with AI' : 'Scan foto makanan dengan AI'}
+                      onClick={() => {
+                        setSelectedDayNumber(nextWorkoutDay.dayNumber);
+                        setIsExerciseMenuOpen((prev) =>
+                          selectedDayNumber === nextWorkoutDay.dayNumber ? !prev : true
+                        );
+                      }}
+                      className="min-h-[38px] sm:min-h-[42px] px-3 sm:px-4 py-1.5 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#475569] dark:text-[#CBD5E1] text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{language === 'en' ? 'Scan Meal' : 'Scan Foto'}</span>
-                    </button>
-                    <span className="px-2 py-0.5 rounded-md bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/30 text-xs font-semibold text-[#92600A] dark:text-[#F5C451] shrink-0">
-                      Premium
-                    </span>
-                  </div>
-                </div>
-
-                <NutritionProgressCircle
-                  progress={todayNutritionProgress}
-                  variant="dashboard"
-                  language={language}
-                />
-
-                <div className="pt-2.5 border-t border-[#E4E8EF]/80 dark:border-[#223457]/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-[#64748B] dark:text-[#B0C0D8]">
-                      {language === 'en' ? 'Active Goal:' : 'Goal Aktif:'}{' '}
-                      <strong className="text-[#111827] dark:text-[#F8FAFC]">
-                        {language === 'en'
-                          ? PHYSICAL_GOAL_DEFINITIONS[activeStrategy].shortTitleEn
-                          : PHYSICAL_GOAL_DEFINITIONS[activeStrategy].shortTitleId}
-                      </strong>
-                    </span>
-                    <span className="text-[#64748B] dark:text-[#B0C0D8]">
-                      {language === 'en' ? 'AI Recommendation:' : 'Rekomendasi AI:'}{' '}
-                      <strong className="text-[#2563EB] dark:text-[#60A5FA]">
-                        {language === 'en'
-                          ? PHYSICAL_GOAL_DEFINITIONS[aiGoalRecommendation.recommendedGoal].shortTitleEn
-                          : PHYSICAL_GOAL_DEFINITIONS[aiGoalRecommendation.recommendedGoal].shortTitleId}
-                      </strong>
-                      {aiGoalRecommendation.isProvisional &&
-                        (language === 'en' ? ' (Provisional)' : ' (Sementara)')}
-                    </span>
-                    <span className="text-[#64748B] dark:text-[#B0C0D8]">
-                      {language === 'en' ? 'Food Origin:' : 'Preferensi Asal:'}{' '}
-                      <strong className="text-[#111827] dark:text-[#F8FAFC]">
-                        {getCountryDisplayName(
-                          resolveUserCountryOfOrigin(user),
-                          language === 'en' ? 'en' : 'id'
-                        ) || (language === 'en' ? 'International (Optional)' : 'Internasional (Opsional)')}
-                      </strong>
-                      {' · '}
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                        {(user.halalPriority ?? user.assessment?.halalPriority ?? true)
-                          ? language === 'en'
-                            ? 'Halal Priority'
-                            : 'Prioritas Halal'
-                          : language === 'en'
-                          ? 'Standard'
-                          : 'Standar'}
+                      <span>
+                        {selectedDayNumber === nextWorkoutDay.dayNumber && isExerciseMenuOpen
+                          ? t('dashboard.closeWorkoutMenu', 'Tutup Menu')
+                          : t('dashboard.viewWorkoutMenu', 'Lihat Menu Latihan')}
                       </span>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {!resolveUserCountryOfOrigin(user) && (
-                      <button
-                        type="button"
-                        onClick={() => setIsEditProfileModalOpen(true)}
-                        className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-                      >
-                        {language === 'en' ? 'Set Country' : 'Pilih Negara Asal'}
-                      </button>
-                    )}
-                    {activeStrategy !== aiGoalRecommendation.recommendedGoal && (
-                      <button
-                        type="button"
-                        onClick={() => setIsEditProfileModalOpen(true)}
-                        className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-                      >
-                        {language === 'en' ? 'Review Goal' : 'Tinjau Goal'}
-                      </button>
-                    )}
-                  </div>
+                    </button>
+                  )}
                 </div>
-
-                {(safetyGuard.isCalculationPaused ||
-                  safetyGuard.isProvisional ||
-                  safetyGuard.warnings.length > 0 ||
-                  safetyGuard.requiresProfessionalGuidance) && (
-                  <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs space-y-1.5">
-                    <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-                      <div className="space-y-1 min-w-0">
-                        {safetyGuard.isCalculationPaused && safetyGuard.pauseReason && (
-                          <p className="font-semibold leading-relaxed">{safetyGuard.pauseReason}</p>
-                        )}
-                        {!safetyGuard.isCalculationPaused && safetyGuard.isProvisional && safetyGuard.provisionalReason && (
-                          <p className="font-medium leading-relaxed">{safetyGuard.provisionalReason}</p>
-                        )}
-                        {safetyGuard.warnings.slice(0, 2).map((w) => (
-                          <p key={w.code} className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                            • <strong>{w.title}:</strong> {w.message}
-                          </p>
-                        ))}
-                        {safetyGuard.requiresProfessionalGuidance && safetyGuard.medicalDisclaimer && (
-                          <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
-                            {safetyGuard.medicalDisclaimer}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
               </section>
             )}
           </div>
         )}
 
-      {/* Compact Mobile Win Rate Entry (Visible on Mobile Home) */}
-      {mobileTab === 'today' && (
-        <button
-          type="button"
-          onClick={() => {
-            setActiveSidebarMenu('win_rate');
-            setMobileTab('win_rate');
-          }}
-          className="lg:hidden w-full p-3.5 rounded-2xl border text-left transition flex items-center justify-between gap-3 cursor-pointer bg-white dark:bg-[#111D35] border-[#E4E8EF] dark:border-[#223457] shadow-xs"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-              <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
-                <circle
-                  cx="28"
-                  cy="28"
-                  r="22"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  className="text-[#E4E8EF] dark:text-[#1C2D4F]"
-                />
-                {winRateSummary.overallScore !== null && winRateSummary.overallScore > 0 && (
-                  <circle
-                    cx="28"
-                    cy="28"
-                    r="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeDasharray={`${2 * Math.PI * 22}`}
-                    strokeDashoffset={`${2 * Math.PI * 22 * (1 - winRateSummary.overallScore / 100)}`}
-                    className="text-[#2563EB] dark:text-[#60A5FA] transition-all duration-500 motion-reduce:transition-none"
-                  />
-                )}
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums text-[#111827] dark:text-[#F8FAFC]">
-                {winRateSummary.overallScore !== null
-                  ? formatWinRatePercent(winRateSummary.overallScore, language)
-                  : '—'}
-              </span>
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC] block truncate leading-tight">
-                Win Rate
-              </span>
-              <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] block truncate mt-0.5">
-                Overall Performance ·{' '}
-                <span className="text-[#2563EB] dark:text-[#60A5FA] font-medium">
-                  {language === 'en' ? 'View Details' : 'Lihat Rincian'}
-                </span>
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-        </button>
-      )}
-
         {/* Main Active Content Area */}
-        <div className="w-full space-y-6">
+        <div className="w-full space-y-3 sm:space-y-4">
           {mobileTab === 'quick_access' ? (
             /* PROFILE & QUICK ACCESS MENU (Accessible across Mobile & Desktop via BottomNavBar) */
-            <div data-testid="quick-access-panel" className="space-y-4">
-              <div className="space-y-1">
+            <div
+              data-testid="quick-access-panel"
+              className="ss-card-primary rounded-2xl bg-white dark:bg-[#111D35] overflow-hidden shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06)]"
+            >
+              <div className="ss-divider-b px-4 py-3.5 sm:px-5 sm:py-4 space-y-0.5 bg-[#F8FAFC]/80 dark:bg-[#0E182D]">
                 <h2 className="text-xl sm:text-2xl font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
                   {t('dashboard.tabQuickAccess', 'Profil & Akses Cepat')}
                 </h2>
                 <p className="text-sm text-[#64748B] dark:text-[#B0C0D8]">
-                  {language === 'en'
-                    ? 'Open your nutrition tracker, body composition, workout catalog, and account settings.'
-                    : 'Buka pantauan gizi, analisis komposisi tubuh, katalog program, dan pengaturan profil Anda.'}
+                  {language === 'en' ? 'Tools & settings' : 'Fitur & pengaturan akun'}
                 </p>
               </div>
-              <div className="rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] overflow-hidden">
+              <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61]">
                 {[
+                  {
+                    label: `Win Rate (${
+                      winRateSummary.overallScore !== null
+                        ? formatWinRatePercent(winRateSummary.overallScore, language)
+                        : '—'
+                    })`,
+                    icon: <Award className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />,
+                    isPremiumItem: false,
+                    onClick: () => {
+                      setActiveSidebarMenu('win_rate');
+                      setMobileTab('win_rate');
+                    },
+                  },
                   {
                     label: 'Progressive Overload',
                     icon: <TrendingUp className="w-4 h-4 text-[#B8820D] dark:text-[#F5C451]" />,
@@ -1470,6 +1274,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     isPremiumItem: true,
                     onClick: () =>
                       handleProtectedAction('Pantauan Gizi & Makan', () => {
+                        setMealTrackerDirectCamera(false);
                         setMealTrackerInitialTab('form');
                         setIsMealTrackerOpen(true);
                       }),
@@ -1537,6 +1342,95 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 ))}
               </div>
             </div>
+          ) : activeSidebarMenu === 'progress_overview' || mobileTab === 'progress_overview' ? (
+            <ProgressOverviewView
+              user={user}
+              activeProgram={activeProgram}
+              todayDateKey={todayStr}
+              language={language}
+              winRateSummary={winRateSummary}
+              winRatePeriod={winRatePeriod}
+              onChangeWinRatePeriod={setWinRatePeriod}
+              onOpenWinRateDetails={() => {
+                setActiveSidebarMenu('win_rate');
+                setMobileTab('win_rate');
+                if (mainContentScrollRef.current) mainContentScrollRef.current.scrollTop = 0;
+                const container = document.getElementById('main-scroll-container');
+                if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              liveStreakDays={liveStreakDays}
+              weeklyScheduleItems={weeklyScheduleItems.map((item) => ({
+                dayNumber: item.day.dayNumber,
+                displayTitle: item.displayTitle,
+                isDone: item.isDone,
+                isTodaySlot: item.isTodaySlot,
+                isRestDay: Boolean(item.day.isRestDay),
+              }))}
+              programProgress={programProgress}
+              todayNutritionProgress={todayNutritionProgress}
+              safetyGuard={safetyGuard}
+              activeGoalLabel={
+                language === 'en'
+                  ? PHYSICAL_GOAL_DEFINITIONS[activeStrategy].shortTitleEn
+                  : PHYSICAL_GOAL_DEFINITIONS[activeStrategy].shortTitleId
+              }
+              countryLabel={
+                getCountryDisplayName(
+                  resolveUserCountryOfOrigin(user),
+                  language === 'en' ? 'en' : 'id'
+                ) || (language === 'en' ? 'International' : 'Internasional')
+              }
+              halalPriorityLabel={
+                (user.halalPriority ?? user.assessment?.halalPriority ?? true)
+                  ? language === 'en'
+                    ? 'Halal Priority'
+                    : 'Prioritas Halal'
+                  : language === 'en'
+                  ? 'Standard'
+                  : 'Standar'
+              }
+              showProfileAction={
+                activeStrategy !== aiGoalRecommendation.recommendedGoal ||
+                !resolveUserCountryOfOrigin(user)
+              }
+              profileActionLabel={
+                !resolveUserCountryOfOrigin(user)
+                  ? language === 'en'
+                    ? 'Set Country'
+                    : 'Pilih Negara Asal'
+                  : language === 'en'
+                  ? 'Review Goal'
+                  : 'Tinjau Goal'
+              }
+              onOpenEditProfile={() => setIsEditProfileModalOpen(true)}
+              isPremiumActive={isPremiumActive}
+              onOpenCameraScan={() =>
+                handleProtectedAction('Pantauan Gizi & Makan', () => {
+                  setMealTrackerInitialTab('camera');
+                  setMealTrackerDirectCamera(true);
+                  setMealTrackerLaunchNonce((n) => n + 1);
+                  setIsMealTrackerOpen(true);
+                })
+              }
+              onOpenMealTracker={() =>
+                handleProtectedAction('Pantauan Gizi & Makan', () => {
+                  setMealTrackerDirectCamera(false);
+                  setMealTrackerInitialTab('form');
+                  setIsMealTrackerOpen(true);
+                })
+              }
+              onOpenUpgradeModal={(featureFocus) => {
+                setPremiumFeatureFocus(featureFocus);
+                setIsPremiumUpgradeOpen(true);
+              }}
+              onBackToWorkout={() => {
+                setActiveSidebarMenu('workout');
+                setMobileTab('today');
+                if (mainContentScrollRef.current) mainContentScrollRef.current.scrollTop = 0;
+                const container = document.getElementById('main-scroll-container');
+                if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
           ) : activeSidebarMenu === 'win_rate' || mobileTab === 'win_rate' ? (
             <WinRateView
               summary={winRateSummary}
@@ -1546,6 +1440,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onBackToWorkout={() => {
                 setActiveSidebarMenu('workout');
                 setMobileTab('today');
+                if (mainContentScrollRef.current) mainContentScrollRef.current.scrollTop = 0;
+                const container = document.getElementById('main-scroll-container');
+                if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
           ) : activeSidebarMenu === 'capabilities' || mobileTab === 'capabilities' ? (
@@ -1557,6 +1454,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               onGoToWorkout={() => {
                 setActiveSidebarMenu('workout');
                 setMobileTab('today');
+                if (mainContentScrollRef.current) mainContentScrollRef.current.scrollTop = 0;
+                const container = document.getElementById('main-scroll-container');
+                if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onOpenEquipmentManager={() => setIsEquipmentManagerOpen(true)}
               onReviewPendingAdaptation={() =>
@@ -1571,16 +1471,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <>
               {/* MANDATORY DAY 1 ASSESSMENT GATE (Requirement 1 & 2) */}
               {!isProgramReady ? (
-                <div className="space-y-6">
+                <div className="space-y-6" data-testid="assessment-gate-section">
                   {/* Main Gating Hero Card */}
-                  <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_28px_-12px_rgba(2,6,23,0.75)] space-y-6">
+                  <div className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_28px_-12px_rgba(2,6,23,0.75)] space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center">
+                        <span className="w-10 h-10 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
                           <Lock className="w-4 h-4" />
                         </span>
                         <div>
-                          <span className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] block">
+                          <span className="text-xs sm:text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] block">
                             {t('dashboard.gateTitle', 'StartSehat Personalization Gate')}
                           </span>
                           <span className="text-xs text-[#64748B] dark:text-[#B0C0D8]">
@@ -1591,63 +1491,50 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                       <div className="flex items-center gap-2">
                         {accessState === 'assessment_in_progress' ? (
-                          <span className="px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-blue-500" />
+                          <span className="text-xs sm:text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1.5">
+                            <Clock className="w-4 h-4 shrink-0" />
                             <span>{t('dashboard.gateStatusInProgress', 'Status: Day 1 Assessment in Progress (Draft Saved)')}</span>
                           </span>
                         ) : accessState === 'assessment_completed' ? (
-                          <span className="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1.5">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
                             <span>{t('dashboard.gateStatusValidated', 'Status: Assessment Validated')}</span>
                           </span>
                         ) : (
-                          <span className="px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5">
-                            <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
+                          <span className="text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                            <AlertCircle className="w-4 h-4 shrink-0" />
                             <span>{t('dashboard.gateStatusRequired', 'Status: Day 1 Assessment Required (Unmeasured)')}</span>
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <h2 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
-                        {t('dashboard.gateHeading', 'Day 1 Assessment Required Before Accessing Personal Workout Plan')}
+                        {language === 'en' ? 'Complete Day 1 Assessment' : 'Selesaikan Asesmen Day 1'}
                       </h2>
-                      <p className="text-sm text-[#64748B] dark:text-[#B0C0D8] leading-relaxed max-w-3xl">
-                        {t('dashboard.gateDescription', 'StartSehat applies data-driven personalization rather than generic routines. Your workout schedule, progressive loading, and 1–2 RIR targets are calibrated once your Day 1 baseline capability data is verified.')}
+                      <p className="text-sm text-[#64748B] dark:text-[#B0C0D8]">
+                        {language === 'en'
+                          ? 'Calibrates your exercises, weights, and joint safety.'
+                          : 'Mengkalibrasi gerakan, beban, dan keamanan sendi Anda.'}
                       </p>
                     </div>
 
-                    {/* Why This Gate Matters (clean hairline-divided strip) */}
-                    <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] text-xs">
-                      <div className="p-4 space-y-1">
-                        <span className="font-semibold text-[#111827] dark:text-[#F8FAFC] flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                          <span>{t('dashboard.preventUnderloading', 'Prevents Underloading')}</span>
-                        </span>
-                        <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
-                          {t('dashboard.preventUnderloadingDesc', 'If you have a pull-up bar and can do 28 clean reps, you should not receive beginner knee-level routines. Baseline testing ensures you receive advanced progressions right away.')}
-                        </p>
+                    {/* Key Calibration Benefits */}
+                    <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61] text-xs">
+                      <div className="p-3.5 flex items-center gap-2 font-semibold text-[#111827] dark:text-[#F8FAFC]">
+                        <CheckCircle2 className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
+                        <span>{language === 'en' ? 'Matched Load & Reps' : 'Beban & Repetisi Tepat'}</span>
                       </div>
 
-                      <div className="p-4 space-y-1">
-                        <span className="font-semibold text-[#111827] dark:text-[#F8FAFC] flex items-center gap-1.5">
-                          <Shield className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                          <span>{t('dashboard.realJointProtection', 'Real Joint Protection')}</span>
-                        </span>
-                        <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
-                          {t('dashboard.realJointProtectionDesc', 'Self-assessment ensures sensitive joints are protected without risky strain.')}
-                        </p>
+                      <div className="p-3.5 flex items-center gap-2 font-semibold text-[#111827] dark:text-[#F8FAFC]">
+                        <Shield className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
+                        <span>{t('dashboard.realJointProtection', 'Perlindungan Sendi')}</span>
                       </div>
 
-                      <div className="p-4 space-y-1">
-                        <span className="font-semibold text-[#111827] dark:text-[#F8FAFC] flex items-center gap-1.5">
-                          <Zap className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                          <span>{t('dashboard.realToolsSync', 'Real Equipment Synchronization')}</span>
-                        </span>
-                        <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
-                          {t('dashboard.realToolsSyncDesc', 'Your equipment is mathematically aligned with specific training days and weekly recovery.')}
-                        </p>
+                      <div className="p-3.5 flex items-center gap-2 font-semibold text-[#111827] dark:text-[#F8FAFC]">
+                        <Zap className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
+                        <span>{t('dashboard.realToolsSync', 'Sesuai Peralatan')}</span>
                       </div>
                     </div>
 
@@ -1681,7 +1568,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {userTools.map((tool) => (
                   <span
                     key={tool}
-                    className="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#152340] dark:border dark:border-[#24385E] text-[#111827] dark:text-[#F8FAFC] font-medium flex items-center gap-1.5"
+                    className="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#152340] dark:border dark:border-[#2E4873] text-[#111827] dark:text-[#F8FAFC] font-medium flex items-center gap-1.5"
                   >
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>{formatEquipmentToolLabel(tool)}</span>
@@ -1693,7 +1580,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>
-                    <strong>{t('diagnostic.pullUpDetected', 'Pull-Up Bar Detected in Equipment')}:</strong> {t('dashboard.pullUpDetectedNotice', 'Once your Day 1 Pull-up test is completed, the program generator will calibrate pull-up variations onto your pulling days!')}
+                    {language === 'en' ? 'Pull-Up Bar synced for pulling days.' : 'Pull-Up Bar aktif untuk hari latihan pull.'}
                   </span>
                 </div>
               )}
@@ -1701,14 +1588,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
             {/* Draft notice if user has saved draft */}
             {user.draftAssessmentState && (
-              <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-xs text-blue-900 dark:text-blue-200 flex items-start gap-2.5">
-                <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                <div className="space-y-1 flex-1">
-                  <span className="font-semibold">{t('dashboard.draftFoundTitle', 'Saved Assessment Draft Found:')}</span>
-                  <p className="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
-                    {t('dashboard.draftFoundDesc', 'You can resume your unfinished assessment without retyping previously entered data.')}
-                  </p>
-                </div>
+              <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-xs text-blue-900 dark:text-blue-200 flex items-center gap-2">
+                <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span className="font-semibold">
+                  {language === 'en' ? 'Saved Assessment Draft Ready' : 'Draf Asesmen Tersimpan Siap Dilanjutkan'}
+                </span>
               </div>
             )}
 
@@ -1721,18 +1605,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <Activity className="w-4 h-4" />
                 <span>
                   {user.draftAssessmentState
-                    ? t('dashboard.continueAssessmentBtn', 'Continue Day 1 Assessment (Resume Draft)')
-                    : t('dashboard.startAssessmentNowBtn', 'Start Day 1 Assessment Now (Manual / Guided)')}
+                    ? language === 'en' ? 'Resume Assessment' : 'Lanjutkan Asesmen'
+                    : language === 'en' ? 'Start Day 1 Assessment' : 'Mulai Asesmen Day 1'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
                 onClick={() => setShowRetakeConfirmModal(true)}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center justify-center gap-1.5"
+                className="w-full sm:w-auto py-3.5 px-5 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center justify-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-[#687386] dark:text-[#B0C0D8]" />
-                <span>{t('dashboard.backEditQuestionnaire', 'Back / Edit Questionnaire')}</span>
+                <span>{t('dashboard.backEditQuestionnaire', 'Edit Kuesioner')}</span>
               </button>
 
               <button
@@ -1740,7 +1624,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="w-full sm:w-auto py-3.5 px-5 rounded-xl border border-[#315B96]/30 dark:border-[#3B82F6]/40 bg-[#EAF1FB] dark:bg-[#163063] hover:bg-[#315B96] hover:text-white dark:hover:bg-[#2563EB] text-[#315B96] dark:text-[#60A5FA] dark:hover:text-white text-xs font-semibold transition flex items-center justify-center gap-1.5"
               >
                 <Activity className="w-3.5 h-3.5" />
-                <span>{t('sidebar.diagnostic', 'Diagnostic Inspection')}</span>
+                <span>{t('sidebar.diagnostic', 'Diagnostik')}</span>
               </button>
             </div>
           </div>
@@ -1748,31 +1632,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* Account-Independent Utilities & Backup (Accessible even during gate) */}
           <div className="max-w-lg">
             {/* Stage 1 Data Persistence & Backup Card */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] shadow-sm space-y-3.5">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] shadow-sm space-y-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center">
                   <Shield className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-[#202938] dark:text-[#F8FAFC]">{t('dashboard.dataManagementStage1', 'Data Management (Stage 1)')}</h3>
-                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">{t('dashboard.browserLocalStorage', 'Browser local storage')}</p>
+                  <h3 className="text-sm font-semibold text-[#202938] dark:text-[#F8FAFC]">{t('dashboard.dataManagementStage1', 'Cadangan Data')}</h3>
+                  <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">{t('dashboard.browserLocalStorage', 'Tersimpan di perangkat')}</p>
                 </div>
               </div>
-
-              <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                {t('dashboard.dataManagementDesc', 'All training history and profile data are stored safely on your device.')}
-              </p>
 
               <div className="space-y-2">
                 <button
                   onClick={handleExportData}
-                  className="w-full py-2 px-3 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#202938] dark:text-[#F8FAFC] border border-[#E4E8EF] dark:border-[#24385E] transition flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#202938] dark:text-[#F8FAFC] border border-[#C8D3E2] dark:border-[#2E4873] transition flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
                   <span>{t('dashboard.backupDataJson', 'Backup Data to JSON File')}</span>
                 </button>
 
-                <label className="w-full py-2 px-3 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#202938] dark:text-[#F8FAFC] border border-[#E4E8EF] dark:border-[#24385E] transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <label className="w-full py-2 px-3 rounded-lg bg-[#F5F7FA] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] text-xs font-medium text-[#202938] dark:text-[#F8FAFC] border border-[#C8D3E2] dark:border-[#2E4873] transition flex items-center justify-center gap-1.5 cursor-pointer">
                   <Upload className="w-3.5 h-3.5 text-[#315B96] dark:text-[#60A5FA]" />
                   <span>{t('dashboard.restoreDataJson', 'Restore Data from JSON')}</span>
                   <input
@@ -1787,204 +1667,97 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       ) : (
-        /* Area A: Main Daily Activity Flow */
-        <div className="space-y-6">
-          {/* Pending Goal Program Adjustment Confirmation Banner */}
-          {user.pendingGoalProgramAdjustment && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#EAF1FB]/70 dark:bg-gradient-to-r dark:from-[#132549] dark:to-[#101C36] border border-[#BFDBFE] dark:border-[#3B82F6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
-              <div className="flex items-start gap-2.5">
-                <Target className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
-                    {language === 'en'
-                      ? 'Physical Goal Updated — Optional Program Adjustment Ready'
-                      : 'Physical Goal Diperbarui — Penyesuaian Program Latihan Tersedia'}
-                  </span>
-                  <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
-                    {user.pendingGoalProgramAdjustment.rationale}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleDismissPendingGoalProgramAdjustment}
-                  className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#1E293B] dark:text-[#E2EAF6] hover:bg-white/80 dark:hover:bg-[#1B2D52] transition cursor-pointer"
-                >
-                  {language === 'en' ? 'Keep Current Program' : 'Pertahankan Program Saat Ini'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleApplyPendingGoalProgramAdjustment}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] dark:hover:from-[#3B82F6] dark:hover:to-[#2563EB] text-white text-xs font-bold transition shadow-xs cursor-pointer"
-                >
-                  {language === 'en' ? 'Apply AI Program' : 'Terapkan Program AI'}
-                </button>
-              </div>
-            </div>
-          )}
+        /* Today compact flow: Weekly Schedule -> Hydration & Nutrition Split Card -> Detail -> Recent History */
+        <div className="space-y-2.5 sm:space-y-3.5">
+          {/* 4. WEEKLY SCHEDULE CARD */}
+          <div ref={weeklyScheduleSectionRef} className="space-y-2.5 sm:space-y-3.5">
+            <WeeklyScheduleSection
+              title={t('dashboard.weeklySchedule', 'Jadwal Mingguan')}
+              weekLabel={
+                language === 'en'
+                  ? `Week ${activeScheduleWeek}`
+                  : `Minggu ${activeScheduleWeek}`
+              }
+              completedDaysCount={weeklyCompletedDaysCount}
+              totalDaysCount={weeklyScheduleItems.length}
+              items={weeklyScheduleItems}
+              language={language}
+              formatDayLabel={(dayNum) =>
+                t('common.dayNumber', 'Hari {number}', { number: dayNum })
+              }
+              onSelectDay={(dayNum) => {
+                if (selectedDayNumber === dayNum) {
+                  setIsExerciseMenuOpen((prev) => !prev);
+                } else {
+                  setSelectedDayNumber(dayNum);
+                  setIsExerciseMenuOpen(true);
+                }
+              }}
+            />
 
-          {/* Pending Equipment Adaptation Confirmation Banner */}
-          {user.pendingEquipmentAdaptation && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#EAF1FB]/70 dark:bg-gradient-to-r dark:from-[#132549] dark:to-[#101C36] border border-[#BFDBFE] dark:border-[#3B82F6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs">
-              <div className="flex items-start gap-2.5">
-                <Sparkles className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
-                    {language === 'en'
-                      ? 'Equipment Changed — Adapted Workout Program Ready'
-                      : 'Peralatan Diperbarui — Usulan Adaptasi Program Siap Ditinjau'}
-                  </span>
-                  <p className="text-xs text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
-                    {user.pendingEquipmentAdaptation.proposal.summaryNotes.join(' ')}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleKeepCurrentProgramAdaptation}
-                  className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-[#1E293B] dark:text-[#E2EAF6] hover:bg-white/80 dark:hover:bg-[#1B2D52] transition cursor-pointer"
-                >
-                  {language === 'en' ? 'Keep Current' : 'Nanti Saja'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveAdaptiveProposal(user.pendingEquipmentAdaptation?.proposal || null)
-                  }
-                  className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] dark:hover:from-[#3B82F6] dark:hover:to-[#2563EB] text-white text-xs font-bold transition shadow-xs cursor-pointer"
-                >
-                  {language === 'en' ? 'Review Program Adaptation' : 'Tinjau Adaptasi Program'}
-                </button>
-              </div>
-            </div>
-          )}
+            {/* 5. HYDRATION & TODAY'S NUTRITION SPLIT CARD */}
+            <TodayHydrationNutritionCard
+              language={language}
+              currentWaterMl={currentWater}
+              targetWaterMl={recommendedWater}
+              waterPercent={waterPercent}
+              onAddWater={handleAddWater}
+              onResetWater={handleResetWater}
+              nutritionProgress={todayNutritionProgress}
+              mealsLoggedCount={todayMealLog?.items?.length || 0}
+              isPremiumActive={isPremiumActive}
+              onOpenNutritionTracker={() =>
+                handleProtectedAction('Pantauan Gizi & Makan', () => {
+                  setMealTrackerDirectCamera(false);
+                  setMealTrackerInitialTab('form');
+                  setIsMealTrackerOpen(true);
+                })
+              }
+              onOpenUpgrade={() => {
+                setPremiumFeatureFocus('Pantauan Gizi & Makan');
+                setIsPremiumUpgradeOpen(true);
+              }}
+            />
 
-          {/* 5. Jadwal mingguan */}
-          <div className="space-y-3 pt-2">
-            <h3 className="text-base sm:text-lg font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
-              {t('dashboard.weeklySchedule', 'Jadwal Mingguan')}
-            </h3>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-              {activeProgram.schedule.map((day, scheduleIndex) => {
-                const isSelected = selectedDayNumber === day.dayNumber;
-                const isTodaySlot = day.dayNumber === todaySchedule.scheduledDay.dayNumber;
-                const isPastSlotInCycle = scheduleIndex < todaySchedule.dayIndex;
-                const isDayOneAssessmentSlot = isDayOneInitialAssessmentSlot(
-                  day.dayNumber,
-                  activeScheduleWeek,
-                  hasCompletedFitnessAssessment,
-                  day.isAssessmentDay
-                );
-                const isDaySeven = day.dayNumber === 7;
-                const isDoneInCycle = isDayCompletedInCycleRange(
-                  activeProgram.id,
-                  day.dayNumber,
-                  user.completedWorkouts,
-                  todaySchedule.cycleStartDateKey,
-                  todaySchedule.cycleEndDateKey,
-                  { excludeAssessmentOnly: !isDayOneAssessmentSlot }
-                );
-                const isDoneTodaySlot = StorageService.isDayCompletedToday(
-                  activeProgram.id,
-                  day.dayNumber,
-                  user.completedWorkouts,
-                  todayStr,
-                  { excludeAssessmentOnly: !isDayOneAssessmentSlot }
-                );
-                const isDone = isDayOneAssessmentSlot
-                  ? hasCompletedFitnessAssessment || isDoneInCycle
-                  : isDaySeven
-                  ? isCurrentWeekEvalSubmitted || isDoneInCycle
-                  : isDoneInCycle;
-
-                const shortActivityName = isDayOneAssessmentSlot
-                  ? 'Assessment'
-                  : isDaySeven
-                  ? (language === 'en' ? 'Evaluation' : 'Evaluasi')
-                  : day.isRestDay
-                  ? t('dashboard.statusRest', 'Istirahat')
-                  : formatShortWorkoutTitle(day.title);
-
-                const statusLabel = isDone
-                  ? isTodaySlot && isDoneTodaySlot
-                    ? (language === 'en' ? 'Completed Today' : 'Selesai Hari Ini')
-                    : t('dashboard.statusCompleted', 'Selesai')
-                  : day.isRestDay
-                  ? t('dashboard.statusRest', 'Istirahat')
-                  : isPastSlotInCycle
-                  ? (language === 'en' ? 'Missed' : 'Terlewat')
-                  : isTodaySlot
-                  ? (language === 'en' ? 'Today' : 'Hari Ini')
-                  : t('dashboard.statusIncomplete', 'Belum Selesai');
-
-                return (
-                  <button
-                    key={day.dayNumber}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDayNumber(day.dayNumber);
-                      setIsExerciseMenuOpen(false);
-                    }}
-                    className={`p-3 rounded-xl text-left transition flex flex-col justify-between min-h-[88px] cursor-pointer border ${
-                      isSelected
-                        ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#2563EB]/40 dark:border-[#3B82F6]/45 text-[#2563EB] dark:text-[#60A5FA]'
-                        : isTodaySlot
-                        ? 'bg-white dark:bg-[#132242] border-[#2563EB]/30 dark:border-[#3B82F6]/35 text-[#202938] dark:text-[#F8FAFC]'
-                        : 'bg-[#F8FAFC] dark:bg-[#111D35] border-transparent dark:border-[#1E2F50] text-[#64748B] dark:text-[#B0C0D8] hover:bg-[#F1F5F9] dark:hover:bg-[#152340]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full gap-1">
-                      <span
-                        className={`text-xs font-bold tabular-nums ${
-                          isSelected || isTodaySlot ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-[#111827] dark:text-[#F8FAFC]'
-                        }`}
-                      >
-                        {t('common.dayNumber', 'Hari {number}', { number: day.dayNumber })}
-                        {isTodaySlot && (
-                          <span className="ml-1 text-xs font-semibold">
-                            · {language === 'en' ? 'Today' : 'Hari Ini'}
-                          </span>
-                        )}
-                      </span>
-                      {isDone && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      )}
-                    </div>
-
-                    <p
-                      className="text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 mt-1.5 text-[#111827] dark:text-[#F8FAFC]"
-                    >
-                      {shortActivityName}
+            {/* Callout Banner: Week Complete & Ready for Evaluation (when available & Day 7 isn't already open) */}
+            {evaluationLifecycle.phase === 'available' && selectedDayNumber !== 7 && (
+              <div className="p-4 rounded-2xl bg-[#FDF8EA] dark:bg-[#182136] border border-[#D8B454]/70 dark:border-[#F5C451]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#E5AD24] text-[#0F172A] flex items-center justify-center shrink-0">
+                    <Flame className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#111827] dark:text-[#F8FAFC] font-display">
+                      {language === 'en'
+                        ? `Week ${currentWeekNumber} Completed!`
+                        : `Latihan Minggu ${currentWeekNumber} Selesai!`}
                     </p>
-
-                    <span
-                      className={`text-xs font-medium mt-1 block truncate ${
-                        isDone
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : isPastSlotInCycle && !day.isRestDay
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : isSelected || isTodaySlot
-                          ? 'text-[#2563EB] dark:text-[#60A5FA]'
-                          : 'text-[#64748B] dark:text-[#8FA2BE]'
-                      }`}
-                    >
-                      {statusLabel}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    <p className="text-xs text-[#475569] dark:text-[#B0C0D8]">
+                      {language === 'en' ? 'Rate effort on Day 7.' : 'Nilai intensitas di Day 7.'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDayNumber(7);
+                    setIsExerciseMenuOpen(true);
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold shrink-0 transition flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+                >
+                  <span>{language === 'en' ? 'Open Day 7 Evaluation' : 'Buka Evaluasi Day 7'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* DAY 1 INITIAL ASSESSMENT PANEL (Week 1 only, or while assessment pending) */}
-          {isSelectedDayOneAssessmentSlot && (
-            <div className="pt-5 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+          {/* SELECTED DAY DETAIL PANEL (Only rendered when inspecting a day or Day 7 evaluation) */}
+          {shouldShowSelectedDayDetail && isSelectedDayOneAssessmentSlot && (
+            <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] space-y-4 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-semibold">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
                     <span className="text-[#2563EB] dark:text-[#60A5FA]">
                       {t('common.dayNumber', 'Hari {number}', { number: 1 })}
                     </span>
@@ -2011,7 +1784,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsExerciseMenuOpen((prev) => !prev)}
-                      className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>
                         {isExerciseMenuOpen
@@ -2039,7 +1812,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
               {/* Show Baseline Details only when expanded */}
               {isExerciseMenuOpen && user.latestFitnessAssessment && (
-                <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3 animate-in fade-in duration-200">
+                <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3 animate-in fade-in duration-200">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
                     <span className="flex items-center gap-1.5">
                       <FileCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
@@ -2053,7 +1826,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   </div>
 
                   {/* Standardized Core 60s Tests (clean open rows, no nested boxes) */}
-                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] text-xs">
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] text-xs">
                     {user.latestFitnessAssessment.tests.map((test, tIdx) => (
                       <div
                         key={test.id ? `${test.id}-${tIdx}` : `test-${tIdx}`}
@@ -2090,7 +1863,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                   {/* Dumbbell / Gym Resistance Records Section if present */}
                   {user.latestFitnessAssessment.dumbbellRecords && user.latestFitnessAssessment.dumbbellRecords.length > 0 && (
-                    <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2.5">
+                    <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-2.5">
                       <span className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] flex items-center gap-1.5">
                         <Dumbbell className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                         <span>
@@ -2142,12 +1915,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           )}
 
-          {/* Selected Workout Day (Day 2 onwards in Week 1, and all workout days including Day 1 from Week 2+) */}
-          {!isSelectedDayOneAssessmentSlot && (
-            <div className="pt-5 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-4">
+          {/* Selected Workout Day Detail (when inspecting another day, Day 7 Evaluation, or expanded Today) */}
+          {shouldShowSelectedDayDetail && !isSelectedDayOneAssessmentSlot && (
+            <div
+              data-testid="selected-day-detail-panel"
+              className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] space-y-4 shadow-xs"
+            >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 text-xs font-semibold">
+                  <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
                     <span className="text-[#2563EB] dark:text-[#60A5FA]">
                       {t('common.dayNumber', 'Hari {number}', { number: selectedDayNumber })}
                     </span>
@@ -2160,7 +1936,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       }
                     >
                       {isSelectedDayDoneToday
-                        ? (language === 'en' ? 'Completed Today' : 'Selesai Hari Ini')
+                        ? language === 'en'
+                          ? 'Completed Today'
+                          : 'Selesai Hari Ini'
                         : isSelectedDayDone
                         ? t('dashboard.statusCompleted', 'Selesai')
                         : currentDaySchedule.isRestDay
@@ -2168,12 +1946,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         : t('dashboard.statusIncomplete', 'Belum Selesai')}
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold font-display text-[#111827] dark:text-[#F8FAFC] leading-snug">
+                  <h3 className="text-xl font-bold font-display text-[#111827] dark:text-[#F8FAFC] leading-snug break-words">
                     {formatShortWorkoutTitle(currentDaySchedule.title)}
                   </h3>
                   {!currentDaySchedule.isRestDay && (
-                    <p className="text-xs text-[#64748B] dark:text-[#8FA2BE] tabular-nums">
-                      {currentDaySchedule.exercises.length} {t('common.exercises', 'gerakan')} · ~{currentDaySchedule.estimatedMinutes ?? (user.assessment?.preferredDuration === '20_30_min' ? 25 : user.assessment?.preferredDuration === '45_60_min' ? 50 : 40)} {t('common.minutes', 'menit')}
+                    <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#8FA2BE] tabular-nums">
+                      {currentDaySchedule.exercises.length} {t('common.exercises', 'gerakan')} · ~
+                      {currentDaySchedule.estimatedMinutes ??
+                        (user.assessment?.preferredDuration === '20_30_min'
+                          ? 25
+                          : user.assessment?.preferredDuration === '45_60_min'
+                          ? 50
+                          : 40)}{' '}
+                      {t('common.minutes', 'menit')}
                     </p>
                   )}
                 </div>
@@ -2183,7 +1968,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsExerciseMenuOpen((prev) => !prev)}
-                      className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>
                         {isExerciseMenuOpen
@@ -2199,6 +1984,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         if (isSelectedDayDoneToday) {
                           setShowDashboardRepeatDialog(true);
                         } else {
+                          if (selectedDayNumber === nextWorkoutDay.dayNumber) {
+                            setHasStartedTodayWorkout(true);
+                          }
                           setPlayerInitialTab('workout');
                           setIsPlayerOpen(true);
                         }
@@ -2241,7 +2029,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   {!isExerciseMenuOpen ? null : (
                     /* RINCIAN MENU LATIHAN (CLEAN, SPACIOUS PROGRESSIVE DISCLOSURE) */
                     <div className="space-y-4 pt-1 animate-in fade-in duration-200">
-                      <div className="flex items-center justify-between pb-3 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+                      <div className="flex items-center justify-between pb-3 border-b border-[#C8D3E2] dark:border-[#243B61]">
                         <div className="flex items-center gap-2">
                           <Eye className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                           <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC]">
@@ -2251,7 +2039,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsExerciseMenuOpen(false)}
-                          className="py-1.5 px-3 rounded-lg border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#64748B] dark:text-[#B0C0D8] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                          className="py-1.5 px-3 rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#64748B] dark:text-[#B0C0D8] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
                         >
                           <span>{t('dashboard.closeWorkoutMenu', 'Tutup Menu Latihan')}</span>
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -2259,46 +2047,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
 
                       {currentDaySchedule.pullUpExclusionRationale && (
-                        <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-[#163063]/45 dark:border dark:border-[#3B82F6]/30 text-xs text-[#202938] dark:text-[#E2EAF6] flex items-start gap-2.5">
-                          <Info className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-                          <div className="space-y-0.5">
-                            <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA] block">
-                              {t('dashboard.pullUpRotationRecovery', 'Pull-up Bar Rotation & Recovery:')}
-                            </span>
-                            <p className="text-xs leading-relaxed">
-                              {currentDaySchedule.pullUpExclusionRationale}
-                            </p>
-                          </div>
+                        <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-[#163063]/45 dark:border dark:border-[#3B82F6]/30 text-xs text-[#202938] dark:text-[#E2EAF6] flex items-center gap-2">
+                          <Info className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
+                          <span>{currentDaySchedule.pullUpExclusionRationale}</span>
                         </div>
                       )}
 
                       {insights.weeklyEvaluationAdaptation && (
-                        <div className="p-3.5 rounded-xl bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
-                          <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                          <div className="space-y-0.5">
-                            <span className="font-semibold text-amber-900 dark:text-amber-200 block">
-                              {language === 'en'
-                                ? `Adaptive Adjustment (Week ${insights.weeklyEvaluationAdaptation.weekNumber} Evaluation · ${insights.weeklyEvaluationAdaptation.ratingLabel})`
-                                : `Penyesuaian Adaptif (Evaluasi Minggu ${insights.weeklyEvaluationAdaptation.weekNumber} · ${insights.weeklyEvaluationAdaptation.ratingLabel})`}
-                            </span>
-                            <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-                              {insights.weeklyEvaluationAdaptation.summary}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {currentDaySchedule.exercises.some((e) => e.movementPattern === 'vertical_pull' || e.name.toLowerCase().includes('pull-up')) && (
-                        <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                          <div className="space-y-0.5">
-                            <span className="font-semibold text-emerald-800 dark:text-emerald-300 block">
-                              {t('dashboard.pullUpPracticeCalibrated', 'Pull-Up Bar Practice Calibrated Active:')}
-                            </span>
-                            <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">
-                              {t('dashboard.pullUpPracticeDesc', 'This session includes pull-up variations calibrated from your Pull-up Bar availability and Day 1 baseline capacity.')}
-                            </p>
-                          </div>
+                        <div className="p-3 rounded-xl bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs text-amber-950 dark:text-amber-100 flex items-center gap-2">
+                          <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                          <span>
+                            {language === 'en'
+                              ? `Week ${insights.weeklyEvaluationAdaptation.weekNumber}: ${insights.weeklyEvaluationAdaptation.ratingLabel}`
+                              : `Minggu ${insights.weeklyEvaluationAdaptation.weekNumber}: ${insights.weeklyEvaluationAdaptation.ratingLabel}`}
+                          </span>
                         </div>
                       )}
 
@@ -2309,12 +2071,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             <div className="flex items-center gap-2">
                               <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                               <span className="text-sm font-semibold text-amber-950 dark:text-amber-200">
-                                {t('dashboard.integratedWarmup', 'Integrated Dynamic Warm-Up ({min} Minutes)', { min: currentDaySchedule.warmupMinutes || 5 })}
+                                {language === 'en'
+                                  ? `Warm-Up (${currentDaySchedule.warmupMinutes || 5} min)`
+                                  : `Pemanasan (${currentDaySchedule.warmupMinutes || 5} mnt)`}
                               </span>
                             </div>
                             <button
                               type="button"
                               onClick={() => {
+                                if (currentDaySchedule.dayNumber === nextWorkoutDay.dayNumber && !currentDaySchedule.isRestDay) {
+                                  setHasStartedTodayWorkout(true);
+                                }
                                 setPlayerInitialTab('warmup');
                                 setIsPlayerOpen(true);
                               }}
@@ -2327,36 +2094,57 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 pt-1 text-xs">
                             {currentDaySchedule.warmupRoutine.map((w, wIdx) => (
-                              <div key={w.id} className="flex items-center gap-2 py-1">
-                                <span className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 flex items-center justify-center text-xs font-semibold shrink-0 tabular-nums">
-                                  {wIdx + 1}
-                                </span>
-                                <span className="font-medium text-[#111827] dark:text-[#F8FAFC] truncate">
-                                  {w.name}
-                                </span>
-                                <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] shrink-0 tabular-nums">
-                                  · {w.durationSeconds || 45}s
-                                </span>
+                              <div key={w.id} className="flex items-center justify-between gap-2 py-1">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 flex items-center justify-center text-xs font-semibold shrink-0 tabular-nums">
+                                    {wIdx + 1}
+                                  </span>
+                                  <span className="font-medium text-[#111827] dark:text-[#F8FAFC] truncate">
+                                    {w.name}
+                                  </span>
+                                  <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] shrink-0 tabular-nums">
+                                    · {w.durationSeconds || 45}s
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  data-testid="lihat-panduan-btn"
+                                  onClick={() =>
+                                    setGuideExercise({
+                                      id: w.id,
+                                      name: w.name,
+                                      targetMuscle: w.targetArea,
+                                      equipment: 'bodyweight',
+                                      isWarmup: true,
+                                      purpose: w.purpose,
+                                      targetArea: w.targetArea,
+                                      coachingCue: w.coachingCue,
+                                      lowImpactAlternative: w.lowImpactAlternative,
+                                    })
+                                  }
+                                  className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline shrink-0 cursor-pointer"
+                                >
+                                  Lihat Panduan
+                                </button>
                               </div>
                             ))}
                           </div>
                         </div>
                       )}
 
-                      {/* Clean Hairline-Divided Exercise Rows (larger titles, single spec line, no badge stacks) */}
-                      <div className="rounded-xl border border-[#E4E8EF] dark:border-[#223457] divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] overflow-hidden bg-white dark:bg-[#111D35]">
+                      {/* Clean Minimalist Exercise Rows with Illustration & Lihat Panduan Modal */}
+                      <div className="rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] divide-y divide-[#D2DCE9] dark:divide-[#243B61] overflow-hidden bg-white dark:bg-[#111D35]">
                         {currentDaySchedule.exercises.map((ex, idx) => {
-                          const isDiagOpen = expandedDiagnosticExId === ex.id;
                           const loadSpec =
                             ex.workingWeightKg !== undefined
                               ? ex.isEstimatedLoad
-                                ? `~${ex.workingWeightKg} kg (${language === 'en' ? 'est.' : 'est.'})`
+                                ? `~${ex.workingWeightKg} kg`
                                 : `${ex.workingWeightKg} kg`
                               : null;
 
                           const statusBadge = ex.isUnderchallenging
                             ? {
-                                text: t('dashboard.escalationUnderchallenging', 'Naikkan Beban/Variasi'),
+                                text: language === 'en' ? 'Increase Load' : 'Naikkan Beban',
                                 tone: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300',
                               }
                             : ex.progressionStage === 'overload_ready'
@@ -2378,7 +2166,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                   {idx + 1}
                                 </span>
 
-                                <div className="space-y-1.5 flex-1 min-w-0">
+                                <div className="space-y-2 flex-1 min-w-0">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <h4 className="text-base sm:text-lg font-semibold text-[#111827] dark:text-[#F8FAFC] leading-snug">
                                       {ex.name}
@@ -2390,117 +2178,39 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                     )}
                                   </div>
 
-                                  {/* Dedicated movement illustration before execution details (Dumbbell Chest Press only) */}
-                                  <ExerciseVisualMedia exercise={ex} variant="standard" className="my-2" />
+                                  <ExerciseVisualMedia
+                                    exercise={ex}
+                                    variant="standard"
+                                    className="my-1"
+                                    headerAction={
+                                      <button
+                                        type="button"
+                                        data-testid="lihat-panduan-btn"
+                                        onClick={() => setGuideExercise(ex)}
+                                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[#EAF1FB] dark:bg-[#163063] hover:bg-[#DCE8FA] dark:hover:bg-[#1D3E7E] text-[#2563EB] dark:text-[#60A5FA] text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                                      >
+                                        <BookOpen className="w-3.5 h-3.5" />
+                                        <span>Lihat Panduan</span>
+                                      </button>
+                                    }
+                                  />
 
                                   {/* Unified clear spec line */}
-                                  <p className="text-sm text-[#475569] dark:text-[#E2EAF6] font-medium tabular-nums">
-                                    {ex.sets} {t('common.sets', 'set')} · {ex.reps}
-                                    {loadSpec ? ` · ${loadSpec}` : ''}
-                                    {ex.rirTarget ? ` · ${ex.rirTarget}` : ''}
-                                    <span className="text-[#64748B] dark:text-[#8FA2BE] font-normal">
-                                      {' '}· {ex.targetMuscle} ({ex.equipment})
-                                    </span>
-                                  </p>
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className="text-sm text-[#475569] dark:text-[#E2EAF6] font-medium tabular-nums">
+                                      {ex.sets} {t('common.sets', 'set')} × {ex.reps}
+                                      {loadSpec ? ` · ${loadSpec}` : ''}
+                                      {ex.rirTarget ? ` · ${ex.rirTarget}` : ''}
+                                      <span className="text-[#64748B] dark:text-[#8FA2BE] font-normal">
+                                        {' '}· {ex.targetMuscle}
+                                      </span>
+                                    </p>
+                                  </div>
 
                                   {ex.unfilledWeightWarning && (
                                     <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
                                       <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                                      <div className="space-y-0.5">
-                                        <p className="font-medium leading-relaxed">{ex.unfilledWeightWarning}</p>
-                                        {ex.firstSetConfirmationPrompt && (
-                                          <p className="text-xs text-amber-800 dark:text-amber-300">{ex.firstSetConfirmationPrompt}</p>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {(ex.intensityNote || ex.weeklyEvaluationNote || ex.progressiveOverloadSuggestion || ex.nextSessionProgression) && (
-                                    <div className="space-y-1 pt-0.5 text-xs">
-                                      {ex.intensityNote && (
-                                        <p className="text-[#2563EB] dark:text-[#60A5FA] font-medium leading-relaxed">
-                                          {ex.intensityNote}
-                                        </p>
-                                      )}
-                                      {ex.weeklyEvaluationNote && (
-                                        <p className="text-amber-700 dark:text-amber-300 font-medium leading-relaxed">
-                                          {ex.weeklyEvaluationNote}
-                                        </p>
-                                      )}
-                                      {ex.progressiveOverloadSuggestion && (
-                                        <p className="text-emerald-700 dark:text-emerald-400 font-medium leading-relaxed">
-                                          {ex.progressiveOverloadSuggestion}
-                                        </p>
-                                      )}
-                                      {ex.nextSessionProgression && (
-                                        <p className="text-[#475569] dark:text-[#B0C0D8] leading-relaxed">
-                                          <span className="font-semibold text-[#111827] dark:text-[#F8FAFC]">
-                                            {t('dashboard.nextSessionRule', 'Next Session Rule:')}{' '}
-                                          </span>
-                                          {ex.nextSessionProgression}
-                                        </p>
-                                      )}
-                                    </div>
-                                  )}
-
-                                  {ex.substitutionReason && (
-                                    <p className="text-xs text-[#64748B] dark:text-[#8FA2BE] leading-relaxed">
-                                      {ex.substitutionReason}
-                                    </p>
-                                  )}
-
-                                  {/* Progressive disclosure for prescription rationale */}
-                                  {ex.selectionDiagnostic && (
-                                    <div className="pt-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => setExpandedDiagnosticExId(isDiagOpen ? null : ex.id)}
-                                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#2563EB] dark:text-[#8FA2BE] dark:hover:text-[#60A5FA] transition cursor-pointer"
-                                      >
-                                        <HelpCircle className="w-3.5 h-3.5" />
-                                        <span>
-                                          {isDiagOpen
-                                            ? t('dashboard.closePrescriptionDiag', 'Tutup Rasional Latihan')
-                                            : t('dashboard.viewPrescriptionDiag', 'Lihat Rasional & Diagnostik')}
-                                        </span>
-                                        {isDiagOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                                      </button>
-
-                                      {isDiagOpen && (
-                                        <div className="mt-2.5 pt-2.5 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-2 text-xs">
-                                          <div className="grid sm:grid-cols-2 gap-3">
-                                            <div>
-                                              <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] block">
-                                                {t('dashboard.patternTier', 'Pola Gerak & Tier')}
-                                              </span>
-                                              <span className="font-semibold text-[#111827] dark:text-[#F8FAFC]">
-                                                {ex.selectionDiagnostic.movementPattern} ({ex.selectionDiagnostic.assessedTier})
-                                              </span>
-                                            </div>
-                                            <div>
-                                              <span className="text-xs text-[#64748B] dark:text-[#8FA2BE] block">
-                                                {t('dashboard.targetRirHypertrophy', 'Target RIR & Usaha')}
-                                              </span>
-                                              <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA]">
-                                                {ex.selectionDiagnostic.targetRir}
-                                              </span>
-                                            </div>
-                                          </div>
-
-                                          <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] leading-relaxed">
-                                            {ex.selectionDiagnostic.selectionReason}
-                                          </p>
-
-                                          {ex.selectionDiagnostic.underchallengingAdjusted && (
-                                            <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs">
-                                              <span className="font-semibold block">{t('dashboard.intensityAction', 'Penyesuaian Intensitas:')}</span>
-                                              <span>
-                                                {t('dashboard.intensityActionDesc', 'Previous session exceeded target RIR ({action}). Variation or resistance has been increased to ensure working sets remain in the effective 0–2 RIR range.', { action: ex.selectionDiagnostic.overloadActionTaken || '' })}
-                                              </span>
-                                            </div>
-                                          )}
-                                        </div>
-                                      )}
+                                      <p className="font-medium leading-snug">{ex.unfilledWeightWarning}</p>
                                     </div>
                                   )}
                                 </div>
@@ -2515,6 +2225,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => {
+                            if (currentDaySchedule.dayNumber === nextWorkoutDay.dayNumber && !currentDaySchedule.isRestDay && !isSelectedDayDone) {
+                              setHasStartedTodayWorkout(true);
+                            }
                             setPlayerInitialTab('workout');
                             setIsPlayerOpen(true);
                           }}
@@ -2531,7 +2244,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsExerciseMenuOpen(false)}
-                          className="w-full sm:w-auto min-h-[44px] py-2.5 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full sm:w-auto min-h-[44px] py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#111827] dark:text-[#F8FAFC] text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <ChevronUp className="w-4 h-4" />
                           <span>{t('dashboard.closeWorkoutMenu', 'Tutup Menu Latihan')}</span>
@@ -2574,151 +2287,102 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           )}
 
-          {/* Callout Banner: Week Complete & Ready for Evaluation */}
-          {evaluationLifecycle.phase === 'available' && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/40 border border-orange-200 dark:border-orange-800/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                  <Flame className="w-5 h-5 fill-white" />
+          {/* Progress Overview has been moved exclusively to its dedicated Progress Overview page */}
+
+          {/* E. QUICK INFORMATION (Hydration + Recent Workouts + Modal Shortcuts) */}
+          <section
+            aria-label={language === 'en' ? 'Quick Information' : 'Informasi Cepat'}
+            data-testid="quick-information-section"
+            className="space-y-4"
+          >
+            <div className="ss-card-secondary rounded-2xl bg-white dark:bg-[#111D35] px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
+                {language === 'en' ? 'Quick Information' : 'Informasi Cepat'}
+              </h2>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
+                <button
+                  type="button"
+                  onClick={() => setIsStatusAuditOpen(true)}
+                  className="hover:underline cursor-pointer"
+                >
+                  {t('sidebar.statusAuditShort', 'Status Audit')}
+                </button>
+                <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334E7D]">·</span>
+                <button
+                  type="button"
+                  onClick={() => setIsBiometricModalOpen(true)}
+                  className="hover:underline cursor-pointer"
+                >
+                  {t('sidebar.biometricsShort', 'Profil Biometrik')}
+                </button>
+                <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334E7D]">·</span>
+                <button
+                  type="button"
+                  onClick={() => setProgramExplorerOpen(true)}
+                  className="hover:underline cursor-pointer"
+                >
+                  {t('sidebar.programCatalog', 'Katalog Program')}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              {/* Recent Workout History */}
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] flex flex-col justify-between gap-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Award className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
+                    <h3 className="text-base font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
+                      {t('dashboard.workoutHistoryShort', 'Riwayat Latihan')}
+                    </h3>
+                  </div>
+                  <span className="text-xs font-semibold text-[#64748B] dark:text-[#8FA2BE] tabular-nums">
+                    {Object.keys(user.completedWorkouts || {}).length}{' '}
+                    {language === 'en' ? 'sessions' : 'sesi'}
+                  </span>
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-orange-950 dark:text-orange-200 font-display">
-                    Seluruh Sesi Latihan Minggu {currentWeekNumber} Telah Selesai!
-                  </h4>
-                  <p className="text-xs text-orange-800 dark:text-orange-300 mt-0.5">
-                    Buka kotak Evaluasi di Day 7 untuk memberi penilaian 1–5 api agar StartSehat dapat mengalibrasi beban minggu depan.
+
+                {Object.keys(user.completedWorkouts || {}).length === 0 ? (
+                  <p className="text-sm text-[#64748B] dark:text-[#8FA2BE] py-4">
+                    {t('dashboard.noWorkoutsYet', 'Belum ada sesi latihan selesai.')}
                   </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedDayNumber(7)}
-                className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shrink-0 transition flex items-center gap-1.5 cursor-pointer shadow-sm self-start sm:self-auto"
-              >
-                <span>Buka Evaluasi Day 7</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
-          {/* Combined Open 2-Column Row: Hydration & Recent History */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#E4E8EF] dark:divide-[#1E2F50] border-t border-[#E4E8EF] dark:border-[#1E2F50] pt-6 gap-6 lg:gap-0">
-            {/* Hydration Tracker */}
-            <div className="lg:pr-8 flex flex-col justify-between gap-4 relative z-10">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Droplets className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
-                  <h3 className="text-base font-bold font-display text-[#111827] dark:text-[#F8FAFC] truncate">
-                    {t('dashboard.hydrationTracker', 'Hidrasi Harian')}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => handleResetWater(e)}
-                  title={t('dashboard.resetToday', 'Reset hari ini')}
-                  aria-label={t('dashboard.resetToday', 'Reset hari ini')}
-                  data-testid="hydration-reset-btn"
-                  className="min-w-[44px] min-h-[44px] p-2.5 inline-flex items-center justify-center text-[#64748B] dark:text-[#8FA2BE] hover:text-[#111827] dark:hover:text-[#F8FAFC] rounded-xl hover:bg-[#F5F7FA] dark:hover:bg-[#152340] active:scale-95 active:bg-[#EAF1FB] dark:active:bg-[#1B2D52] transition cursor-pointer touch-manipulation select-none shrink-0"
-                >
-                  <RotateCcw className="w-4 h-4 pointer-events-none" />
-                </button>
-              </div>
-
-              <div className="space-y-2 tabular-nums">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-bold text-[#111827] dark:text-[#F8FAFC]">
-                    {currentWater} <span className="text-sm font-medium text-[#64748B] dark:text-[#8FA2BE]">/ {recommendedWater} ml</span>
-                  </span>
-                  <span className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA]">
-                    {waterPercent}%
-                  </span>
-                </div>
-                <div className="w-full h-2 bg-[#E4E8EF] dark:bg-[#0B1426] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#3B82F6] dark:to-[#60A5FA] rounded-full transition-all duration-300"
-                    style={{ width: `${waterPercent}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 relative z-10">
-                <button
-                  type="button"
-                  onClick={(e) => handleAddWater(250, e)}
-                  aria-label={language === 'en' ? 'Add 250 ml water' : 'Tambah 250 ml air'}
-                  data-testid="hydration-add-250-btn"
-                  className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] active:scale-[0.98] active:bg-[#DCE8FA] dark:active:bg-[#223966] border border-[#E4E8EF] dark:border-[#24385E] text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] transition flex items-center justify-center gap-1.5 cursor-pointer tabular-nums touch-manipulation select-none"
-                >
-                  <Plus className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] pointer-events-none shrink-0" />
-                  <span className="pointer-events-none">+250 ml</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => handleAddWater(500, e)}
-                  aria-label={language === 'en' ? 'Add 500 ml water' : 'Tambah 500 ml air'}
-                  data-testid="hydration-add-500-btn"
-                  className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#F8FAFC] dark:bg-[#152340] hover:bg-[#EAF1FB] dark:hover:bg-[#1B2D52] active:scale-[0.98] active:bg-[#DCE8FA] dark:active:bg-[#223966] border border-[#E4E8EF] dark:border-[#24385E] text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] transition flex items-center justify-center gap-1.5 cursor-pointer tabular-nums touch-manipulation select-none"
-                >
-                  <Plus className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] pointer-events-none shrink-0" />
-                  <span className="pointer-events-none">+500 ml</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Workout History */}
-            <div className="pt-6 lg:pt-0 lg:pl-8 flex flex-col justify-between gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Award className="w-5 h-5 text-[#2563EB] dark:text-[#60A5FA]" />
-                  <h3 className="text-base font-bold font-display text-[#111827] dark:text-[#F8FAFC]">
-                    {t('dashboard.workoutHistoryShort', 'Riwayat Latihan')}
-                  </h3>
-                </div>
-                <span className="text-xs font-semibold text-[#64748B] dark:text-[#8FA2BE] tabular-nums">
-                  {Object.keys(user.completedWorkouts || {}).length} {language === 'en' ? 'sessions' : 'sesi'}
-                </span>
-              </div>
-
-              {Object.keys(user.completedWorkouts || {}).length === 0 ? (
-                <p className="text-sm text-[#64748B] dark:text-[#8FA2BE] py-4">
-                  {t('dashboard.noWorkoutsYet', 'Belum ada sesi latihan selesai.')}
-                </p>
-              ) : (
-                <div className="divide-y divide-[#E4E8EF] dark:divide-[#1E2F50]">
-                  {Object.entries(user.completedWorkouts || {})
-                    .slice(-3)
-                    .reverse()
-                    .map(([key, record]) => {
-                      const datePart = key.split('_day_')[0] || key;
-                      const prog = WORKOUT_PROGRAMS.find((p) => p.id === record.programId);
-                      const matchedDay = prog?.schedule.find((d) => d.dayNumber === record.dayNumber);
-                      const shortDayLabel = isAssessmentOnlyWorkoutRecord(record)
-                        ? 'Assessment Baseline'
-                        : matchedDay
-                        ? formatShortWorkoutTitle(matchedDay.title)
-                        : '';
-                      return (
-                        <div
-                          key={key}
-                          className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs tabular-nums"
-                        >
-                          <div className="min-w-0">
-                            <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC] block leading-snug">
-                              {t('common.dayNumber', 'Hari {number}', { number: record.dayNumber })}
-                              {shortDayLabel ? ` · ${shortDayLabel}` : ''}
-                            </span>
-                            <span className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
-                              {datePart} · {record.durationMinutes}m
-                            </span>
+                ) : (
+                  <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61]">
+                    {Object.entries(user.completedWorkouts || {})
+                      .slice(-3)
+                      .reverse()
+                      .map(([key, record]) => {
+                        const datePart = key.split('_day_')[0] || key;
+                        const prog = WORKOUT_PROGRAMS.find((p) => p.id === record.programId);
+                        const matchedDay = prog?.schedule.find((d) => d.dayNumber === record.dayNumber);
+                        const shortDayLabel = isAssessmentOnlyWorkoutRecord(record)
+                          ? 'Assessment Baseline'
+                          : matchedDay
+                          ? formatShortWorkoutTitle(matchedDay.title)
+                          : '';
+                        return (
+                          <div
+                            key={key}
+                            className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs tabular-nums"
+                          >
+                            <div className="min-w-0">
+                              <span className="text-sm font-semibold text-[#111827] dark:text-[#F8FAFC] block leading-snug break-words">
+                                {t('common.dayNumber', 'Hari {number}', { number: record.dayNumber })}
+                                {shortDayLabel ? ` · ${shortDayLabel}` : ''}
+                              </span>
+                              <span className="text-xs text-[#64748B] dark:text-[#8FA2BE]">
+                                {datePart} · {record.durationMinutes}m
+                              </span>
+                            </div>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           </div>
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        </div>
-                      );
-                    })}
-                </div>
-              )}
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       )}
             </>
@@ -2817,14 +2481,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Program Explorer Drawer / Modal */}
       {programExplorerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/65 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] max-h-[90vh] overflow-y-auto transition-colors">
-            <div className="flex items-center justify-between border-b border-[#E4E8EF] dark:border-[#1E2F50] pb-3">
+          <div className="w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 sm:p-7 space-y-4 shadow-xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] max-h-[90vh] overflow-y-auto transition-colors">
+            <div className="flex items-center justify-between border-b border-[#C8D3E2] dark:border-[#243B61] pb-3">
               <div>
                 <h3 className="text-lg font-bold font-display text-[#202938] dark:text-[#F8FAFC]">
-                  {t('dashboard.programExplorerTitle', 'StartSehat Complete Program Catalog')}
+                  {language === 'en' ? 'Workout Programs' : 'Katalog Program'}
                 </h3>
                 <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                  {t('dashboard.programExplorerDesc', 'Select a structured curriculum adapted to your current training phase.')}
+                  {language === 'en' ? 'Select your training split' : 'Pilih program latihan Anda'}
                 </p>
               </div>
               <button
@@ -2839,7 +2503,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               const aiProg = recommendWorkoutProgramForUser(user, activeStrategy, language);
               const goalDef = PHYSICAL_GOAL_DEFINITIONS[activeStrategy];
               return (
-                <div className="p-4 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#0B1426] border border-[#BFDBFE] dark:border-[#24385E] space-y-2 text-xs">
+                <div className="p-4 rounded-xl bg-[#EAF1FB]/70 dark:bg-[#0B1426] border border-[#BFDBFE] dark:border-[#2E4873] space-y-2 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
@@ -2913,7 +2577,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-br dark:from-[#163063] dark:to-[#11244A] border-[#315B96] dark:border-[#3B82F6] shadow-xs ring-1 ring-[#315B96]/30'
                         : item.isAiRecommended
                         ? 'bg-[#EAF1FB]/50 dark:bg-gradient-to-br dark:from-[#163063]/55 dark:to-[#0F1E3B] border-[#2563EB]/40 dark:border-[#3B82F6]/45'
-                        : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#E4E8EF] dark:border-[#1E2F50]'
+                        : 'bg-[#F5F7FA] dark:bg-[#0B1426] border-[#C8D3E2] dark:border-[#243B61]'
                     }`}
                   >
                     <div>
@@ -2935,13 +2599,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
 
                       <h4 className="text-base font-bold text-[#111827] dark:text-[#F8FAFC] font-display">{item.title}</h4>
-                      <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5 leading-relaxed">{item.subtitle}</p>
-                      <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-2 leading-relaxed">
-                        {item.description}
-                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-[#B0C0D8] mt-0.5">{item.subtitle}</p>
 
                       {/* Schedule breakdown preview */}
-                      <div className="mt-3 pt-2.5 border-t border-[#E4E8EF] dark:border-[#1E2F50]">
+                      <div className="mt-3 pt-2.5 border-t border-[#C8D3E2] dark:border-[#243B61]">
                         <span className="text-xs font-semibold text-[#64748B] dark:text-[#8FA2BE] block mb-1">
                           {language === 'en' ? 'Weekly Split Breakdown:' : 'Pembagian Sesi Mingguan:'}
                         </span>
@@ -2958,7 +2619,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-between">
+                    <div className="mt-3 pt-2.5 border-t border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-between">
                       <span className="text-xs text-[#64748B] dark:text-[#B0C0D8]">
                         {item.levelLabel}
                       </span>
@@ -2993,7 +2654,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         />
       )}
 
-      {/* Active Workout Player Modal */}
+      {/* Active Workout Player Modal (Full Screen) */}
       {isPlayerOpen && (
         <WorkoutPlayerModal
           isOpen={isPlayerOpen}
@@ -3001,6 +2662,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           programTitle={activeProgram.title}
           programId={activeProgram.id}
           workoutDay={currentDaySchedule}
+          userId={user.id}
           genderPreference={user.latestBodyComposition?.gender === 'female' ? 'female' : 'male'}
           initialTab={playerInitialTab}
           isAlreadyCompleted={isSelectedDayDone}
@@ -3027,14 +2689,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {isMealTrackerOpen && (
         <MealTrackerModal
           isOpen={isMealTrackerOpen}
-          onClose={() => setIsMealTrackerOpen(false)}
+          onClose={() => {
+            setIsMealTrackerOpen(false);
+            setMealTrackerDirectCamera(false);
+          }}
           user={user}
           onUpdateUser={onUpdateUser}
           targets={macroTargets}
           todayDateKey={todayStr}
           initialTab={mealTrackerInitialTab}
+          directCameraMode={mealTrackerDirectCamera}
+          cameraLaunchNonce={mealTrackerLaunchNonce}
           onOpenUpgradeModal={() => {
             setIsMealTrackerOpen(false);
+            setMealTrackerDirectCamera(false);
             setPremiumFeatureFocus('Pantauan Gizi & Makan');
             setIsPremiumUpgradeOpen(true);
           }}
@@ -3086,7 +2754,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Repeat Workout Confirmation Dialog (Section J Requirements 4, 5, 6) */}
       {showDashboardRepeatDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/70 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 shadow-2xl text-center space-y-4 text-[#202938] dark:text-[#F8FAFC]">
+          <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 shadow-2xl text-center space-y-4 text-[#202938] dark:text-[#F8FAFC]">
             <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
@@ -3102,7 +2770,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDashboardRepeatDialog(false)}
-                className="w-full py-2.5 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
+                className="w-full py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] transition"
               >
                 {t('dashboard.noDone', 'No, Done')}
               </button>
@@ -3125,25 +2793,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Confirmation Modal for Repeating Questionnaire (Requirement 2) */}
       {showRetakeConfirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/70 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl p-6 shadow-2xl text-center space-y-4 text-[#202938] dark:text-[#F8FAFC]">
-            <div className="w-12 h-12 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center mx-auto border border-[#E4E8EF] dark:border-[#24385E]">
+          <div className="w-full max-w-sm sm:max-w-md bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl p-6 shadow-2xl text-center space-y-4 text-[#202938] dark:text-[#F8FAFC]">
+            <div className="w-12 h-12 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center mx-auto border border-[#C8D3E2] dark:border-[#2E4873]">
               <RotateCcw className="w-6 h-6" />
             </div>
-            <div className="space-y-2 text-center">
+            <div className="space-y-1 text-center">
               <h3 className="text-base sm:text-lg font-bold font-display text-[#202938] dark:text-[#F8FAFC]">
-                {t('dashboard.retakeQuestionnaireTitle', 'Do you want to retake the questionnaire?')}
+                {language === 'en' ? 'Retake Questionnaire?' : 'Ulangi Kuesioner?'}
               </h3>
-              <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                {t('dashboard.retakeQuestionnaireDesc', 'Your assessment data will be updated and your personal training program will be recalculated based on your latest answers.')}
+              <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                {language === 'en'
+                  ? 'Program will recalculate from your new answers.'
+                  : 'Program akan disesuaikan ulang berdasarkan jawaban baru.'}
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setShowRetakeConfirmModal(false)}
-                className="flex-1 py-2.5 px-4 rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition"
+                className="flex-1 py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#152340] hover:bg-[#F5F7FA] dark:hover:bg-[#1B2D52] text-[#202938] dark:text-[#F8FAFC] text-xs font-semibold transition"
               >
-                {t('common.cancel', 'Cancel')}
+                {t('common.cancel', 'Batal')}
               </button>
               <button
                 type="button"
@@ -3153,7 +2823,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 }}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-[#315B96] hover:bg-[#244778] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] dark:hover:from-[#3B82F6] dark:hover:to-[#2563EB] text-white text-xs font-semibold transition shadow-sm"
               >
-                {t('dashboard.yesRetakeQuestionnaire', 'Yes, Retake Questionnaire')}
+                {language === 'en' ? 'Retake' : 'Ya, Ulangi'}
               </button>
             </div>
           </div>
@@ -3163,19 +2833,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Diagnostic Inspection Modal (Real State & Data Flow Audit) */}
       {isDiagnosticModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 dark:bg-black/70 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-2xl p-5 sm:p-7 text-[#202938] dark:text-[#F8FAFC] max-h-[90vh] flex flex-col transition-colors">
+          <div className="relative w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl p-5 sm:p-7 text-[#202938] dark:text-[#F8FAFC] max-h-[90vh] flex flex-col transition-colors">
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#E4E8EF] dark:border-[#1E2F50]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#C8D3E2] dark:border-[#243B61]">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] text-[#315B96] dark:text-[#60A5FA] flex items-center justify-center">
                   <Activity className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-bold font-display text-[#202938] dark:text-[#F8FAFC]">
-                    {t('dashboard.diagTitle', 'Data Flow & Personalization Diagnostic Inspection')}
+                    {t('dashboard.diagTitle', 'Inspeksi Diagnostik')}
                   </h3>
                   <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
-                    {t('dashboard.diagSubtitle', 'Real-time audit connecting questionnaire inputs, saved assessment, and workout generator.')}
+                    {language === 'en' ? 'Equipment & assessment sync' : 'Sinkronisasi alat & asesmen'}
                   </p>
                 </div>
               </div>
@@ -3209,7 +2879,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               {/* Equipment Audit */}
-              <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+              <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3">
                 <span className="font-semibold text-sm text-[#111827] dark:text-[#F8FAFC] flex items-center gap-2">
                   <Dumbbell className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                   <span>{t('dashboard.diagEquipmentAudit', 'Real Equipment Availability Audit:')}</span>
@@ -3243,7 +2913,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               {/* Assessment Results Stored */}
-              <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+              <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3">
                 <span className="font-semibold text-sm text-[#111827] dark:text-[#F8FAFC] flex items-center gap-2">
                   <FileCheck className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                   <span>{t('dashboard.diagBaselineTitle', 'Saved Baseline Assessment Data (Day 1 Record):')}</span>
@@ -3267,7 +2937,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               {/* Pull-Up Movement Plan & Rationale Audit */}
-              <div className="pt-4 border-t border-[#E4E8EF] dark:border-[#1E2F50] space-y-3">
+              <div className="pt-4 border-t border-[#C8D3E2] dark:border-[#243B61] space-y-3">
                 <span className="font-semibold text-sm text-[#111827] dark:text-[#F8FAFC] flex items-center gap-2">
                   <Target className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA]" />
                   <span>{t('dashboard.diagPullUpPlan', 'Pull-Up Movement Plan & Weekly Distribution Audit:')}</span>
@@ -3294,7 +2964,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <span className="text-xs font-semibold text-[#64748B] dark:text-[#B0C0D8] block">
                     {t('dashboard.diagDayByDayRationale', 'Pull-Up Presence / Exclusion Rationale per Workout Day:')}
                   </span>
-                  <div className="divide-y divide-[#E4E8EF] dark:divide-[#1E2F50] text-xs">
+                  <div className="divide-y divide-[#D2DCE9] dark:divide-[#243B61] text-xs">
                     {Object.entries(diagnosticReport.weeklyPullingPlan.pullUpExclusionRationaleByDay).map(([dNum, rat]) => (
                       <div key={dNum} className="py-2 flex items-start gap-2.5">
                         <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA] text-xs shrink-0 tabular-nums">
@@ -3311,7 +2981,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex items-center justify-end">
+            <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#243B61] flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => setIsDiagnosticModalOpen(false)}
@@ -3323,37 +2993,49 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       )}
-      {/* Fixed Bottom Navigation (Mobile & Desktop) */}
-      <BottomNavBar
-        activeTab={mobileTab}
-        onSelectTab={(tab) => {
-          setMobileTab(tab);
-          if (tab === 'today') {
-            setActiveSidebarMenu('workout');
-          } else if (tab === 'capabilities') {
-            setActiveSidebarMenu('capabilities');
-          } else if (tab === 'quick_access') {
-            setActiveSidebarMenu('workout');
-          }
-          if (mainContentScrollRef.current) {
-            mainContentScrollRef.current.scrollTop = 0;
-          }
-          if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-            const container = document.getElementById('main-scroll-container');
-            if (container) {
-              container.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+      {/* Fixed Bottom Navigation (Hidden while Full-Screen Workout Player is active) */}
+      {!isPlayerOpen && (
+        <BottomNavBar
+          activeTab={mobileTab}
+          onSelectTab={(tab) => {
+            setMobileTab(tab);
+            if (tab === 'today') {
+              setActiveSidebarMenu('workout');
+            } else if (tab === 'progress_overview') {
+              setActiveSidebarMenu('progress_overview');
+            } else if (tab === 'capabilities') {
+              setActiveSidebarMenu('capabilities');
+            } else if (tab === 'quick_access') {
+              setActiveSidebarMenu('workout');
             }
+            if (mainContentScrollRef.current) {
+              mainContentScrollRef.current.scrollTop = 0;
+            }
+            if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+              const container = document.getElementById('main-scroll-container');
+              if (container) {
+                container.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }
+          }}
+          onOpenCameraMealScan={() =>
+            handleProtectedAction('Pantauan Gizi & Makan', () => {
+              setMealTrackerInitialTab('camera');
+              setMealTrackerDirectCamera(true);
+              setMealTrackerLaunchNonce((n) => n + 1);
+              setIsMealTrackerOpen(true);
+            })
           }
-        }}
-        onOpenCameraMealScan={() =>
-          handleProtectedAction('Pantauan Gizi & Makan', () => {
-            setMealTrackerInitialTab('camera');
-            setIsMealTrackerOpen(true);
-          })
-        }
-        language={language}
+          language={language}
+        />
+      )}
+
+      <ExerciseGuideModal
+        isOpen={Boolean(guideExercise)}
+        onClose={() => setGuideExercise(null)}
+        exercise={guideExercise}
       />
     </div>
   );

@@ -27,6 +27,7 @@ import {
 import { saveUserProfileToFirestoreStrict } from '../services/firebase';
 import { ProgressiveOverloadChart } from './ProgressiveOverloadChart';
 import { ExerciseVisualMedia } from './ExerciseIllustration';
+import { ExerciseGuideModal, ExerciseGuideInput } from './ExerciseGuideModal';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   X,
@@ -46,6 +47,7 @@ import {
   Trash2,
   Search,
   Award,
+  BookOpen,
 } from 'lucide-react';
 
 interface ProgressiveOverloadModalProps {
@@ -139,6 +141,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
   const [isSavingLog, setIsSavingLog] = useState<boolean>(false);
   const [deleteConfirmLog, setDeleteConfirmLog] = useState<ExercisePerformanceLog | null>(null);
   const [isDeletingLog, setIsDeletingLog] = useState<boolean>(false);
+  const [guideExercise, setGuideExercise] = useState<ExerciseGuideInput | null>(null);
 
   const selectedCatalogItem = useMemo(
     () => catalogItems.find((e) => e.id === selectedExId) || catalogItems[0],
@@ -483,38 +486,35 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
   if (!isPremiumActive) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 dark:bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-        <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E6C775]/60 dark:border-[#F5C451]/35 rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto p-6 space-y-5 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/30 text-[#B8820D] dark:text-[#F5C451] mx-auto flex items-center justify-center">
+        <div className="relative w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#D8B454]/70 dark:border-[#F5C451]/35 rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto p-6 space-y-5 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/30 text-[#B8820D] dark:text-[#F5C451] mx-auto flex items-center justify-center">
             <Lock className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] inline-flex items-center gap-1.5 font-sport">
+            <span className="text-xs font-semibold font-sans uppercase tracking-wider text-[#B8820D] dark:text-[#F5C451] inline-flex items-center gap-1.5">
               <Crown className="w-3.5 h-3.5 text-[#B8820D] dark:text-[#F5C451]" />
               <span>StartSehat PREMIUM</span>
             </span>
-            <h2 className="text-xl font-black text-[#0F172A] dark:text-white tracking-tight">
-              Progressive Overload Tracking
+            <h2 className="text-xl font-black font-display text-[#0F172A] dark:text-white tracking-tight">
+              Progressive Overload
             </h2>
-            <p className="text-xs text-slate-600 dark:text-[#B0C0D8] leading-relaxed max-w-md mx-auto">
+            <p className="text-xs text-slate-600 dark:text-[#B0C0D8] max-w-md mx-auto">
               {isPremiumPaused
                 ? isEn
-                  ? 'Premium access is temporarily paused while your 30-day active countdown keeps running. Re-enable the toggle in Profile → Data & Capabilities to unlock this feature.'
-                  : 'Akses Premium dinonaktifkan sementara (countdown masa aktif tetap berjalan). Aktifkan kembali tombol akses di Profil → Data & Kemampuan untuk membuka fitur ini.'
+                  ? 'Premium access is paused. Re-enable it in Profile.'
+                  : 'Akses Premium dijeda. Aktifkan kembali di Profil.'
                 : isEn
-                ? 'Exclusive StartSehat Premium feature. Compare actual loads across sessions, track work volume, calculate estimated 1RM, and receive guided weight/rep progression targets.'
-                : 'Fitur eksklusif StartSehat Premium. Bandingkan beban aktual antar sesi, pantau volume kerja dan kalkulasi estimasi 1RM, serta dapatkan rekomendasi target peningkatan beban/repetisi secara terarah.'}
+                ? 'Track weights, reps, 1RM estimates & progression.'
+                : 'Pantau beban, repetisi, estimasi 1RM & progres.'}
             </p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#E6C775]/55 dark:border-[#F5C451]/30 text-left space-y-2 text-xs">
-            <span className="font-bold text-[#92600A] dark:text-[#F5C451] block">
-              {isEn ? 'Progressive Overload Tracking Benefits:' : 'Keuntungan Progressive Overload Tracking:'}
-            </span>
+          <div className="p-3.5 rounded-xl bg-[#FDF8EA] dark:bg-gradient-to-br dark:from-[#141E34] dark:to-[#1F2438] border border-[#D8B454]/65 dark:border-[#F5C451]/30 text-left space-y-1.5 text-xs">
             <ul className="space-y-1 text-xs text-[#475569] dark:text-[#CBD5E1] pl-4 list-disc">
-              <li>{isEn ? 'Record and compare actual weights (kg), sets, and completed reps.' : 'Pencatatan dan perbandingan beban (kg), set, serta repetisi riil.'}</li>
-              <li>{isEn ? 'Automatic 1RM estimation calculation using the Epley formula.' : 'Kalkulasi estimasi 1RM otomatis menggunakan formula Epley.'}</li>
-              <li>{isEn ? 'Target weight or rep progression recommendations tailored to RPE/RIR thresholds.' : 'Rekomendasi penambahan beban atau repetisi sesuai ambang RPE/RIR.'}</li>
+              <li>{isEn ? 'Compare actual loads, sets & reps.' : 'Bandingkan beban, set & repetisi.'}</li>
+              <li>{isEn ? 'Automatic 1RM & progression chart.' : 'Estimasi 1RM & grafik progres.'}</li>
+              <li>{isEn ? 'RIR-based weight recommendations.' : 'Rekomendasi beban berbasis RIR.'}</li>
             </ul>
           </div>
 
@@ -522,7 +522,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24385E] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition cursor-pointer"
+              className="flex-1 py-2.5 px-4 rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] dark:bg-[#152340] text-xs font-semibold text-slate-600 dark:text-[#E2EAF6] hover:bg-slate-100 dark:hover:bg-[#1B2D52] transition cursor-pointer"
             >
               {isEn ? 'Close' : 'Tutup'}
             </button>
@@ -758,25 +758,25 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-white dark:bg-[#111D35] border border-slate-200 dark:border-[#223457] rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div className="relative w-full max-w-3xl bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-2xl dark:shadow-[0_24px_50px_-12px_rgba(2,6,23,0.9)] overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-[#1E2F50] dark:bg-[#0B1426]/90 flex items-center justify-between gap-3">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#DCE3ED] dark:border-[#243B61] dark:bg-[#0B1426]/90 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#EAF1FB] dark:bg-[#163063] dark:border dark:border-[#3B82F6]/35 flex items-center justify-center text-[#2563EB] dark:text-[#60A5FA] shrink-0">
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-[#F8FAFC] tracking-tight leading-snug truncate">
-                {isEn ? 'Progressive Overload Tracking' : 'Pelacakan Progressive Overload'}
+                {isEn ? 'Progressive Overload' : 'Progressive Overload'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-[#8FA2BE] truncate">
-                {isEn ? 'Track working weights, reps, RIR & progression curves' : 'Pantau beban kerja, repetisi, RIR & kurva progres latihan'}
+                {isEn ? 'Weights, reps & RIR curve' : 'Kurva beban, repetisi & RIR'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-10 h-10 text-slate-400 dark:text-[#8FA2BE] hover:text-slate-600 dark:hover:text-[#F8FAFC] rounded-xl bg-slate-50 dark:bg-[#152340] dark:border dark:border-[#24385E] hover:bg-slate-100 dark:hover:bg-[#1B2D52] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            className="w-10 h-10 text-slate-400 dark:text-[#8FA2BE] hover:text-slate-600 dark:hover:text-[#F8FAFC] rounded-xl bg-slate-50 dark:bg-[#152340] dark:border dark:border-[#2E4873] hover:bg-slate-100 dark:hover:bg-[#1B2D52] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -784,7 +784,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
         </div>
 
         {/* Exercise Selector & Single Source of Truth Catalog Filters */}
-        <div className="p-4 sm:px-6 bg-slate-50 dark:bg-[#0B1426]/70 border-b border-slate-200 dark:border-[#1E2F50] space-y-3">
+        <div className="p-4 sm:px-6 bg-slate-50 dark:bg-[#0B1426]/70 border-b border-[#C8D3E2] dark:border-[#243B61] space-y-3">
           {/* Category Filter Pills & Search */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -805,7 +805,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
                     catalogFilter === tab.id
                       ? 'bg-[#2563EB] dark:bg-gradient-to-r dark:from-[#2563EB] dark:to-[#1D4ED8] border-[#2563EB] dark:border-[#3B82F6] text-white'
-                      : 'bg-white dark:bg-[#152340] border-slate-200 dark:border-[#24385E] text-slate-600 dark:text-[#B0C0D8] hover:bg-slate-100 dark:hover:bg-[#1B2D52]'
+                      : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2E4873] text-slate-600 dark:text-[#B0C0D8] hover:bg-slate-100 dark:hover:bg-[#1B2D52]'
                   }`}
                 >
                   {tab.label}
@@ -819,7 +819,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isEn ? 'Search Push-Up, Squat, DB...' : 'Cari Push-Up, Pull-Up, Squat...'}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-[#24385E] bg-white dark:bg-[#081020] text-slate-800 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-slate-800 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               />
             </div>
           </div>
@@ -832,7 +832,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
               <select
                 value={selectedCatalogItem?.id || selectedExId}
                 onChange={(e) => setSelectedExId(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] text-slate-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] text-slate-900 dark:text-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
               >
                 {filteredCatalogItems.length === 0 ? (
                   <option value={selectedCatalogItem?.id || ''}>
@@ -911,7 +911,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
             </div>
           )}
 
-          {/* Dedicated movement illustration at top of performance info (Dumbbell Chest Press only) */}
+          {/* Dedicated movement illustration at top of performance info */}
           {selectedCatalogItem && (
             <ExerciseVisualMedia
               exercise={{
@@ -924,12 +924,34 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                 equipment: selectedCatalogItem.equipment,
               }}
               variant="standard"
+              headerAction={
+                <button
+                  type="button"
+                  data-testid="lihat-panduan-btn"
+                  onClick={() =>
+                    setGuideExercise({
+                      id: selectedCatalogItem.id,
+                      canonicalId:
+                        selectedCatalogItem.definition?.id ||
+                        selectedCapabilityMapping?.capabilityExerciseId,
+                      capabilityExerciseId: selectedCapabilityMapping?.capabilityExerciseId,
+                      name: selectedCatalogItem.name,
+                      equipment: selectedCatalogItem.equipment,
+                      targetMuscle: selectedCatalogItem.targetMuscle,
+                    })
+                  }
+                  className="px-2.5 py-1 rounded-lg bg-[#EAF1FB] text-[#2563EB] hover:bg-[#DBEAFE] text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <span>Lihat Panduan</span>
+                </button>
+              }
             />
           )}
 
           {/* Capability Registry & Day 1 Baseline Context Strip */}
           {selectedCatalogItem && (resolvedEffectiveCapability || selectedCatalogItem.hasDay1Baseline) && (
-            <div className="pb-3.5 border-b border-slate-200 dark:border-[#1E2F50] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="pb-3.5 border-b border-[#C8D3E2] dark:border-[#243B61] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-start gap-2.5 min-w-0">
                 <Award className="w-4 h-4 text-[#F5C451] shrink-0 mt-0.5" />
                 <div className="space-y-0.5 min-w-0">
@@ -1024,8 +1046,8 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   <span>
                     {isEn
-                      ? `Automatically syncs latest validated session to Registry: "${selectedCapabilityMapping.definition.name}".`
-                      : `Otomatis memperbarui Exercise Capability Registry: "${selectedCapabilityMapping.definition.name}" (baseline Day 1 & seluruh riwayat tetap terjaga).`}
+                      ? `Syncs to Registry: "${selectedCapabilityMapping.definition.name}".`
+                      : `Tersinkron ke Registry: "${selectedCapabilityMapping.definition.name}".`}
                   </span>
                 </div>
               ) : (
@@ -1033,8 +1055,8 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                   <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>
                     {isEn
-                      ? 'Movement unavailable in the 65 official capability catalog.'
-                      : 'Gerakan belum tersedia pada katalog resmi 65 gerakan.'}
+                      ? 'Not in capability catalog.'
+                      : 'Di luar katalog kemampuan resmi.'}
                   </span>
                 </div>
               )}
@@ -1080,7 +1102,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                         currentMeasurementMode === 'load_reps' ||
                         currentMeasurementMode === 'assisted_load_reps'
                       }
-                      className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold tabular-nums"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold tabular-nums"
                     />
                   </div>
                 )}
@@ -1099,7 +1121,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                     min="1"
                     value={formReps}
                     onChange={(e) => setFormReps(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold tabular-nums"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold tabular-nums"
                     required
                   />
                 </div>
@@ -1112,7 +1134,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                     min="1"
                     value={formSets}
                     onChange={(e) => setFormSets(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold tabular-nums"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold tabular-nums"
                     required
                   />
                 </div>
@@ -1123,7 +1145,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                   <select
                     value={formRir}
                     onChange={(e) => setFormRir(parseInt(e.target.value, 10))}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-sm font-semibold"
                   >
                     <option value={0}>0 (Gagal / Maksimal)</option>
                     <option value={1}>1 Repetisi Tersisa</option>
@@ -1151,7 +1173,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                         <select
                           value={formVariation}
                           onChange={(e) => setFormVariation(e.target.value)}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-xs font-semibold"
+                          className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-xs font-semibold"
                         >
                           {selectedCapabilityMapping.definition.defaultVariations.map((v) => (
                             <option key={v} value={v}>
@@ -1174,7 +1196,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                           <select
                             value={formLoadType}
                             onChange={(e) => setFormLoadType(e.target.value as DumbbellLoadType)}
-                            className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-xs font-semibold"
+                            className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-xs font-semibold"
                           >
                             {selectedCapabilityMapping.definition.supportedLoadTypes.map((lt) => (
                               <option key={lt.value} value={lt.value}>
@@ -1205,7 +1227,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                               : q === 'fair'
                               ? 'border-amber-500 bg-amber-500/20 text-amber-700 dark:text-amber-300'
                               : 'border-rose-500 bg-rose-500/20 text-rose-700 dark:text-rose-300'
-                            : 'border-slate-200 dark:border-[#24385E] text-slate-500 dark:text-[#8FA2BE] dark:hover:bg-[#152340]'
+                            : 'border-[#C8D3E2] dark:border-[#2E4873] text-slate-500 dark:text-[#8FA2BE] dark:hover:bg-[#152340]'
                         }`}
                       >
                         {q === 'good' ? (isEn ? 'Clean' : 'Bersih') : q === 'fair' ? (isEn ? 'Fair' : 'Cukup') : (isEn ? 'Shaky' : 'Goyah')}
@@ -1222,7 +1244,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                     placeholder={isEn ? 'e.g., Neutral grip, 3-1-1 tempo' : 'Contoh: Pegangan netral, tempo 3-1-1'}
                     value={formNotes}
                     onChange={(e) => setFormNotes(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-xs"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] bg-white dark:bg-[#081020] dark:text-[#F8FAFC] text-xs"
                   />
                 </div>
               </div>
@@ -1231,7 +1253,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                 <button
                   type="button"
                   onClick={() => setShowLogForm(false)}
-                  className="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-[#24385E] text-slate-600 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#152340]"
+                  className="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] text-slate-600 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#152340]"
                 >
                   {isEn ? 'Cancel' : 'Batal'}
                 </button>
@@ -1254,18 +1276,18 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
 
           {/* State 1: Zero logs recorded yet */}
           {logsForSelectedEx.length === 0 ? (
-            <div className="py-12 px-4 text-center space-y-4 border-t border-slate-200 dark:border-[#1E2F50]">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
-                <Dumbbell className="w-6 h-6" />
+            <div className="py-10 px-4 text-center space-y-3 border-t border-[#C8D3E2] dark:border-[#243B61]">
+              <div className="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
+                <Dumbbell className="w-5 h-5" />
               </div>
-              <div className="space-y-1.5 max-w-md mx-auto">
+              <div className="space-y-1 max-w-sm mx-auto">
                 <h3 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
-                  {isEn ? 'No Workout History for This Exercise Yet' : 'Belum Ada Riwayat Latihan untuk Gerakan Ini'}
+                  {isEn ? 'No Logs Yet' : 'Belum Ada Riwayat'}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-[#8FA2BE] leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-[#8FA2BE]">
                   {isEn
-                    ? 'Progress and comparative metrics will appear once you record your first real sets. Complete a workout session in the Workout Player or click "Log New Set" above to record your baseline.'
-                    : 'Data progres dan perbandingan sesi akan otomatis tampil setelah Anda mencatat sesi nyata pertama. Lakukan latihan di Workout Player atau klik "Catat Set Baru" di atas untuk menetapkan baseline Anda.'}
+                    ? 'Complete a workout or tap Log New Set above.'
+                    : 'Selesaikan latihan atau klik Catat Set Baru di atas.'}
                 </p>
               </div>
             </div>
@@ -1295,7 +1317,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                   <h3 className="text-xs font-semibold text-slate-500 dark:text-[#8FA2BE]">
                     {isEn ? 'Session Performance Comparison' : 'Perbandingan Performa Sesi'}
                   </h3>
-                  <div className="border-y border-slate-200 dark:border-[#1E2F50] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-[#1E2F50]">
+                  <div className="border-y border-[#C8D3E2] dark:border-[#243B61] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2DCE9] dark:divide-[#243B61]">
                     {/* Metric 1: Weight / Sets / Mode-aware primary anchor */}
                     {currentMeasurementMode === 'reps' || currentMeasurementMode === 'duration' ? (
                       <div className="p-4 space-y-1">
@@ -1505,10 +1527,10 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                 <h3 className="text-xs font-semibold text-slate-500 dark:text-[#8FA2BE]">
                   {isEn ? 'Chronological Performance History' : 'Riwayat Latihan Aktual'}
                 </h3>
-                <div className="border-t border-slate-200 dark:border-[#1E2F50] overflow-x-auto">
+                <div className="border-t border-[#C8D3E2] dark:border-[#243B61] overflow-x-auto">
                   <table className="w-full min-w-[560px] text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-[#1E2F50] text-xs font-semibold text-slate-500 dark:text-[#8FA2BE]">
+                      <tr className="border-b border-[#C8D3E2] dark:border-[#243B61] text-xs font-semibold text-slate-500 dark:text-[#8FA2BE]">
                         <th className="py-2.5 px-3">{isEn ? 'Date' : 'Tanggal'}</th>
                         <th className="py-2.5 px-3">
                           {currentMeasurementMode === 'duration'
@@ -1553,7 +1575,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                         <th className="py-2.5 px-3 text-right">{isEn ? 'Action' : 'Aksi'}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-[#1E2F50] tabular-nums">
+                    <tbody className="divide-y divide-slate-100 dark:divide-[#243B61] tabular-nums">
                       {logsForSelectedEx.map((log) => {
                         const timeStr = getLogLocalTimeLabel(log);
                         const isOwnedByCurrentUser = !log.userId || log.userId === user.id;
@@ -1648,19 +1670,14 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-[#1E2F50] bg-slate-50 dark:bg-[#0B1426]/90 flex items-center justify-between gap-3">
-          <div className="text-xs text-slate-500 dark:text-[#8FA2BE] flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {isEn
-                ? 'RPE & RIR calibrated against standard ACSM / Schoenfeld hypertrophy guidelines.'
-                : 'RPE & RIR dikalibrasi sesuai panduan hipertrofi ACSM & Brad Schoenfeld.'}
-            </span>
-          </div>
+        <div className="p-4 border-t border-[#C8D3E2] dark:border-[#243B61] bg-slate-50 dark:bg-[#0B1426]/90 flex items-center justify-between gap-3">
+          <span className="text-xs text-slate-500 dark:text-[#8FA2BE]">
+            {isEn ? 'RPE & RIR calibrated' : 'Kalibrasi RPE & RIR'}
+          </span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-5 py-2 text-xs font-bold rounded-xl bg-slate-200 dark:bg-[#152340] dark:border dark:border-[#24385E] text-slate-800 dark:text-[#F8FAFC] hover:bg-slate-300 dark:hover:bg-[#1B2D52] transition-colors shrink-0"
+            className="min-h-[44px] px-5 py-2 text-xs font-bold rounded-xl bg-slate-200 dark:bg-[#152340] dark:border dark:border-[#2E4873] text-slate-800 dark:text-[#F8FAFC] hover:bg-slate-300 dark:hover:bg-[#1B2D52] transition-colors shrink-0"
           >
             {isEn ? 'Close' : 'Tutup'}
           </button>
@@ -1676,17 +1693,17 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-sm font-black text-slate-900 dark:text-[#F8FAFC]">
-                    {isEn ? 'Delete Workout Performance Log?' : 'Hapus Catatan Progressive Overload?'}
+                    {isEn ? 'Delete Performance Log?' : 'Hapus Catatan Latihan?'}
                   </h4>
-                  <p className="text-xs text-slate-600 dark:text-[#CBD5E1] leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-[#CBD5E1]">
                     {isEn
-                      ? 'This selected entry will be permanently removed from your workout history and Firestore. Metrics, progress chart, and Exercise Capability Registry will be recalculated automatically.'
-                      : 'Catatan yang dipilih akan dihapus permanen dari riwayat latihan Anda dan Firestore. Metrik, grafik kurva, serta Exercise Capability Registry akan dihitung ulang otomatis (dan kembali ke baseline awal jika tidak ada catatan tersisa).'}
+                      ? 'This entry will be removed and metrics recalculated automatically.'
+                      : 'Catatan ini akan dihapus permanen dan metrik dihitung ulang.'}
                   </p>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B1426] border border-slate-200 dark:border-[#1E2F50] text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] text-xs space-y-1">
                 <div className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                   {deleteConfirmLog.exerciseName || selectedCatalogItem?.name}
                 </div>
@@ -1709,7 +1726,7 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
                   type="button"
                   disabled={isDeletingLog}
                   onClick={() => setDeleteConfirmLog(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 dark:border-[#24385E] text-xs font-bold text-slate-600 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#152340] transition cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl border border-[#C0CCE0] dark:border-[#2E4873] text-xs font-bold text-slate-600 dark:text-[#CBD5E1] hover:bg-slate-100 dark:hover:bg-[#152340] transition cursor-pointer disabled:opacity-50"
                 >
                   {isEn ? 'Cancel' : 'Batal'}
                 </button>
@@ -1734,6 +1751,12 @@ export const ProgressiveOverloadModal: React.FC<ProgressiveOverloadModalProps> =
             </div>
           </div>
         )}
+
+        <ExerciseGuideModal
+          isOpen={Boolean(guideExercise)}
+          onClose={() => setGuideExercise(null)}
+          exercise={guideExercise}
+        />
       </div>
     </div>
   );

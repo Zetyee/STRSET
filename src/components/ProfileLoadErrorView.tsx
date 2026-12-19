@@ -25,7 +25,7 @@ export const ProfileLoadErrorView: React.FC<ProfileLoadErrorViewProps> = ({
       <div
         role="alert"
         aria-live="polite"
-        className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#E4E8EF] dark:border-[#223457] rounded-2xl shadow-sm dark:shadow-[0_20px_48px_-14px_rgba(2,6,23,0.85)] p-6 sm:p-8 text-[#202938] dark:text-[#F8FAFC]"
+        className="w-full max-w-lg bg-white dark:bg-[#111D35] border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl shadow-sm dark:shadow-[0_20px_48px_-14px_rgba(2,6,23,0.85)] p-6 sm:p-8 text-[#202938] dark:text-[#F8FAFC]"
       >
         {/* Header */}
         <div className="space-y-3 mb-6">
@@ -36,7 +36,7 @@ export const ProfileLoadErrorView: React.FC<ProfileLoadErrorViewProps> = ({
             <span>{isId ? 'Koneksi Profil' : 'Profile Connection'}</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
+          <h1 className="text-xl sm:text-2xl font-extrabold italic uppercase font-display tracking-tight text-[#111827] dark:text-[#F8FAFC]">
             {isId ? 'Gagal Memuat Profil Anda' : 'Failed to Load Your Profile'}
           </h1>
 
@@ -59,7 +59,7 @@ export const ProfileLoadErrorView: React.FC<ProfileLoadErrorViewProps> = ({
 
         {/* Authenticated account details */}
         {(email || displayName) && (
-          <div className="mb-6 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#1E2F50] flex items-center gap-2.5 text-xs text-[#64748B] dark:text-[#B0C0D8]">
+          <div className="mb-6 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#243B61] flex items-center gap-2.5 text-xs text-[#64748B] dark:text-[#B0C0D8]">
             <Mail className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
             <div className="min-w-0 flex-1 truncate">
               {displayName ? (
@@ -99,7 +99,7 @@ export const ProfileLoadErrorView: React.FC<ProfileLoadErrorViewProps> = ({
             data-testid="logout-profile-error-btn"
             disabled={isRetrying}
             onClick={onLogout}
-            className="w-full py-2.5 px-3 rounded-xl border border-[#E4E8EF] dark:border-[#223457] text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 px-3 rounded-xl border border-[#C8D3E2] dark:border-[#2B436B] text-xs font-medium text-[#64748B] dark:text-[#B0C0D8] hover:text-[#111827] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#152340] transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>{isId ? 'Keluar & Ganti Akun' : 'Log Out & Switch Account'}</span>

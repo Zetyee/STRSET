@@ -141,7 +141,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
           className={`w-full ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition cursor-pointer disabled:opacity-60 ${
             isOpen
               ? 'border-[#315B96] dark:border-[#3B82F6] ring-2 ring-[#315B96]/15 dark:ring-[#3B82F6]/25'
-              : 'border-[#E4E8EF] dark:border-[#223457] hover:border-[#C5D0E0] dark:hover:border-[#334E80]'
+              : 'border-[#C8D3E2] dark:border-[#2B436B] hover:border-[#C5D0E0] dark:hover:border-[#334E80]'
           } bg-white dark:bg-[#081020] text-[#202938] dark:text-[#F8FAFC]`}
         >
           <span className="flex items-center gap-2 min-w-0">
@@ -170,7 +170,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
             }}
             aria-label={isEn ? 'Clear country selection' : 'Hapus pilihan negara'}
             title={isEn ? 'Clear (optional)' : 'Kosongkan (opsional)'}
-            className="p-2 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-[#687386] dark:text-[#8FA2BE] hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer shrink-0"
+            className="p-2 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-[#687386] dark:text-[#8FA2BE] hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -193,9 +193,9 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
               maxHeight: `${menuPos.maxHeight}px`,
               zIndex: 90,
             }}
-            className="flex flex-col rounded-xl border border-[#E4E8EF] dark:border-[#24385E] bg-white dark:bg-[#111D35] shadow-xl dark:shadow-[0_16px_40px_-8px_rgba(2,6,23,0.9)] overflow-hidden"
+            className="flex flex-col rounded-xl border border-[#C8D3E2] dark:border-[#2E4873] bg-white dark:bg-[#111D35] shadow-xl dark:shadow-[0_16px_40px_-8px_rgba(2,6,23,0.9)] overflow-hidden"
           >
-            <div className="p-2 border-b border-[#E4E8EF] dark:border-[#1E2F50] bg-[#F8FAFC] dark:bg-[#0B1426]">
+            <div className="p-2 border-b border-[#C8D3E2] dark:border-[#243B61] bg-[#F8FAFC] dark:bg-[#0B1426]">
               <div className="relative flex items-center">
                 <Search className="w-3.5 h-3.5 text-[#687386] dark:text-[#8FA2BE] absolute left-2.5 pointer-events-none" />
                 <input
@@ -205,7 +205,7 @@ export const CountrySelector: React.FC<CountrySelectorProps> = ({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isEn ? 'Search any country...' : 'Cari negara asal...'}
                   aria-label={isEn ? 'Search country' : 'Cari negara'}
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#081020] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#081020] text-xs text-[#202938] dark:text-[#F8FAFC] focus:outline-hidden focus:border-[#315B96] dark:focus:border-[#3B82F6]"
                 />
               </div>
             </div>

@@ -82,17 +82,17 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
     <div className="min-h-screen bg-[#F5F7FA] dark:bg-[#060C18] text-slate-800 dark:text-[#F8FAFC] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
       <div className="max-w-4xl w-full mx-auto space-y-8 animate-fade-in">
         {/* Header */}
-        <div className="text-center space-y-3">
+        <div className="ss-card-secondary rounded-2xl bg-white dark:bg-[#111D35] px-5 py-5 sm:px-8 sm:py-6 text-center space-y-2.5 shadow-[0_1px_2px_0_rgba(15,23,42,0.04)] dark:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.06)]">
           <p className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] uppercase tracking-wider">
             {isEn ? 'Choose Your Package' : 'Pilihan Paket StartSehat'}
           </p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight font-display leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold italic uppercase text-slate-900 dark:text-white tracking-tight font-display leading-tight">
             {isEn ? 'StartSehat Membership Plans' : 'Pilih Paket Latihan Anda'}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-[#B0C0D8] max-w-xl mx-auto leading-relaxed px-1">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-[#B0C0D8] max-w-xl mx-auto px-1">
             {isEn
-              ? 'Select your preferred package before continuing to registration and fitness assessment. You can change plans anytime.'
-              : 'Pilih paket latihan yang sesuai dengan kebutuhan Anda sebelum melanjutkan ke pendaftaran dan assessment kemampuan fisik.'}
+              ? 'Select a plan to begin. You can switch anytime.'
+              : 'Pilih paket Anda untuk memulai. Dapat diubah kapan saja.'}
           </p>
         </div>
 
@@ -103,7 +103,7 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
             className={`relative rounded-2xl border transition-all duration-200 flex flex-col justify-between p-6 sm:p-8 bg-white dark:bg-[#111D35] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_28px_-12px_rgba(2,6,23,0.75)] ${
               selectedTier === 'free'
                 ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#2563EB]/25 dark:ring-[#3B82F6]/30'
-                : 'border-[#E4E8EF] dark:border-[#223457] hover:border-slate-300 dark:hover:border-[#3B82F6]/45'
+                : 'border-[#C8D3E2] dark:border-[#2B436B] hover:border-slate-300 dark:hover:border-[#3B82F6]/45'
             }`}
           >
             <div>
@@ -123,14 +123,14 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight font-display">
                   {isEn ? 'Start Building Your Muscle' : 'Mulai Bangun Ototmu'}
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-[#B0C0D8] leading-relaxed pt-1">
+                <p className="text-sm text-slate-500 dark:text-[#B0C0D8] pt-1">
                   {isEn
-                    ? 'Personalized workout program to help users build muscle based on personal data, physical capability, experience, equipment, and training goals.'
-                    : 'Program latihan personal untuk membantu pengguna membangun otot berdasarkan data diri, kemampuan fisik, pengalaman, peralatan, dan tujuan latihan.'}
+                    ? 'Personalized workouts tailored to your body, equipment, and goals.'
+                    : 'Program latihan personal sesuai profil, alat, dan target Anda.'}
                 </p>
               </div>
 
-              <div className="py-4 border-y border-[#E4E8EF] dark:border-[#223457] mb-6">
+              <div className="py-4 border-y border-[#C8D3E2] dark:border-[#2B436B] mb-6">
                 <div className="flex items-baseline gap-1.5 tabular-nums">
                   <span className="text-3xl font-bold text-slate-900 dark:text-white font-display">Rp 0</span>
                   <span className="text-xs text-slate-500 dark:text-[#B0C0D8]">{isEn ? '/forever' : '/selamanya'}</span>
@@ -171,7 +171,7 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
           >
             <div>
               <div className="flex items-center justify-between mb-5">
-                <div className="w-11 h-11 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/60 dark:border-[#F5C451]/35 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451]">
+                <div className="w-11 h-11 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#D8B454]/70 dark:border-[#F5C451]/35 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451]">
                   <Crown className="w-5 h-5" />
                 </div>
                 <span className="px-2.5 py-0.5 rounded-md bg-[#FEF0C7] dark:bg-[#F5C451]/15 dark:border dark:border-[#F5C451]/30 text-xs font-semibold text-[#92600A] dark:text-[#F5C451] flex items-center gap-1">
@@ -187,14 +187,14 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
                 <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white tracking-tight font-display">
                   {isEn ? 'In-Depth Personal Training' : 'Personal Training Lebih Mendalam'}
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-[#B0C0D8] leading-relaxed pt-1">
+                <p className="text-sm text-slate-500 dark:text-[#B0C0D8] pt-1">
                   {isEn
-                    ? 'Get a deeper training experience through body analysis, nutrition monitoring, food recommendations, and personal workout progress evaluations.'
-                    : 'Dapatkan pengalaman latihan yang lebih mendalam melalui analisis tubuh, pemantauan nutrisi, rekomendasi makanan, dan evaluasi perkembangan latihan secara personal.'}
+                    ? 'Body analysis, nutrition tracking, and adaptive workout evaluations.'
+                    : 'Analisis tubuh, pantauan nutrisi, dan evaluasi progres personal.'}
                 </p>
               </div>
 
-              <div className="py-4 border-y border-[#E4E8EF] dark:border-[#223457] mb-6">
+              <div className="py-4 border-y border-[#C8D3E2] dark:border-[#2B436B] mb-6">
                 <div className="flex items-baseline justify-between gap-2 tabular-nums">
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-3xl font-bold text-[#0F172A] dark:text-white font-display">
@@ -234,17 +234,17 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
                 <span>{isEn ? 'Choose Premium (30 Days)' : 'Pilih Premium (30 Hari)'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <p className="text-xs text-slate-500 dark:text-[#B0C0D8] text-center leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-[#B0C0D8] text-center">
                 {isEn
-                  ? 'Active for 30 days from confirmation. Apply a promo code on the next step if available.'
-                  : 'Masa aktif 30 hari sejak konfirmasi. Masukkan kode promo pada langkah berikutnya bila tersedia.'}
+                  ? 'Valid 30 days. Promo code supported on next step.'
+                  : 'Aktif 30 hari. Kode promo tersedia di langkah berikutnya.'}
               </p>
             </div>
           </div>
         </div>
 
         {/* Collapsible Full Feature Comparison */}
-        <div className="border border-[#E4E8EF] dark:border-[#223457] rounded-2xl bg-white dark:bg-[#111D35] overflow-hidden">
+        <div className="border border-[#C8D3E2] dark:border-[#2B436B] rounded-2xl bg-white dark:bg-[#111D35] overflow-hidden">
           <button
             type="button"
             onClick={() => setShowFeatureComparison((p) => !p)}
@@ -264,16 +264,16 @@ export const PlanSelectionScreen: React.FC<PlanSelectionScreenProps> = ({
           </button>
 
           {showFeatureComparison && (
-            <div className="p-4 sm:p-6 border-t border-[#E4E8EF] dark:border-[#223457] overflow-x-auto text-sm">
+            <div className="p-4 sm:p-6 border-t border-[#C8D3E2] dark:border-[#2B436B] overflow-x-auto text-sm">
               <table className="w-full min-w-[360px] text-left">
                 <thead>
-                  <tr className="border-b border-[#E4E8EF] dark:border-[#223457] text-slate-500 dark:text-[#B0C0D8] text-xs uppercase tracking-wider">
+                  <tr className="border-b border-[#C8D3E2] dark:border-[#2B436B] text-slate-500 dark:text-[#B0C0D8] text-xs uppercase tracking-wider">
                     <th className="pb-3 font-semibold">{isEn ? 'Feature' : 'Fitur'}</th>
                     <th className="pb-3 font-semibold text-center w-28 text-[#2563EB] dark:text-[#60A5FA]">REGULER</th>
                     <th className="pb-3 font-semibold text-center w-28 text-[#B8820D] dark:text-[#F5C451]">PREMIUM</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#1D2D4C]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#243B61]">
                   <tr>
                     <td className="py-2.5 font-medium">{isEn ? 'Basic Personal Data & Biometrics (Height, Weight, Age)' : 'Pengisian Data Diri Dasar (Tinggi, Berat, Umur)'}</td>
                     <td className="py-2.5 text-center text-emerald-500 font-bold">✓</td>

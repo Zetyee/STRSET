@@ -2395,7 +2395,32 @@ export const StorageService = {
     return user;
   },
 
-  getActiveWorkoutSession(userId?: string): { programId: string; dayNumber: number; startedAt: string; sessionInstanceId?: string } | null {
+  getActiveWorkoutSession(userId?: string): {
+    programId: string;
+    dayNumber: number;
+    startedAt: string;
+    sessionInstanceId?: string;
+    draftProgress?: {
+      activeTab?: 'warmup' | 'workout';
+      activeExerciseIndex?: number;
+      activeWarmupIndex?: number;
+      completedExercises?: Record<string, boolean>;
+      completedWarmup?: Record<string, boolean>;
+      isWarmupFinished?: boolean;
+      exercisePerformances?: Record<
+        string,
+        {
+          weightKg?: number;
+          repsCompleted?: number;
+          formQuality: 'good' | 'fair' | 'struggling';
+          rirObserved: number;
+        }
+      >;
+      customLoadStrs?: Record<string, string>;
+      customRepsStrs?: Record<string, string>;
+      touchedPerformances?: Record<string, boolean>;
+    };
+  } | null {
     try {
       const key = userId ? `startset_active_session_${userId}` : 'startset_active_session_default';
       const raw = localStorage.getItem(key);
@@ -2406,7 +2431,35 @@ export const StorageService = {
     }
   },
 
-  saveActiveWorkoutSession(session: { programId: string; dayNumber: number; startedAt: string; sessionInstanceId?: string }, userId?: string): void {
+  saveActiveWorkoutSession(
+    session: {
+      programId: string;
+      dayNumber: number;
+      startedAt: string;
+      sessionInstanceId?: string;
+      draftProgress?: {
+        activeTab?: 'warmup' | 'workout';
+        activeExerciseIndex?: number;
+        activeWarmupIndex?: number;
+        completedExercises?: Record<string, boolean>;
+        completedWarmup?: Record<string, boolean>;
+        isWarmupFinished?: boolean;
+        exercisePerformances?: Record<
+          string,
+          {
+            weightKg?: number;
+            repsCompleted?: number;
+            formQuality: 'good' | 'fair' | 'struggling';
+            rirObserved: number;
+          }
+        >;
+        customLoadStrs?: Record<string, string>;
+        customRepsStrs?: Record<string, string>;
+        touchedPerformances?: Record<string, boolean>;
+      };
+    },
+    userId?: string
+  ): void {
     try {
       const key = userId ? `startset_active_session_${userId}` : 'startset_active_session_default';
       localStorage.setItem(key, JSON.stringify(session));

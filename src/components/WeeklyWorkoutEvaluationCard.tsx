@@ -220,10 +220,10 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-emerald-900/90 dark:text-emerald-200/90 leading-relaxed">
+          <p className="text-xs text-emerald-900/90 dark:text-emerald-200/90">
             {isEn
-              ? 'Thank you! Your rating has been saved and will be used by StartSehat to calibrate next week’s workout program.'
-              : 'Terima kasih! Penilaian Anda telah disimpan dan akan digunakan StartSehat untuk menyesuaikan program latihan minggu berikutnya.'}
+              ? 'Saved for next week’s workout calibration.'
+              : 'Tersimpan untuk kalibrasi program minggu depan.'}
           </p>
 
           <div className="grid sm:grid-cols-3 gap-3 pt-2.5 border-t border-emerald-200/80 dark:border-emerald-800/50 text-xs">
@@ -271,10 +271,10 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
         {showNextWeekNotice && (
           <div className="flex items-start gap-2.5 text-xs text-[#687386] dark:text-[#B0C0D8] pt-1">
             <Clock className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
+            <p>
               {isEn
-                ? `Week ${evalRec.weekNumber + 1} evaluation will unlock automatically once Week ${evalRec.weekNumber + 1} begins and all mandatory sessions are completed.`
-                : `Evaluasi Minggu ${evalRec.weekNumber + 1} akan tersedia setelah minggu latihan berikutnya dimulai dan seluruh sesi wajibnya selesai.`}
+                ? `Week ${evalRec.weekNumber + 1} evaluation unlocks after its sessions finish.`
+                : `Evaluasi Minggu ${evalRec.weekNumber + 1} terbuka setelah sesinya selesai.`}
             </p>
           </div>
         )}
@@ -284,9 +284,9 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
 
   if (!isPremiumActive) {
     return (
-      <div className="rounded-2xl border border-[#E6C775]/60 dark:border-[#F5C451]/35 bg-white dark:bg-gradient-to-br dark:from-[#121D35] dark:via-[#141F38] dark:to-[#192136] p-5 sm:p-6 space-y-5 transition-all dark:shadow-[inset_0_1px_0_0_rgba(245,196,81,0.12),0_12px_28px_-12px_rgba(2,6,23,0.75)]">
+      <div className="rounded-2xl border border-[#D8B454]/70 dark:border-[#F5C451]/35 bg-white dark:bg-gradient-to-br dark:from-[#121D35] dark:via-[#141F38] dark:to-[#192136] p-5 sm:p-6 space-y-5 transition-all dark:shadow-[inset_0_1px_0_0_rgba(245,196,81,0.12),0_12px_28px_-12px_rgba(2,6,23,0.75)]">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E4E8EF] dark:border-[#223457] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#C8D3E2] dark:border-[#2B436B] pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base sm:text-lg font-bold font-display text-[#0F172A] dark:text-[#F8FAFC]">
@@ -297,8 +297,8 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
                 <span>Premium</span>
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] leading-relaxed max-w-xl">
-              {t('weeklyEvaluation.lockedDesc', 'Survei 5 tingkat kesulitan api mingguan, audit kelelahan otot, serta penyesuaian otomatis program latihan berdasarkan perkembangan nyata Anda.')}
+            <p className="text-xs text-[#687386] dark:text-[#B0C0D8] max-w-xl">
+              {t('weeklyEvaluation.lockedDesc', 'Survei 5 tingkat api untuk menyesuaikan volume latihan minggu depan.')}
             </p>
           </div>
 
@@ -307,30 +307,30 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
             <span>
               {isPremiumPaused
                 ? isEn
-                  ? 'Temporarily Paused'
-                  : 'Dinonaktifkan Sementara'
-                : t('weeklyEvaluation.lockedBadge', 'Fitur Terkunci (Reguler)')}
+                  ? 'Paused'
+                  : 'Dijeda'
+                : t('weeklyEvaluation.lockedBadge', 'Fitur Premium')}
             </span>
           </span>
         </div>
 
         {/* Locked Feature Explanation & Flame Preview (Flat hairline section) */}
         <div className="space-y-3">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/50 dark:border-[#F5C451]/30 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] shrink-0 mt-0.5">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] dark:bg-[#F5C451]/15 border border-[#E6C775]/50 dark:border-[#F5C451]/30 flex items-center justify-center text-[#B8820D] dark:text-[#F5C451] shrink-0">
               <Flame className="w-5 h-5" />
             </div>
-            <div className="space-y-1 text-xs">
+            <div className="text-xs">
               <span className="font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC] block">
-                {t('weeklyEvaluation.lockedExplanationTitle', 'Kalibrasi Kurikulum Otomatis Berdasarkan 5 Tingkat Kesulitan Api')}
+                {t('weeklyEvaluation.lockedExplanationTitle', 'Kalibrasi Otomatis 5 Tingkat Api')}
               </span>
-              <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
-                {t('weeklyEvaluation.lockedExplanationDesc', 'Di paket StartSehat Premium, penilaian mingguan Anda langsung memprogram penyesuaian repetisi, beban kerja, dan volume latihan minggu berikutnya agar hipertrofi berjalan optimal tanpa overtraining.')}
+              <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+                {t('weeklyEvaluation.lockedExplanationDesc', 'Sesuaikan repetisi, beban, dan volume minggu berikutnya secara otomatis.')}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-5 divide-x divide-[#E4E8EF] dark:divide-[#223457] border-y border-[#E4E8EF] dark:border-[#223457] py-3 opacity-60 pointer-events-none select-none">
+          <div className="grid grid-cols-5 divide-x divide-[#D2DCE9] dark:divide-[#243B61] border-y border-[#C8D3E2] dark:border-[#2B436B] py-3 opacity-60 pointer-events-none select-none">
             {flameLevels.map((lvl) => (
               <div
                 key={lvl.rating}
@@ -353,9 +353,9 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
           <span className="text-xs text-[#687386] dark:text-[#B0C0D8]">
             {isPremiumPaused
               ? isEn
-                ? 'Premium access is temporarily paused while your 30-day active countdown keeps running. Re-enable it anytime in Profile → Data & Capabilities.'
-                : 'Akses Premium dinonaktifkan sementara (countdown masa aktif tetap berjalan). Aktifkan kembali di Profil → Data & Kemampuan.'
-              : t('weeklyEvaluation.upgradeNotice', 'Buka seluruh keuntungan evaluasi mingguan dengan paket StartSehat Premium.')}
+                ? 'Premium is paused. Re-enable in Profile → Data & Capabilities.'
+                : 'Premium dijeda. Aktifkan lagi di Profil → Data & Kemampuan.'
+              : t('weeklyEvaluation.upgradeNotice', 'Buka evaluasi mingguan dengan StartSehat Premium.')}
           </span>
           <button
             type="button"
@@ -384,9 +384,9 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
       : currentWeek;
 
   return (
-    <div className="rounded-2xl border border-[#E4E8EF] dark:border-[#223457] bg-white dark:bg-[#111D35] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_28px_-12px_rgba(2,6,23,0.75)] p-5 sm:p-6 space-y-5 transition-all">
+    <div className="rounded-2xl border border-[#C8D3E2] dark:border-[#2B436B] bg-white dark:bg-[#111D35] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_12px_28px_-12px_rgba(2,6,23,0.75)] p-5 sm:p-6 space-y-5 transition-all">
       {/* Header Area */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E4E8EF] dark:border-[#223457] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#C8D3E2] dark:border-[#2B436B] pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-orange-600 dark:text-orange-400">
@@ -402,8 +402,8 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
             </h3>
           </div>
           {!isSubmitted && isAvailablePhase && (
-            <p className="text-xs sm:text-sm text-[#687386] dark:text-[#B0C0D8] leading-relaxed max-w-xl">
-              {t('weeklyEvaluation.subtitle', 'Seberapa berat atau mudah program latihan minggu ini bagi Anda? Penilaian Anda akan membantu StartSehat menyesuaikan program minggu depan.')}
+            <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
+              {t('weeklyEvaluation.subtitle', 'Seberapa berat latihan minggu ini?')}
             </p>
           )}
         </div>
@@ -444,7 +444,7 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
           {lifecycle.previousSubmittedEvaluation &&
             renderSubmittedConfirmationBlock(lifecycle.previousSubmittedEvaluation, false)}
 
-          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#E4E8EF] dark:border-[#223457] space-y-2.5 text-xs">
+          <div className="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1426] border border-[#C8D3E2] dark:border-[#2B436B] space-y-2.5 text-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="space-y-1">
                 <span className="font-semibold text-sm text-[#202938] dark:text-[#F8FAFC] flex items-center gap-1.5">
@@ -455,10 +455,10 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
                       : `Evaluasi Minggu ${currentWeek} Belum Tersedia`}
                   </span>
                 </span>
-                <p className="text-xs text-[#687386] dark:text-[#B0C0D8] leading-relaxed">
+                <p className="text-xs text-[#687386] dark:text-[#B0C0D8]">
                   {isEn
-                    ? `The next evaluation will be available once all mandatory Week ${currentWeek} workout sessions are completed.`
-                    : `Evaluasi berikutnya akan tersedia setelah seluruh sesi latihan wajib Minggu ${currentWeek} selesai dan jadwal evaluasinya tiba.`}
+                    ? `Unlocks after all Week ${currentWeek} sessions finish.`
+                    : `Terbuka setelah sesi wajib Minggu ${currentWeek} selesai.`}
                 </p>
               </div>
               {onSelectDay && completionStatus.missingDays.length > 0 && (
@@ -472,7 +472,7 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
               )}
             </div>
 
-            <div className="pt-2 border-t border-[#E4E8EF] dark:border-[#1E2F50] flex flex-wrap items-center justify-between gap-2 text-xs text-[#687386] dark:text-[#B0C0D8] tabular-nums">
+            <div className="pt-2 border-t border-[#C8D3E2] dark:border-[#243B61] flex flex-wrap items-center justify-between gap-2 text-xs text-[#687386] dark:text-[#B0C0D8] tabular-nums">
               <span className="font-semibold text-[#202938] dark:text-[#F8FAFC]">
                 {t('weeklyEvaluation.requiredSessionsStatus', 'Status Sesi Wajib Minggu')} {currentWeek}: {completionStatus.completedCount} {t('weeklyEvaluation.sessionsCountOf', 'dari')} {completionStatus.totalRequired} {t('weeklyEvaluation.workoutSessions', 'Sesi Latihan')}
               </span>
@@ -489,7 +489,7 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
       {/* PHASE 3: AVAILABLE (All mandatory sessions for currentWeek finished -> show rating form!) */}
       {isAvailablePhase && (
         <>
-          <div className="pb-4 border-b border-[#E4E8EF] dark:border-[#223457] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="pb-4 border-b border-[#C8D3E2] dark:border-[#2B436B] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="space-y-0.5">
               <span className="font-semibold text-[#202938] dark:text-[#F8FAFC] tabular-nums">
                 {t('weeklyEvaluation.requiredSessionsStatus', 'Status Sesi Wajib Minggu')} {currentWeek}: {completionStatus.completedCount} {t('weeklyEvaluation.sessionsCountOf', 'dari')} {completionStatus.totalRequired} {t('weeklyEvaluation.workoutSessions', 'Sesi Latihan')}
@@ -520,7 +520,7 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
                     className={`p-2 sm:p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-between min-h-[86px] sm:min-h-[104px] ${
                       isSelected
                         ? 'bg-[#EAF1FB] dark:bg-gradient-to-b dark:from-[#18346B] dark:to-[#12264E] border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#2563EB] dark:ring-[#3B82F6] cursor-pointer'
-                        : 'bg-white dark:bg-[#152340] border-[#E4E8EF] dark:border-[#24385E] hover:border-[#2563EB]/50 hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] cursor-pointer'
+                        : 'bg-white dark:bg-[#152340] border-[#C8D3E2] dark:border-[#2E4873] hover:border-[#2563EB]/50 hover:bg-[#F8FAFC] dark:hover:bg-[#1B2D52] cursor-pointer'
                     }`}
                   >
                     <span
@@ -597,7 +597,7 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
 
       {/* Expandable History of Past Weekly Evaluations */}
       {allPreviousEvaluations.length > 0 && (
-        <div className="pt-3 border-t border-[#E4E8EF] dark:border-[#223457]">
+        <div className="pt-3 border-t border-[#C8D3E2] dark:border-[#2B436B]">
           <button
             type="button"
             onClick={() => setShowHistory((prev) => !prev)}
@@ -611,7 +611,7 @@ export const WeeklyWorkoutEvaluationCard: React.FC<WeeklyWorkoutEvaluationCardPr
           </button>
 
           {showHistory && (
-            <div className="mt-2 divide-y divide-[#E4E8EF] dark:divide-[#223457] border-t border-[#E4E8EF] dark:border-[#223457]">
+            <div className="mt-2 divide-y divide-[#D2DCE9] dark:divide-[#243B61] border-t border-[#C8D3E2] dark:border-[#2B436B]">
               {allPreviousEvaluations.map((item) => {
                 const lvl = flameLevels.find((l) => l.rating === item.difficultyRating);
                 return (

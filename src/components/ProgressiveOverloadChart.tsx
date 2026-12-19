@@ -216,7 +216,7 @@ export const ProgressiveOverloadChart: React.FC<ProgressiveOverloadChartProps> =
   const labelStep = Math.max(1, Math.ceil(coords.length / maxXLabels));
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-[#223457] bg-white dark:bg-[#111D35] space-y-4">
+    <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-[#2B436B] bg-white dark:bg-[#111D35] space-y-4">
       {/* Header & Controls */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,7 +241,7 @@ export const ProgressiveOverloadChart: React.FC<ProgressiveOverloadChartProps> =
           </div>
 
           {/* Metric Selector */}
-          <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#0B1426] dark:border dark:border-[#223457] p-1">
+          <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#0B1426] dark:border dark:border-[#2B436B] p-1">
             {metricOptions.map((opt) => (
               <button
                 key={opt.value}
@@ -287,7 +287,7 @@ export const ProgressiveOverloadChart: React.FC<ProgressiveOverloadChartProps> =
 
       {/* Empty State or SVG Chart */}
       {points.length === 0 ? (
-        <div className="py-8 px-4 rounded-xl border border-dashed border-slate-200 dark:border-[#24385E] bg-slate-50/70 dark:bg-[#0B1426] text-center space-y-2">
+        <div className="py-8 px-4 rounded-xl border border-dashed border-slate-200 dark:border-[#2E4873] bg-slate-50/70 dark:bg-[#0B1426] text-center space-y-2">
           <Dumbbell className="w-6 h-6 text-slate-400 dark:text-[#8FA2BE] mx-auto" />
           <p className="text-xs font-bold text-slate-700 dark:text-[#E2EAF6]">
             {isEn
