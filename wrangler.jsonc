@@ -1,8 +1,10 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "startsehat",
   "main": "worker.ts",
   "compatibility_date": "2025-12-20",
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
